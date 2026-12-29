@@ -54,8 +54,8 @@ rather than emitted macro invocations:
   with `new` set and its component given explicitly, the node `#[cgp_new_provider]` would build
   from the same impl;
 - `delegate_table`: the promotion wiring as a
-  [`DelegateTable`](delegate_component.md#delegatetable-and-evaluateddelegatetable), the node
-  `delegate_components!` would parse from the same body.
+  [`DelegateTable`](../entrypoints/delegate_components.md), the node `delegate_components!` would
+  parse from the same body.
 
 The entrypoint lowers it with the owning types' own methods, `ItemCgpProvider::lower` and
 `DelegateTable::eval`, through a helper in `cgp-macro-extra-lib` that both function macros

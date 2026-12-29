@@ -1,303 +1,125 @@
 # `delegate_components!`: implementation
 
-`delegate_components!` builds a context's type-level wiring table by parsing a `DelegateTable` from
-the macro body and lowering each mapping into a `DelegateComponent` impl plus a forwarding
-`IsProviderFor` impl. This document covers how that lowering works internally; for the accepted
-syntax and the complete expansion a user sees, read the reference document
-[reference/macros/delegate_components.md](../../reference/macros/delegate_components.md).
+`delegate_components!` parses its input into a `DelegateTable`, and lowers every form of a table
+to the same flat entry. The [reference](../../reference/macros/delegate_components.md) has the
+syntax, the refused forms, and the impls. The types are in
+`cgp-macro-core/src/types/delegate_component/`. [`cgp_namespace!`](cgp_namespace.md#cgp_namespace)
+and [`delegate_and_check_components!`](delegate_and_check_components.md) use them as well.
 
-## Entry point
+## One flat entry
 
-The macro is driven by the thin `delegate_components` function in
-[cgp-macro-lib/src/delegate_components.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/delegate_components.rs).
-It parses the whole body into a single [`DelegateTable`](../asts/delegate_component.md), rejects
-the attributes that a table does not support, evaluates the table, and emits the resulting tokens:
+`DelegateTable::eval` turns the statements and then the entries into a list of
+`EvaluatedDelegateEntry`. Each one has the parameters, one key, one value, and the places for
+errors:
 
-```rust
-let table: DelegateTable = parse2(body.clone())?;
-table.validate_attributes()?;
-let evaluated_table = table.eval()?;
-Ok(evaluated_table.to_token_stream())
-```
+| Type | Written as | Gives |
+| --- | --- | --- |
+| `SingleDelegateKey`, `MultiDelegateKey`, `PathDelegateKey` | a type, a list, a path | one key for each type, element, or [path of the groups](../asts/path.md#keys-with-groups) |
+| `NormalDelegateMapping` | `:` | the value as written |
+| `DirectDelegateMapping` | `->` | a projection from the other table, and a bound that it has the entry |
+| `RedirectDelegateMapping` | `=>` | a `RedirectLookup`, whose path [ends](../asts/path.md#the-end-of-a-path) as the key does |
+| `OpenDelegateStatement` | `open` | the same as `=>` to the component's own name |
+| `NamespaceDelegateStatement`, `ForDelegateStatement` | `namespace`, `for` | an entry with a bound on a lookup trait, through `EvaluatedForEntry` |
+| `DelegateValueWithInnerTable` | `UseDelegate<new Inner { .. }>` | the wrapper with the name of the inner table |
 
-All real logic lives in `cgp-macro-core`. A malformed body fails while parsing `DelegateTable`, and
-an attribute on the table or any key fails in `validate_attributes` with a spanned "unsupported
-attribute" error rather than being silently dropped. Only a doc comment on a `new` table passes,
-which `eval` gives to the struct in place of the generated line. `DelegateTable::documents_struct`
-decides it for both. The check recurses through mapping values, so an attribute on a key nested
-inside a `UseDelegate<new Inner { … }>` table is rejected too, not just one on a top-level key.
+**Two renderers read the list.** A table writes `build_delegate_component_impl` and
+`build_is_provider_for_impl` for each entry, and a namespace writes `build_namespace_impl`. So a
+new form of entry works in both, once it lowers to the flat entry.
 
-## Pipeline
+**A loop binds its value variable to what the source holds.** `EvaluatedForEntry` keeps the
+variable and the value of the mapping apart. The variable alone stands in the bound, as
+`Delegate = Provider`, so the mapping can wrap it or leave it out. With the mapping's value in the
+bound, the loop would select the entries that have that shape.
 
-The macro has two stages after parsing: attribute rejection and a single `eval`. Parsing produces
-the whole [`delegate_component` AST stack](../asts/delegate_component.md): the table, its `new`
-keyword and optional generic list, the entries (statements plus mappings), and the keys and values
-inside each mapping. `eval` walks that tree once, lowering every mapping and statement into a flat
-list of evaluated entries and rendering each into its impl pair. The `open`/`namespace`/`for`
-statements and the nested-`UseDelegate` values are handled inside `eval` as part of the same walk;
-there is no separate preprocessing stage.
+**An inner table is lifted out of the values,** and evaluated as a table of its own.
+`extract_inner_tables` also walks the loops, whose entries can hold one. The variables of the loop
+are not in scope in the lifted table. A table that uses one declares it, as
+`new Inner<Provider> { .. }`, and otherwise fails with `E0425`.
 
-## Generated items
+## The parameters of an impl
 
-For every table entry the macro emits two impls in order: a `DelegateComponent` impl that records
-the mapping (the component key, the chosen provider as the `Delegate` type) and an `IsProviderFor`
-impl that forwards the provider's dependencies back through the table so a missing transitive
-requirement stays diagnosable. A plain `Key: Provider` mapping lowers directly:
-
-```rust
-// delegate_components! { Rectangle { AreaCalculatorComponent: RectangleArea } }
-impl DelegateComponent<AreaCalculatorComponent> for Rectangle {
-    type Delegate = RectangleArea;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AreaCalculatorComponent, __Context__, __Params__> for Rectangle
-where
-    RectangleArea: IsProviderFor<AreaCalculatorComponent, __Context__, __Params__>,
-{}
-```
-
-Both `__Context__` and `__Params__` are the reserved identifiers that appear literally in the
-output. `build_is_provider_for_impl` pushes `__Params__: ?Sized`, matching the trait's own
-`Params: ?Sized`. The provider blanket impl of a component requires the context itself to implement
-`IsProviderFor` through this impl. With a bare, implicitly `Sized` `__Params__`, a component whose
-`?Sized` type parameter is used at an unsized argument, with a params tuple such as
-`(Life<'a>, str)`, would be unusable through a table even though `check_components!` passes for it,
-since the check asks the delegate's impl rather than the table's. So
+**`__Params__` is `?Sized`** in the `IsProviderFor` impl, as it is in the trait. A component with
+an unsized type parameter can have an unsized list of parameters, such as `(Life<'a>, str)`. When
+the context calls the component, the impl of the table has to hold for that list. A check alone
+does not show a missing `?Sized`, because it asks the provider and not the table. So
 [`unsized_parameter.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/generic_components/unsized_parameter.rs)
 also calls the component.
 
-When the body carries a leading `new` keyword, the macro additionally emits the target struct
-(`struct Rectangle;`, or a generic struct if the target carries parameters), and a
-nested-`UseDelegate` value lifts its inner table out into its own struct and impls, so a value like
-`UseDelegate<new Inner { … }>` contributes both the outer entry and a full inner table. The
-extraction walks the body's **statements** as well as its mappings, since a `for` loop's body holds
-mappings whose values can open a table too. The loop's variables are not in scope in the lifted
-table's impls, so a table that uses one declares it, as `new Inner<Provider> { X: Provider }`.
-Without that, the inner impl reports an `E0425`.
+**The parameters of the table and of the key are joined without a comparison.**
+`<T> Table<T> { <T> Key<T>: P }` therefore declares `T` twice, and fails with `E0403` at the key.
+The key can use the parameter of the table without a list.
 
-The `open` header and `@Component.Key` entries lower through the
-[`RedirectLookup`](cgp_component.md) impl that every `#[cgp_component]` already generates. The
-header wires each opened component to a redirect rooted at the component name in the context's own
-table, and each `@`-path entry stores its provider under the extended path key:
+**A declared struct gets the kind of a const in one of two ways,** because its name is written in
+two forms:
 
-```rust
-// open AreaCalculatorComponent;  becomes the redirect entry
-impl DelegateComponent<AreaCalculatorComponent> for MyApp {
-    type Delegate = RedirectLookup<MyApp, PathCons<AreaCalculatorComponent, Nil>>;
-}
-// @AreaCalculatorComponent.Rectangle: RectangleArea  becomes a keyed entry on the same table,
-// keyed by the redirect path with a trailing wildcard, mapping to RectangleArea
-```
+- **A `new` target has arguments,** as `<const N: usize> new ArrayTable<N>`. An argument does not
+  show its kind, so `eval` looks each one up among the consts of the list in front. It looks
+  nothing else up, which causes
+  [the issue on unsized parameters](../../reference/macros/delegate_components.md#known-issues).
+- **An inner table has a list of parameters,** as `new ArrayTable<const N: usize>`, since it has
+  no list in front. The outer entry then names the table by its arguments, `ArrayTable<N>`.
 
-The per-value entries are ordinary `DelegateComponent`/`IsProviderFor` pairs whose key is the
-redirect path type; `RedirectLookup` appends the component's type parameters onto the path at lookup
-time and reads the result back. It appends every type parameter, in declaration order and skipping
-lifetimes and consts, so a key may run one segment per parameter and dispatch on a later parameter
-as well as the first, as `@FooProviderComponent.String.u32` does for `Foo<'a, T, U>`. Because every
-key ends in a wildcard, a shorter key's impl covers every longer key beneath it, so a table holding
-both `@C.A` and `@C.A.B` fails coherence with `E0119`.
+`EmptyStruct` leaves a const out of the `PhantomData` field, so a struct with consts alone has a
+`PhantomData<()>`.
 
-## Behavior and corner cases
+## Parsing
 
-A **mapping operator** selects which value lowering applies. `:` (Normal) maps the key straight to
-the named provider; `->` (Direct) sets the `Delegate` to
-`<Value as DelegateComponent<Key>>::Delegate` and adds a `Value: DelegateComponent<Key>` bound, so
-the entry forwards to the value's own entry for that key; `=>` (Redirect) sets the `Delegate` to
-`RedirectLookup<TableType, Path>` along an `@`-path value. The
-[`delegate_component` AST document](../asts/delegate_component.md) describes each in full.
+The parser accepts every operator with every kind of key, and leaves the meaning to the
+evaluation. These decisions explain the messages in the reference's table of
+[refused forms](../../reference/macros/delegate_components.md#refused-forms):
 
-An **array key** `[A, B]: Provider` expands to one impl pair per bracketed key, all pointing at
-the same value, because the key evaluates to a vector of evaluated keys that the mapping iterates.
-A **per-key or per-table generic list** is merged onto every generated impl: a table-level
-`<'a, T>` is threaded through each impl's generics, and a key may introduce its own extra generics
-(`<T2> BazKey<T1, T2>`) that merge with the table's. The merge does not compare the two lists. So
-`<T> Table<T> { <T> Key<T>: P }` declares `T` twice and fails with `E0403` at the `T` of the key,
-which uses the parameter of the table by naming it alone.
+- **Statements are read until the first token that begins none.** From there on, `open` is read as
+  the type of a key.
+- **A `<` in front of a key opens a list of parameters.** The parser skips the list to find a `@`
+  or a bracket behind it. So it takes the beginning of `<Foo as Trait>::Key` for a list too.
+- **A nested table is tried on a fork,** and its error is dropped when the attempt fails. The
+  value is then read as a type, which stops at the name behind `new`.
 
-An **`@`-path key** carries a leading `__Wildcard__` generic and lowers the path to a prefix type
-ending in that wildcard, which is how a dispatch parameter slots in at lookup time. The path itself
-is a `PathHead`, whose three variants are the three surface forms and whose `into_paths` walk
-produces the cartesian product of every group with every tail: a plain `Type` segment prepends
-itself to each tail path; a **bracketed group**
-(`@app.[FooComponent, BarComponent].[u64, String]: P`) holds alternative single segments for one
-position and may be followed by more path; and a **braced group** (`@Component.{u32, u64}: P`, or
-the multi-length `@app.{A.{X, Y}, B}: P`) holds alternative whole tails and terminates the path,
-which is why only the braced form nests. Each segment may carry its own generics, which merge with
-the key's and the table's. The `=>` redirect *value*, by contrast, parses as a `UniPath` and admits
-no groups at all.
+`validate_attributes` runs after the parser, for this macro and `cgp_namespace!`, and also looks
+into loops and inner tables. `DelegateTable::documents_struct` decides which doc comment passes,
+for the check and for the evaluation alike.
 
-The `namespace`/`for` statement forms lower through a shared "for-entry" path that builds a
-`Key: Namespace<…, Delegate = Value>` bound rather than a direct `DelegateComponent` impl; these are
-the namespace machinery and are detailed in the AST document. The bound binds the loop's value
-variable to the table's entry, and never holds the value that the mapping writes, so a loop can wrap
-the entry or leave the variable out. A **`for` loop's optional `where` clause** is merged into every
-impl the loop generates, alongside that reconstructed bound, so a bound written on the loop
-constrains which keys it wires.
-
-A **declared table struct keeps a `const` parameter's kind** by two routes. A `new` target is
-written with type arguments, so `DelegateTable::eval` reads the struct from the target as an
-`IdentWithTypeGenerics`, where a bare `N` carries no kind; it then replaces each type parameter
-whose name matches a `const` parameter of the table's own generic list with that const parameter, so
-`<const N: usize> new ArrayTable<N>` declares `ArrayTable<const N: usize>`. A nested inner table is
-written with a definition-position list instead, so `TypeGenerics::parse` accepts `const N: usize`
-there and a bare `N` stays a type parameter; `DelegateValueWithInnerTable::eval` then names the
-table by its type arguments (`split_for_impl`), turning `new Inner<const N: usize>` into `Inner<N>`
-in the outer entry. `EmptyStruct` keeps a const on the struct and leaves it out of the `PhantomData`
-field, so a struct carrying only a const gets `PhantomData<()>`.
-
-The **`open` statement is exactly a `=>` redirect** whose key is the opened component and whose
-path is that component alone: both lower to `RedirectLookup<TableType, PathCons<Component, Nil>>`,
-so `open C;` and `C => @C,` produce identical impls, as the two snapshots of
-[`redirect_mapping.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/namespaces/redirect_mapping.rs)
-show, and differ only in which token the entry's span comes from.
+A list may be empty everywhere. A test has the empty table alone.
 
 ## Error spans
 
-Each generated impl is re-spanned onto the entry that produced it, so a compiler error about that
-impl points at the entry the user wrote rather than at the whole `delegate_components!` block. The
-impls are built with `parse_internal!`, which quasi-quotes their tokens; those tokens carry the
-macro invocation's `call_site` span, and the only tokens with a narrower span are the interpolated
-key, value, and target type. A coherence conflict (`E0119`) between two entries mapping the same key
-is reported on the impl header (its `impl` keyword and trait reference), which is exactly the part
-that starts at `call_site`, so without correction the error underlines the entire block, and two
-overlapping entries produce two block-wide carets that say nothing about which entry to fix.
+[The shared note on spans](../README.md#spans) explains why a generated impl needs a place of its
+own, and what the editor needs. Three rules hold for the entries of a table:
 
-`build_delegate_component_impl` and `build_is_provider_for_impl` fix this through `respan_impl`,
-which re-spans only the impl's two *boundary* tokens, its leading `impl` keyword and its trailing
-`{ … }` body, onto the entry's diagnostic span, and leaves everything between them alone. That is
-enough because the compiler derives a generated item's span, and therefore the `E0119` caret, by
-joining its first and last tokens (`first.to(last)`): with the whole impl at `call_site` the caret
-is the whole invocation, and pulling just those two ends onto the entry collapses it onto what the
-user wrote. The interior keeps its own spans: the trait reference, the reserved
-`__Context__`/`__Params__` generics, the key, the wired provider, the target type, and any per-entry
-generic.
+- **An impl stands on the key that the author wrote.** A conflict (`E0119`) then points at the
+  entry, and not at the whole call.
+- **Only the first and the last token move,** by `override_item_span`. The compiler takes the
+  place of an item from these two. The names between them keep their places, so that an editor
+  still finds each one, and an unconstrained parameter (`E0207`) is reported where it is declared.
+- **The place is carried in the entry,** and not read from the key. A path is lowered to a nest of
+  `PathCons`, whose tokens have no place in the source, so the entry takes the place of
+  [the segments](../asts/path.md#segments). A `namespace` statement gives the name of the
+  namespace, and a loop the key in its body.
 
-Leaving the interior in place is not just an economy; it is what keeps the result usable in two ways
-the whole-impl re-span could not. A diagnostic about a per-entry generic still points where the user
-declared it: an unconstrained parameter's `E0207` lands on the `<T>` the user wrote rather than
-being dragged onto the key, because that `<T>` is an interior token the re-span never touches. And a
-type written in the block stays navigable: rust-analyzer maps a source token to its expanded
-counterpart purely by source range, ignoring hygiene, so a synthesized reference like
-`IsProviderFor` or `DelegateComponent` re-spanned onto the key would land on the key's exact range,
-and go-to-definition on that key would then offer every such collided construct as a candidate.
-Keeping the interior untouched leaves each synthesized reference at `call_site` (a range no narrower
-user token shares) and each user token, such as the wired provider or the target type, at its own
-span, so navigation resolves to the one right definition. The two tokens that *do* move are a
-keyword and a delimiter group, never references, so moving them onto the key misleads neither the
-compiler nor the editor. (Re-spanning *every* token of the impl onto the entry would put
-`IsProviderFor` and the target type on the key's range and break go-to-definition, which is why the
-re-span is scoped to the boundary.) The
-[`override_item_span`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/override_span.rs)
-helper it uses re-spans a boundary token only when that token is itself synthesized, recognized by
-its `call_site` span. `check_components!` aims its own error the opposite way, with the
-unconditional `override_span` helper in the same file, because there the intent *is* to clobber a
-user token: one shared context type, forced onto each checked component in turn.
+**An entry with `->` has errors inside its impls,** when the other table lacks the key. Its bound
+and its projection mix the names of the author with generated tokens, which would widen the error
+to the whole call. Two more places settle that:
 
-The diagnostic span is carried explicitly rather than read back from the generated key, because a
-key type may be *synthesized* and so no longer carry a useful span. This follows the
-[`EvaluatedCheckEntry.span`](check_components.md) pattern: `EvaluatedDelegateKey`,
-`EvaluatedDelegateEntry`, and the `namespace`/`for` intermediary `EvaluatedForEntry` each hold a
-`span` field, populated at eval time from the token the user actually wrote and threaded through to
-`respan_impl`. Every entry form sources its span this way, so none falls back to `call_site`: a
-plain `Key: Provider`, `Key -> Value`, or `Key => @path` mapping (and each element of an array key)
-takes the key type's own span; the `open` header takes the opened component's span; a
-`namespace`/`for` statement takes the namespace name or the loop mapping's key; and a nested
-`UseDelegate<new Inner { .. }>` table lowers through the same per-entry path, so its inner keys are
-spanned too.
+- **`delegate_span` is the arrow.** `override_synthesized_span` moves the generated tokens there,
+  and the error then marks `-> Table`. No name stands at the arrow, so the editor is not misled.
+- **`params_span` is the `-` alone,** for the parameters `__Context__` and `__Params__: ?Sized`.
+  rustc reports a bound that can never hold at the first predicate whose place contains it, and a
+  bound beside a parameter counts as one. At the place of the whole call, `?Sized` would claim the
+  error. At the full arrow, it would claim the copy of the bound in the second impl. The `-`
+  contains neither.
 
-An `@`-path key needs more than its lowered type, since that type is a `PathCons<..>` nest whose
-first token is a `call_site`-spanned `PathCons` (the same problem `Symbol` avoids by keeping a
-parse-time span so its synthesized `Chars`/`Symbol` tokens do not fall back to `call_site`). So an
-`@`-path sources its span from the path segments: the join of the segment spans, which widens to the
-whole path where the toolchain supports `Span::join` and otherwise keeps the leaf segment (the
-component of a namespace path, or the dispatch key of an `@Component.key` entry), so the caret lands
-on the segment that discriminates entries sharing a prefix.
-
-A `->` entry needs one more re-span, because its errors come from inside its impls rather than from
-their headers. Its value is the projection `<Table as DelegateComponent<Key>>::Delegate`, so its
-`DelegateComponent` impl carries the bound `Table: DelegateComponent<Key>` and its `IsProviderFor`
-impl a bound on the projection, and when the table lacks the key both fail as false global bounds.
-Each of those fragments mixes the user's key and table with synthesized tokens, which would widen
-its span to the whole block. So `DirectDelegateMapping` re-spans every *synthesized* token of the
-bound and the projection onto the `->` the user wrote, with
-[`override_synthesized_span`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/functions/override_span.rs),
-and sets the entry's `delegate_span`, which re-spans the `type Delegate` item and the
-`IsProviderFor` impl's bound on the value the same way. The `->` is the target because no resolvable
-name shares its range, so moving synthesized references such as `DelegateComponent` onto it leaves
-go-to-definition on the key and the table unchanged.
-
-The `IsProviderFor` impl's `__Context__` and `__Params__: ?Sized` parameters need a span of their own,
-`params_span`, set to the `-` of the arrow alone. rustc reports a false global bound at the first
-`where` predicate whose span contains it, and an inline parameter bound is such a predicate: left at
-the whole block it claims every error, and on the full `->` it claims the impl's copy of the table
-bound, which rustc then reports a second time at a different span. On the `-`, it contains neither,
-so both errors land on `-> Table`, and rustc prints the copy once.
-
-Because the `.stderr` fixtures of `cargo-cgp` record the exact line and column of each caret, they
-double as regression tests for these spans: reverting the re-span snaps the carets back to the
-block and the snapshots change. Such fixtures exist for a plain key
-([`duplicate_key_same_block`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_key_same_block.rs)),
-an `@`-path
-([`delegate_duplicate_path_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/delegate_duplicate_path_key.rs)),
-an `open` header
-([`duplicate_open_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/conflicting-wiring/duplicate_open_key.rs)),
-and a `->` entry
-([`direct_delegation_missing_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs)).
-
-## Failure modes
-
-Some `delegate_components!` inputs are accepted by the macro but fail to compile downstream, because
-the macro lowers each block independently with no whole-program view. These are intended behavior
-rather than bugs, and their full anatomy is documented in the
-[error catalog](../../errors/README.md); the [Error spans](#error-spans) section above covers how
-each caret is aimed at the offending entry.
-
-A **duplicate key** (the same component mapped twice, whether across blocks, within a block, or as
-an `open` header colliding with a mapping) and an **overlapping generic entry** (a `<T> Wrapper<T>`
-table conflicting with a specific `Wrapper<u64>`) both produce the coherence error `E0119`, the
-[conflicting wiring](../../errors/wiring/conflicting-wiring.md) error class.
-
-A **missing impl-side dependency**, a lazily-wired provider whose `where` clause the context cannot
-satisfy, is accepted here and fails only when the consumer trait is used. Its full anatomy (the
-`E0599` that names `Person: Greeter<Person>` while *hiding* the missing dependency, and how a
-`check_components!` site promotes it to a readable error) is documented as the
-[hidden unsatisfied-dependency](../../errors/hidden/unsatisfied-dependency.md) error class in the
-error catalog.
-
-An **unconstrained per-entry generic**, a parameter that reaches the provider value but not the key,
-is rejected with `E0207`, the [unconstrained generic](../../errors/wiring/unconstrained-generic.md)
-error class.
+The fixtures of `cargo-cgp` hold the line and column of each error, so a change of a place shows
+there: `duplicate_key_same_block`, `delegate_duplicate_path_key`, and `duplicate_open_key` under
+`tests/ui/wiring/conflicting-wiring/`, and
+[`direct_delegation_missing_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/checks/check-trait-failure/missing-wiring/direct_delegation_missing_key.rs)
+for the arrow.
 
 ## Known issues
 
-The macro's parser is permissive about the body shape and surfaces most mistakes as generic `syn`
-parse errors rather than tailored diagnostics. An `open` header written after a plain mapping fails
-to parse because statements must lead the block, but by then the parser expects only mappings, so
-it reads `open` as a *key type* and reports `expected ':'` with the caret on the **component
-name**, blaming the component rather than the misplaced statement. A braced path group followed by
-more path reports the same `expected ':'` on the trailing segment, and a bounded generic list on a
-nested table reports `expected ','`, because the value parser tries the nested-table form
-speculatively and falls back to reading the whole value as a plain type. All three are pinned as
-[rejection
-cases](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-macro-tests/tests/parser_rejections/delegate_components.rs).
-The same fallback explains two further messages: a qualified wrapper such as
-`cgp::prelude::UseDelegate<new Inner { … }>` and a default on the inner table's generics, such as
-`const N: usize = 3`, both report `expected ','` at the inner table's name, since
-`DelegateValueWithInnerTable` reads the wrapper as a bare `Ident` and `TypeGenerics::parse` rejects
-a bound, a default, or a `where` clause. A generic list written before a list key, `<T> [A<T>, B]`,
-reports `expected square brackets`: `DelegateKey::parse` forks past the generics, sees the bracket,
-and hands the input, generics and all, to `MultiDelegateKey`, which parses no generics.
-
-The `namespace` statement parses its namespace as a bare `Ident`, so a namespace from another module
-cannot be named by path: `namespace some_mod::MyNs;` fails with ``expected `;` `` at the `::`. The
-`for` statement's `in` clause and the `cgp_namespace!` inheritance header both take a path, so the
-statement is the one position that does not; parsing a `Path` there would fix it. The
-[reference Known issues](../../reference/macros/delegate_components.md#known-issues) give the
-workaround of importing the trait first.
-
-Every bracketed or braced list in the body grammar accepts being empty and then emits nothing: an
-empty table, an empty array key `[]: P`, an empty `open { }`, and an empty path group. None of
-these is rejected, so a list left empty by an edit compiles silently rather than reporting the dead
-entry. The empty table alone has a test.
+- **On stable Rust, a missing entry behind `->` is reported twice.** Severity: low. Confidence:
+  confirmed. When `Table` lacks the key, `FooComponent -> Table` gives the same `E0277` at
+  `-> Table` and at the `-`. Joining the two characters of the arrow needs a nightly, so on stable
+  `delegate_span` is the `-` as well, and the parameter claims the second copy of the bound. The
+  fixture runs on a nightly and does not show it. A fix starts at
+  `DirectDelegateMapping::eval_entries`, which could take the second character for
+  `delegate_span`.

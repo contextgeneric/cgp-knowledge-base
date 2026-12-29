@@ -61,8 +61,8 @@ Abstract types and blanket traits:
 
 Wiring and checking:
 
-- [`delegate_components!`](entrypoints/delegate_components.md): the context wiring table and its
-  mapping/statement grammar.
+- [`delegate_components!`](entrypoints/delegate_components.md): how every form of a wiring table
+  becomes one flat entry, which the namespaces and the check macro use too.
 - [`check_components!`](entrypoints/check_components.md): compile-time wiring assertions.
 - [`delegate_and_check_components!`](entrypoints/delegate_and_check_components.md): wire and check
   in one macro.
@@ -105,7 +105,7 @@ One document per evaluation stack, grouped by the macro that owns it:
 
 - [cgp_fn](asts/cgp_fn.md), [cgp_module](asts/cgp_module.md), [cgp_getter](asts/cgp_getter.md),
   [blanket_trait](asts/blanket_trait.md).
-- [delegate_component](asts/delegate_component.md), [check_components](asts/check_components.md).
+- [check_components](asts/check_components.md).
 - [cgp_data](asts/cgp_data.md): the shared extensible-data derive stack.
 - [cgp_computer](asts/cgp_computer.md), [cgp_producer](asts/cgp_producer.md): the
   `cgp-macro-extra-core` stacks, which evaluate into IR made of `cgp-macro-core` AST nodes.
@@ -216,7 +216,7 @@ for a `new` target needs the opposite care: the target names a const bare, in ar
 so the macro restores its kind from the table's generic list before declaring the struct.
 `merge_generics` joins the parameters of a table with those of a key or a check, and does not
 compare them, so a parameter that both declare is [an error in the generated
-impl](entrypoints/delegate_components.md#behavior-and-corner-cases). Finally, every parameter that
+impl](entrypoints/delegate_components.md#the-parameters-of-an-impl). Finally, every parameter that
 appears in a generated header must be bound in that header, or the compiler reports the free
 parameter as `E0207`.
 

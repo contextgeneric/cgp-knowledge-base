@@ -494,8 +494,9 @@ it stale.
   assertions.
 - [delegate_and_check_components.md](cgp/implementation/entrypoints/delegate_and_check_components.md)
   — wiring and checking in one macro.
-- [delegate_components.md](cgp/implementation/entrypoints/delegate_components.md) — the context wiring
-  table and its mapping and statement grammar.
+- [delegate_components.md](cgp/implementation/entrypoints/delegate_components.md) — how every form
+  of a wiring table becomes one flat entry, the parameters of the impls, the parser's decisions,
+  and the spans.
 - [derive_build_field.md](cgp/implementation/entrypoints/derive_build_field.md) — the record-builder
   derive.
 - [derive_cgp_data.md](cgp/implementation/entrypoints/derive_cgp_data.md) — the umbrella
@@ -557,8 +558,6 @@ it stale.
   evaluating into the shared handler-function IR.
 - [check_components.md](cgp/implementation/asts/check_components.md) — the check-table stacks behind
   both checking macros.
-- [delegate_component.md](cgp/implementation/asts/delegate_component.md) — the wiring-table AST types
-  and the impls they lower to.
 - [dispatch.md](cgp/implementation/asts/dispatch.md) — the dispatch walk that `#[derive_dispatch]`
   and `#[cgp_auto_dispatch]` share: its records, validation, specification, callee, lifetime cases,
   generated items, and hidden names.

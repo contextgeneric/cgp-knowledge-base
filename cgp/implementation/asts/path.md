@@ -29,9 +29,10 @@ stable Rust, the last segment stands for the path.
 
 ## Keys with groups
 
-`PathHead` parses the key of a table entry. `into_paths` gives each path that its groups stand for,
-with the generic parameters that its segments declare. The grammar and the rules on groups are in
-[`delegate_components!`](../entrypoints/delegate_components.md#behavior-and-corner-cases).
+`PathHead` parses the key of a table entry. `into_paths` gives each path that its groups stand
+for, with the generic parameters that its segments declare. The grammar and the rules on groups
+are in the [reference on
+`delegate_components!`](../../reference/macros/delegate_components.md#keys).
 
 ## The end of a path
 

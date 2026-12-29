@@ -2,10 +2,10 @@
 
 These two stacks generate the compile-time wiring checks. The `check_components` stack parses a
 check table into entries and lowers each into a check-trait impl; the
-`delegate_and_check_components` stack is a thin layer that reuses both this stack and the
-[`delegate_component` stack](delegate_component.md), deriving check entries from delegation keys.
-Evaluation flows from a `CheckComponentsTable` down to `EvaluatedCheckEntry` values, each rendering
-one empty impl of the table's check trait. The
+`delegate_and_check_components` stack is a thin layer that reuses both this stack and the [table's
+types](../entrypoints/delegate_components.md), deriving check entries from delegation keys.
+Evaluation flows from a `CheckComponentsTable` down to `EvaluatedCheckEntry` values, each
+rendering one empty impl of the table's check trait. The
 [`check_components!`](../entrypoints/check_components.md) and
 [`delegate_and_check_components!`](../entrypoints/delegate_and_check_components.md) entrypoint
 documents cover what the pipelines produce; this document covers the types.
@@ -63,9 +63,9 @@ build each impl, placing the key in the `__Component__` position and the value (
 
 ## `ItemDelegateAndCheckComponents`
 
-`ItemDelegateAndCheckComponents` is the entire `delegate_and_check_components!` body: just a wrapper
-around a parsed [`DelegateTable`](delegate_component.md). It adds the derivation from delegation to
-checking:
+`ItemDelegateAndCheckComponents` is the entire `delegate_and_check_components!` body: just a
+wrapper around a parsed [`DelegateTable`](../entrypoints/delegate_components.md). It adds the
+derivation from delegation to checking:
 
 - `check_trait_ident` derives the check-trait name as `__CanUse{Context}` (distinct from
   `check_components!`'s `__Check{Context}`) or reads a single `#[check_trait]` attribute off the

@@ -22,9 +22,9 @@ let check_items = check_table.to_items()?;
 Ok(quote! { #evaluated_table  #( #check_items )* })
 ```
 
-All real logic lives in `cgp-macro-core`. The macro shares both stacks it fuses: the
-[`delegate_component` stack](../asts/delegate_component.md) for the wiring half and the
-[`check_components` stack](../asts/check_components.md) for the checking half.
+All real logic lives in `cgp-macro-core`. The macro shares both stacks it fuses: the [types of the
+wiring table](delegate_components.md) for the wiring half and the [`check_components`
+stack](../asts/check_components.md) for the checking half.
 
 ## Pipeline
 
