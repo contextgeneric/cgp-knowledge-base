@@ -41,9 +41,9 @@ These rules matter past a flat wiring:
   same rule. The blanket is read only when it is the sole match, as for an obligation whose `Self`
   is the context.
 - **Headers that cannot be compared keep a fixed order.** One with a concrete `Self` comes before a
-  blanket one, and then the first definition counts. An example is `Shower<(T, Local)>` beside
-  `Shower<(Other, T)>`, for the type `(Other, Local)`. The bound that keeps the two apart can then
-  stand among the causes.
+  blanket one, and otherwise the order of the definitions decides. An example is
+  `Shower<(T, Local)>` beside `Shower<(Other, T)>`, for the type `(Other, Local)`. The bound that
+  keeps the two apart can then stand among the causes.
 - **An impl the type can never use is skipped.** Such an impl has an unmet clause on a data trait
   that only a derive implements, and that derive cannot give the obligation's `Self` the trait. A
   struct, for example, can never gain `HasExtractorRef`, since only an enum's

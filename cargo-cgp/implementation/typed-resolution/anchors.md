@@ -264,6 +264,13 @@ parameter declines too. A builder step is left out, because its receiver is a pa
 definition has the same place as the full record
 (`tests/ui/data/extensible-data/builder_chains_diverge.rs`).
 
+**A bound of the called method is about its argument.** In `host.visit(guest)`, the method can ask
+for a trait itself, as `fn visit<Other: CanGreet>(&self, guest: &Other)` does. rustc then notes that
+bound, and the guest is what fails, not the receiver. The three use-site anchors leave out the call
+and the places that rustc marks for the bound, so `CanGreet` names the requirement
+(`tests/ui/hidden/unsatisfied-dependency/bound_of_component_method_on_argument.rs`). A bound on the
+trait of a `#[cgp_fn]` keeps rustc's text there, because no span is on that trait.
+
 **Both trait anchors take the value from the primary spans alone,** while the trait and the
 definitions come from every span. rustc's notes point at the provider's impl, whose body can hold a
 shorter expression than the argument, such as the value that its method returns. That value would
