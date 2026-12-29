@@ -45,8 +45,9 @@ Functions and getters:
   `#[implicit]` argument lowering.
 - [`#[cgp_module]`](entrypoints/cgp_module.md): one trait with a single blanket implementation from
   an inline module, with hidden module types and their aliases.
-- [`#[cgp_builder]`](entrypoints/cgp_builder.md): a composite builder from a function that calls
-  builder steps, with its chains' parameters and predicates.
+- [Builder functions](entrypoints/builder_functions.md): the step that `#[builder]` adds to a
+  function, and the composite of `#[cgp_builder]`, with its chains and the wrapper of
+  `#[finalize]`.
 - [`#[cgp_getter]`](entrypoints/cgp_getter.md): a getter component wired through CGP, adding
   `UseField`/`UseFields` provider impls.
 - [`#[cgp_auto_getter]`](entrypoints/cgp_auto_getter.md): a getter as a blanket impl over

@@ -64,7 +64,7 @@ generated code. There are three collectors:
   [`#[use_builder]`](../../../reference/attributes/use_builder.md), and
   [`#[finalize]`](../../../reference/attributes/finalize.md), whose types live in `builder.rs`.
   `#[cgp_builder]` collects through it as well, and rejects the modifiers a composite does not take,
-  as [entrypoints/cgp_builder.md](../../entrypoints/cgp_builder.md) describes.
+  as [Builder functions](../../entrypoints/builder_functions.md) describes.
 
 `#[cgp_module]` reuses `FunctionAttributes` through `ModuleAttributes`, which reads its own
 `#[generics]` first and passes the rest on, so a module takes every modifier `#[cgp_fn]` takes, for

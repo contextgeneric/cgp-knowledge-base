@@ -304,6 +304,4 @@ These cases are rejected or worth recognizing:
   [crates/macros/cgp-macro-core/src/types/cgp_fn/builder_items.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_fn/builder_items.rs).
 - The markers: `IsFieldBuilderStep`, `IsRecordBuilderStep`, and `IsCompositeBuilderStep` in
   [crates/core/cgp-field/src/traits/builder_step.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/builder_step.rs).
-- Implementation documents:
-  [implementation/entrypoints/cgp_fn.md](../../implementation/entrypoints/cgp_fn.md#builder-steps)
-  and [implementation/entrypoints/cgp_module.md](../../implementation/entrypoints/cgp_module.md#builder-steps).
+- Implementation document: [Builder functions](../../implementation/entrypoints/builder_functions.md).

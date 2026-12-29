@@ -103,4 +103,4 @@ attributes in their trait form and their impl form, the generics with and withou
 public and private methods, and the implicit, error, and log bounds of every function.
 `to_items` builds the traits and impls through `BlanketTraitBuilder`, then each `pub` function's
 builder step from its `ModuleBuilderStep`, and wraps them in the private module and its re-export,
-as [entrypoints/cgp_module.md](../entrypoints/cgp_module.md#builder-steps) describes.
+as [Builder functions](../entrypoints/builder_functions.md#a-step-in-a-module) describes.

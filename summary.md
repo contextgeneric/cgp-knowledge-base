@@ -462,25 +462,24 @@ it stale.
   change of the macro has to keep.
 - [blanket_trait.md](cgp/implementation/entrypoints/blanket_trait.md) — the blanket impl generated
   from a trait with default methods.
+- [builder_functions.md](cgp/implementation/entrypoints/builder_functions.md) — the builder step of
+  `#[builder]` over its source, the chains of a `#[cgp_builder]`, and the wrapper of `#[finalize]`.
 - [cgp_auto_dispatch.md](cgp/implementation/entrypoints/cgp_auto_dispatch.md) — the plain-trait
   dispatch macro's stages, the checks of its own, and its blanket impl around the shared walk.
 - [cgp_auto_getter.md](cgp/implementation/entrypoints/cgp_auto_getter.md) — a getter as a blanket impl
   over `HasField`.
-- [cgp_builder.md](cgp/implementation/entrypoints/cgp_builder.md) — a composite builder from a
-  function, with its chain predicates, shared-type bounds, and finalize wrapper.
 - [cgp_component.md](cgp/implementation/entrypoints/cgp_component.md) — the macro that defines a
   component: its stages, its forwarding impls, the provider trait, and `#[derive_delegate]`.
 - [cgp_computer.md](cgp/implementation/entrypoints/cgp_computer.md) — a `Computer` provider from a
   function.
 - [cgp_fn.md](cgp/implementation/entrypoints/cgp_fn.md) — a blanket-impl trait from a function, with
-  `#[implicit]` argument lowering and its `#[builder]` step.
+  `#[implicit]` argument lowering.
 - [cgp_getter.md](cgp/implementation/entrypoints/cgp_getter.md) — a getter component, adding the
   `UseField`/`UseFields` provider impls.
 - [cgp_impl.md](cgp/implementation/entrypoints/cgp_impl.md) — turning a block in the form of the
   consumer trait into a provider impl: the header, the rewrite of `self` and `Self`, and the spans.
 - [cgp_module.md](cgp/implementation/entrypoints/cgp_module.md) — one blanket trait from an inline
-  module, with the module types' inference, emission, and rewrite by position, and its functions'
-  builder steps.
+  module, with the module types' inference, emission, and rewrite by position.
 - [cgp_namespace.md](cgp/implementation/entrypoints/cgp_namespace.md) — the entries of a namespace
   as `cgp_namespace!`, `#[prefix]`, and `#[default_impl]` write them, the marker struct, and the
   spans.

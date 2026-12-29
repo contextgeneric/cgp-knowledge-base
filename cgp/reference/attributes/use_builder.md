@@ -137,4 +137,4 @@ These cases are rejected or worth recognizing:
   and `with_output_binding` in
   [crates/macros/cgp-macro-core/src/types/cgp_builder/chains.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_builder/chains.rs).
 - Implementation document:
-  [implementation/entrypoints/cgp_builder.md](../../implementation/entrypoints/cgp_builder.md).
+  [Builder functions](../../implementation/entrypoints/builder_functions.md).

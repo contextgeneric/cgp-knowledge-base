@@ -112,26 +112,8 @@ named the bare alias would lack its argument (`E0107`), and an impl predicate th
 
 ## Builder steps
 
-A `pub` function's [`#[builder]`](../../reference/attributes/builder.md) becomes a step over the
-module trait:
-
-- **Lowering:** `take_builder_attribute` in `item.rs` takes the attribute off the function before
-  its method is built, so it reaches neither the method nor rustc, and rejects a second one. The
-  function's signature goes into a `ModuleBuilderStep` after the rewrite of its module types,
-  without its implicit arguments, and with its `#[cfg]` attributes.
-  `reject_module_builder_attributes` rejects the builder attributes on the module, and
-  `reject_item_attributes` rejects `#[builder]` on a private function and `#[use_builder]` and
-  `#[finalize]` on any function.
-- **Signature:** `RewriteModuleTypes::in_step_signatures` in `rewrite.rs` turns each `Self::Amount`
-  of a `pub` module type in the step's signature into `<Self as Module>::Amount`, since the step's
-  trait lacks the module's associated types. When an argument names a module type, the step's trait
-  takes the module trait as a supertrait. The return type needs it only in a record step, whose
-  `IsRecordBuilderStep` marker names the record. A field step's trait declares `Self::Output` in the
-  return type's place, and its marker names only the field's tag.
-- **Items:** `to_builder_step_items` in `preprocessed.rs` calls `#[cgp_fn]`'s `to_builder_items`
-  with the module trait and its generics, the module's `#[use_type]` imports, its shared attributes
-  with the function's `#[cfg]`, and `pub` visibility. The steps' items follow the traits inside the
-  module.
+A `pub` function with [`#[builder]`](../../reference/attributes/builder.md) also gives a step over
+the module's trait, as [Builder functions](builder_functions.md#a-step-in-a-module) describes.
 
 ## Failure modes
 

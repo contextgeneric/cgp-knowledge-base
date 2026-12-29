@@ -353,4 +353,4 @@ These cases are rejected or worth recognizing:
   [crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/blanket_trait/builder.rs),
   the builder `#[cgp_fn]` shares.
 - Implementation document:
-  [implementation/entrypoints/cgp_builder.md](../../implementation/entrypoints/cgp_builder.md).
+  [Builder functions](../../implementation/entrypoints/builder_functions.md).
