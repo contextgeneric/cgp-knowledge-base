@@ -72,8 +72,8 @@ has to consider every form of a context:
 compares the result for each kind of context.
 
 **Own items belong to the provider.** An own type stays `Self::Output`. An own const needs the
-longer path, because the provider also has the consumer trait, through the impl that reads its
-table, and `Self::LIMIT` is then ambiguous (`E0034`).
+longer path. The impl that gives a context its consumer trait is written for every type, so it is
+a candidate for the provider too, and `Self::LIMIT` is ambiguous between the two traits (`E0034`).
 
 **Items inside a method keep their `self`.** A local `struct` or `impl` in a body has a `Self` of
 its own, and Rust does not let it see the outer one. Each visitor therefore stops at an `Item`.
