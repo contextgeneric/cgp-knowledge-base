@@ -22,7 +22,8 @@ Three rules protect the anchors from a false result:
 
 ## The order of the anchors
 
-The anchors are tried in this order and the first success wins, so the order is behavior. The third
+The anchors are tried in this order and the first success wins, so the order is behavior. The list
+is in `anchor_list.rs` of `cargo-cgp-rustc-context`, apart from the crates of the anchors. The third
 column says what at the failure names the requirement. A blank gate takes any candidate:
 
 | Anchor | The failure it reads | What names the requirement | Gate |

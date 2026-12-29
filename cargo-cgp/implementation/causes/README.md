@@ -93,8 +93,9 @@ to say whether it has one: the tests over every kind fail until it joins the lea
 obligation decides it.** A case is a provider of the component `CanClassifyLeafCase`, in the crate
 of its domain. `None` leaves the obligation to the next case, `Claim::Take` holds the cause, and
 `Claim::Drop` says that the obligation is no cause, which ends the search as well. The wiring of
-`RustcCx` lists the cases for `FirstTake`, so the list is the order. An obligation can fail for its
-trait, or for an associated type alone, which the cases call a mismatch:
+`RustcCx` lists the cases for `FirstTake`, in `leaf.rs` of `cargo-cgp-rustc-context`, so the list is
+the order. An obligation can fail for its trait, or for an associated type alone, which the cases
+call a mismatch:
 
 | Case | Takes |
 | --- | --- |

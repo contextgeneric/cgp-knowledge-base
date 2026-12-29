@@ -21,8 +21,8 @@ The two levels follow the two kinds of logic in the tool:
   compiler can be tested at this level too, on a small program that the test compiles itself
   ([Tests on the compiler](#tests-on-the-compiler)).
 - **The UI suite** guards what happens when a real `cargo` drives a real compiler through the
-  driver. Only a run of the whole tool shows that. Cargo asks for JSON, so no fixture shows what the
-  driver prints in the human-readable format. The driver's own tests run its binary in both formats,
+  driver. Only a run of the whole tool shows that. Cargo asks the driver for JSON, so no fixture
+  runs its emitter for human-readable output. The driver's own tests run its binary in both formats,
   in `run.rs`.
 
 ## Unit tests

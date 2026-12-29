@@ -20,7 +20,9 @@ diagnostic.
 
 The typer gives the type that typeck would give the expression, before any coercion. A part it
 cannot type becomes a fresh inference variable of its caller's context. The caller folds the
-variable into a placeholder, or declines. The typer reads these shapes:
+variable into a placeholder, or declines. The tests of `cargo-cgp-rustc-exprs` compare each type
+that the typer reads whole with typeck's, in `check_type`, so a new shape gets a case there. The
+typer reads these shapes:
 
 - **A binding:** its `let`'s annotation or initializer, its parameter's written type, or the
   tuple-struct or tuple-variant pattern that binds it (`Err(remainder)`). A `ref` binding takes a
