@@ -57,8 +57,8 @@ The parts are these:
   explicit `Send` future. Both yield `()` on success, since a task's effect is observed elsewhere.
 - **The provider traits** are `Runner` and `SendRunner`, wired with `RunnerComponent` and
   `SendRunnerComponent`.
-- **`#[use_type(HasErrorType.Error)]`** adds `HasErrorType` as a supertrait and rewrites the bare
-  `Error` to `<Self as HasErrorType>::Error`.
+- **`#[use_type(HasErrorType.Error)]`** adds [`HasErrorType`](has_error_type.md) as a supertrait
+  and rewrites the bare `Error` to `<Self as HasErrorType>::Error`.
 - **`#[derive_delegate(UseDelegate<Code>)]`** generates the `UseDelegate` impl for the legacy
   per-task delegation table.
 - **`#[prefix(@cgp.extra.run in DefaultNamespace)]`** registers both components in
@@ -70,8 +70,9 @@ The runner components are not in the prelude. Their traits and keys are imported
 
 ## Behavior
 
-A context runs a task by calling `context.run(PhantomData::<MyTask>)`, which routes to the provider
-it wired for `RunnerComponent`. To host several tasks, a context dispatches on `Code`:
+A context runs a task by calling `context.run(PhantomData::<MyTask>)`, which routes to the
+provider it wired for `RunnerComponent`. To host several tasks, a context dispatches on `Code`,
+with the `open` statement of [`delegate_components!`](../macros/delegate_components.md):
 
 ```rust
 delegate_components! {
@@ -139,7 +140,7 @@ delegate_components! {
 
 A spawning provider requires `CanSendRun` and hands the `Send` future to a spawner. Here `spawn`
 stands for any function with the signature of `tokio::spawn`, which requires a `Send + 'static`
-future:
+future. A provider can reach the spawner through [`HasRuntime`](has_runtime.md):
 
 ```rust
 #[cgp_impl(new SpawnAndRun<InCode>: RunnerComponent)]
@@ -165,23 +166,3 @@ where
 `send_run` returns the `Send` future the spawner needs. With the wiring and the `CanSendRun` proxy
 shown above, `app.run(PhantomData::<ActionB>)` spawns `ActionA`. No abstract task or error type
 carries a `Send` bound; the bound is checked only at the concrete proxy.
-
-## Related constructs
-
-These constructs are the ones the runner components work with:
-
-- [`HasErrorType`](has_error_type.md): the supertrait whose error a task returns.
-- [`HasRuntime`](has_runtime.md): the runtime abstraction a runner provider can use to spawn or
-  await work.
-- [The handler family](handler.md): the input-to-output counterpart with the same `Code`-tag shape.
-- [`Send` bounds](../../concepts/send-bounds.md): why `CanSendRun` exists.
-- [`delegate_components!`](../macros/delegate_components.md): its `open` statement dispatches on
-  `Code`.
-
-## Source
-
-- `CanRun` / `Runner` and `CanSendRun` / `SendRunner` are defined together in
-  [crates/extra/cgp-run/src/lib.rs](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-run/src/lib.rs),
-  reached from the facade as `cgp::extra::run`.
-- The `#[cgp_component]` and `#[derive_delegate]` expansions they rely on live under
-  [crates/macros/cgp-macro-core/src/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/).

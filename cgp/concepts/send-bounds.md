@@ -38,12 +38,13 @@ exactly what hides the future's auto-traits behind the trait boundary.
 ## Why spawning needs `Send`
 
 The bound becomes load-bearing the moment the future is spawned onto a multi-threaded executor. A
-work-stealing runtime, such as the default Tokio runtime that an Axum server runs on, may migrate a
-task between threads while it is suspended, so every future it drives must be `Send`. When a generic
-handler routes a request through `handle_api`, the surrounding task captures and awaits that future,
-and the task is `Send` only if the future is. For a *concrete* context the compiler can check this
-directly; for a context left generic it cannot, because the future's `Send`-ness is precisely the
-fact the trait refuses to expose.
+work-stealing runtime, such as the default Tokio runtime that an Axum server runs on, may migrate
+a task between threads while it is suspended, so every future it drives must be `Send`. When a
+generic handler routes a request through `handle_api`, the surrounding task captures and awaits
+that future, and the task is `Send` only if the future is. The same holds for a spawned
+[`Handler`](../reference/components/handler.md) of CGP's own. For a *concrete* context the
+compiler can check this directly; for a context left generic it cannot, because the future's
+`Send`-ness is precisely the fact the trait refuses to expose.
 
 The bound you want to write does not exist on stable Rust. Conceptually the requirement is "for
 whatever arguments `handle_api` is called with, its future is `Send`", and Rust has a notation for
@@ -124,9 +125,10 @@ impl is just RTN wearing a disguise, and it is blocked for the same reason.
 
 Dropping to a concrete context and a concrete API closes the gap. When `Self` is a fixed type and
 `Api` is a fixed marker, `self.handle_api(api, request)` resolves through the wiring to a concrete
-provider stack producing a concrete future, and the compiler computes that future's auto-traits and
-finds it `Send`. No annotation is required, because `Send` is inferred structurally for a known
-type. The impl is therefore written per concrete `(context, API)` pair:
+provider, with the [inner providers](higher-order-providers.md) it names, producing a concrete
+future, and the compiler computes that future's auto-traits and finds it `Send`. No annotation is
+required, because `Send` is inferred structurally for a known type. The impl is therefore written
+per concrete `(context, API)` pair:
 
 ```rust
 impl CanHandleApiSend<QueryBalanceApi> for MockApp {
@@ -211,23 +213,3 @@ does not take either away.
 The two patterns trade different costs. The concrete trait above keeps CGP's unboxed futures and
 pays with one impl per API per context, while the `async-trait` crate needs no impl per context and
 pays with one boxed future per call, and a dyn provider adds one indirect call.
-
-## Related constructs
-
-The missing bound belongs to every `async fn` in a trait.
-[`#[async_trait]`](../reference/macros/async_trait.md) allows the lint that warns about it. The
-recovered trait sits atop a [component](../reference/macros/cgp_component.md) defined the usual way
-and consumed through the [consumer/provider duality](consumer-and-provider-traits.md); the
-[`Handler`](../reference/components/handler.md) family is the built-in async component most likely
-to need this treatment when its futures are spawned. The concrete impls forward through whatever
-provider stack the context wires with
-[`delegate_components!`](../reference/macros/delegate_components.md), and the [higher-order
-providers](higher-order-providers.md) in that stack are part of what makes the resolved future a
-concrete, checkable type.
-
-## Source
-
-The recovery is application-level rather than a CGP construct: it is an ordinary trait whose method
-declares `+ Send` on its return type and whose impls are written for concrete contexts, so no macro
-implements it. `CanSendRun` in `cgp-run` packages the trait for task runners, but its impls are
-still written per concrete context. Only Return Type Notation would make the pattern unnecessary.
