@@ -65,10 +65,11 @@ has the answer.
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` passes this class through unchanged. It is a name-resolution error, so the
-[typed resolver](../../../cargo-cgp/implementation/typed-resolution/overview.md) has no obligation to
-trace, and the pass-through has `acceptable` quality: the caret is on the author's own token and the
-message names what is missing.
+`cargo-cgp` passes this class through unchanged. It is a name-resolution error, so the [typed
+resolver](../../../cargo-cgp/implementation/typed-resolution/overview.md) has no obligation to
+trace, and the pass-through has `acceptable` quality: the caret is on the author's own token and
+the message names what is missing
+([`impl_generics_in_signature`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/impl_generics_in_signature.rs)).
 
 ## Resolving it
 
@@ -180,45 +181,6 @@ of the trait in the module's body, or of the alias beside the trait. For the ali
 two imports, as `crate::ledger::Amount` and `crate::ledger::amounts_types::Amount`. The first is
 the alias, and the right one. The second is the struct behind it. It compiles there, and then no
 context has the function, since the struct does not take a context.
-
-## Backing fixtures
-
-- [`lowering/out-of-scope-generated-name/cgp_module_attribute_trait_not_imported.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/cgp_module_attribute_trait_not_imported.rs):
-  a module-level `#[use_type]` whose trait the module's body does not import; the snapshots pin
-  `E0405` on the attribute's trait (`acceptable`).
-- [`lowering/out-of-scope-generated-name/cgp_module_open_alias_not_in_scope.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/cgp_module_open_alias_not_in_scope.rs):
-  an open import from a consumer that imports the module's trait without its alias; the snapshots
-  pin `E0422` and `E0425` on the opened name (`acceptable`).
-
-- [`lowering/out-of-scope-generated-name/impl_generics_in_signature.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/impl_generics_in_signature.rs):
-  an `#[impl_generics(Db: Database)]` parameter named as the return type `Db::Row`; its snapshots
-  pin the `E0433` with the caret on the return type and the pass-through, and the fixture doubles as
-  the recorded forcing condition for promoting an inferred type to an abstract one.
-- [`lowering/out-of-scope-generated-name/no_std_empty_variant_without_box.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/no_std_empty_variant_without_box.rs):
-  the [`Box` sibling](#box-in-a-no_std-crate): a `no_std` crate deriving
-  `CgpVariant` over an empty variant without `Box` in scope, its snapshots pinning the `E0433` on
-  the variant and rustc's suggested import. Its working counterpart,
-  [`ok/no_std_empty_variant.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/no_std_empty_variant.rs),
-  imports `Box` and compiles clean.
-- [`lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/out-of-scope-generated-name/turbofish_type_declared_in_body.rs):
-  the [turbofish sibling](#a-turbofish-type-declared-in-a-handle_error-body): a
-  `.raise_error::<CodeError>()` naming a type the body declares, its snapshots pinning the `E0425` on
-  the turbofish's type in every pass (`local`). The caret on a turbofish in a
-  `#[handle_error]` body is enough to find the cause.
-- [`lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/wrong-component-half/consumer_trait_in_provider_impl_generic.rs):
-  the adjacent `E0425` shape: a `#[cgp_impl]` header names the consumer trait
-  `CanCalculateArea<Rectangle>` where the provider trait `AreaCalculator` belongs, so the derived
-  `CanCalculateAreaComponent` marker does not exist; the `.rust.stderr` pins `E0425` with the caret
-  on the trait's name in the header, beside an `E0107` on the same name, and the `.cgp.stderr` leads
-  with `[CGP-E032]`. The shape is cataloged as a [wrong component half](wrong-component-half.md).
-- [`ok/abstract_db_transaction.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/abstract_db_transaction.rs):
-  the clean-compile counterpart: the same two abstract types named in both components' signatures,
-  where promoting them is what makes naming them legal. Two further `ok/` fixtures pin the positions
-  a `#[use_type]` alias reaches, so neither is a case of this class:
-  [`use_type_alias_in_expr_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/use_type_alias_in_expr_path.rs)
-  for an alias qualifying an expression path, and
-  [`use_type_pin_nested_alias.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/ok/use_type_pin_nested_alias.rs)
-  for one nested inside an equality pin's right-hand side.
 
 ## Related
 

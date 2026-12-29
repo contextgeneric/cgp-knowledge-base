@@ -234,12 +234,14 @@ errors are a consequence.
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` rewords the two mistakes at a use of a module type. Its `[CGP-E073]` names the type that
-is not open, with a `help` that opens it, and `[CGP-E074]` the type that lacks its context, with a
-`help` that writes it. Inside the call of another macro, a note says why the macros of CGP did not
-write the context. A type that is not open beside a fixed abstract type keeps rustc's error, which
-proposes a constraint on the inner item. Under `#[use_type(HasNameType.{Name = String})]`, that
-item reads `Label<String>` and names no context, and a value of another context reads the same.
+`cargo-cgp` rewords the two mistakes at a use of a module type. Its `[CGP-E073]` names the type
+that is not open, with a `help` that opens it, and `[CGP-E074]` the type that lacks its context,
+with a `help` that writes it. Inside the call of another macro, a note says why the macros of CGP
+did not write the context. A type that is not open beside a fixed abstract type keeps rustc's
+error, which proposes a constraint on the inner item. Under
+`#[use_type(HasNameType.{Name = String})]`, that item reads `Label<String>` and names no context,
+and a value of another context reads the same
+([`cgp_module_type_not_open_beside_equality`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_beside_equality.rs)).
 
 The other shapes pass through without a `[CGP-Exxx]` code. The tool drops rustc's `where` suggestion
 from the `E0309`, which names a place the user cannot write, and keeps both of the unsized context's
@@ -276,78 +278,6 @@ Match the type's body, or the import, to the parameters the macro generates:
   `Balance::<App>::Held(..)`. In the call of another macro, inside a body that `#[use_type]` or
   `#[cgp_module]` rewrites, the context is `Self`, as `Slot::<Self>::Inside`. Naming the type
   outside the call, as `if let` does in place of `matches!`, needs no argument there.
-
-## Backing fixtures
-
-- [`lowering/module-type-parameters/cgp_module_unused_module_generic.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_unused_module_generic.rs):
-  a type that leaves `T` of `#[generics(T)]` unused; the snapshots pin `E0392` on the
-  `#[generics]` parameter (`acceptable`).
-- [`lowering/module-type-parameters/cgp_module_unused_module_lifetime.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_unused_module_lifetime.rs):
-  a type that does not borrow for `'a` of `#[generics('a)]`; the snapshots pin `E0392` on `'a`
-  (`acceptable`).
-- [`lowering/module-type-parameters/cgp_module_unused_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_unused_context.rs):
-  a type in a generic module that names neither an abstract type nor `Self`; the snapshots pin
-  `E0091` on the type's name (`acceptable`).
-- [`lowering/module-type-parameters/cgp_module_missing_outlives_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_missing_outlives_bound.rs):
-  a type that holds `&'a Currency` without the outlives bound; the snapshots pin `E0309` on the
-  attribute, and the `.cgp.stderr` without rustc's suggestion (`acceptable`).
-- [`lowering/module-type-parameters/cgp_module_private_type_without_sized_bound.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_private_type_without_sized_bound.rs):
-  a private type that names `Self` in a private function's signature without `where Self: Sized`;
-  the snapshots pin `E0277` on the attribute with both suggestions (`acceptable`).
-- [`lowering/module-type-parameters/cgp_module_open_type_without_abstract_types.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_type_without_abstract_types.rs):
-  an open import of a type that stays as written; the snapshots pin `E0107` on the opened name
-  (`acceptable`).
-- [`lowering/module-type-parameters/cgp_module_open_omits_default.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_omits_default.rs):
-  an open import of a generic associated type without the trait's defaulted argument; the snapshots
-  pin the `E0107` on the opened name (`local`).
-- [`lowering/module-type-parameters/cgp_module_open_lifetime_without_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_lifetime_without_parameter.rs):
-  an open import that gives a lifetime to a hand-written associated type and alias that take none;
-  the snapshots pin both `E0107` errors on the opened name (`acceptable`).
-- [`lowering/module-type-parameters/cgp_module_inner_type_not_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_inner_type_not_open.rs):
-  a `#[cgp_fn]` that opens a struct and not the type of the field that it passes on; the snapshots
-  pin `E0308` on the call (`[CGP-E073]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_inner_types_not_open_in_provider.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_inner_types_not_open_in_provider.rs):
-  a `#[cgp_impl]` with two such fields of two types; the snapshots pin an `E0308` for each
-  (`[CGP-E073]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_named_context.rs):
-  a `#[cgp_impl]` that names its context, with a field of a type that is not open; the snapshots pin
-  `E0308` (`[CGP-E073]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_type_not_open_on_component_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_on_component_parameter.rs):
-  a provider for a concrete context, with such a field of a type on an argument of its component;
-  the snapshots pin `E0308` (`[CGP-E073]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_types_of_one_name_not_open.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_types_of_one_name_not_open.rs):
-  a call that takes `Tagged<u8>` and `Tagged<u32>` in one value, neither of them open; the snapshots
-  pin one `E0308` on both (`[CGP-E073]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_plain_import_in_open_struct.rs):
-  a plain import of a type that goes into an open struct; the snapshots pin `E0308` with the inner
-  item as the expected type (`[CGP-E073]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_type_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_without_context.rs):
-  plain code that names a struct and an enum of a module without a context, in expressions and in a
-  pattern; the snapshots pin an `E0284` for each (`[CGP-E074]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_type_under_written_paths_without_context.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_under_written_paths_without_context.rs):
-  plain code that names a type by a renaming import and by a path; the snapshots pin an `E0284` for
-  each (`[CGP-E074]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_open_type_in_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_type_in_macro_call.rs):
-  open types named inside `matches!` and `vec!`, in a `#[cgp_fn]` and a `#[cgp_impl]`; the snapshots
-  pin an `E0284` for each (`[CGP-E074]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_own_type_in_macro_call.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_own_type_in_macro_call.rs):
-  a module function that names the module's own type inside `matches!`; the snapshots pin `E0284`
-  (`[CGP-E074]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_type_in_macro_call_in_plain_code.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_in_macro_call_in_plain_code.rs):
-  plain code that names a module type inside `matches!`; the snapshots pin `E0284`, as outside the
-  call (`[CGP-E074]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_type_in_macro_that_writes_definition.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_in_macro_that_writes_definition.rs):
-  two macros of the program that each write a whole `#[cgp_fn]` with a bare name in it; the
-  snapshots pin an `E0284` for each (`[CGP-E074]`, `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_plain_import_struct_literal.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_plain_import_struct_literal.rs):
-  a struct literal of a type that is imported plain; the snapshots pin `E0308` (`[CGP-E073]`,
-  `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_types_of_dependency.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs):
-  both mistakes on the types of a module in another crate (`[CGP-E073]` and `[CGP-E074]`,
-  `acceptable`).
-- [`lowering/module-type-parameters/cgp_module_type_not_open_beside_equality.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_type_not_open_beside_equality.rs):
-  a type that is not open in a function that fixes the abstract type; the snapshots pin rustc's
-  `E0308` (`local`).
 
 ## Related
 

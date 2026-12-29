@@ -156,6 +156,9 @@ These calls stay as rustc wrote them:
   field
   ([`field_call_provider_trait_not_in_scope`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/field_call_provider_trait_not_in_scope.rs)).
   On a local variable, the same call gets its cause.
+- **A type of another crate passed to a bound on a `#[cgp_auto_dispatch]` trait,** as
+  `Option<u64>`. The `E0277` names the missing trait
+  ([`auto_dispatch_foreign_enum_passed_to_generic_bound`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/auto_dispatch_foreign_enum_passed_to_generic_bound.rs)).
 - **A call by the trait's path whose provider reads a field of another type.** The `E0271` names
   the getter `CopyField` and both types
   ([`path_call_mistyped_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/path_call_mistyped_field.rs)).

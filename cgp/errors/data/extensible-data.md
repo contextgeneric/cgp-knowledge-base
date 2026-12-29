@@ -240,8 +240,10 @@ The headline states the cause after the code its anchor gives:
 - **The failure of a call on an enum whose `#[derive(CgpData)]` rejected a variant** is dropped.
   The derive's error names the variant and the fix, and the call's failure only restates it. The
   derive's error therefore shows alone. The drop needs each of the failure's causes to be a data
-  trait missing from an enum that holds the variant the derive's error covers. A second enum without
-  the derive keeps its `[CGP-E003]` beside the derive's error.
+  trait missing from an enum that holds the variant the derive's error covers. A second enum
+  without the derive keeps its `[CGP-E003]` beside the derive's error. So does an enum with such a
+  variant under `#[derive(HasFields)]`, which accepts it
+  ([`auto_dispatch_rejected_derives_on_several_enums`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/auto_dispatch_rejected_derives_on_several_enums.rs)).
 
 A missing derive gets a `help` naming it, the traits one type lacks merged into one attribute
 (`` add `#[derive(HasFields, ExtractField)]` to `Shape` ``). It has none where no derive can supply
@@ -259,7 +261,12 @@ partial value still shows its generated type, and so does an ordinary trait boun
 `` `__PartialApp<IsPresent, IsNothing>: Local<Http>` ``. The defaulted finalize's chain names the
 internal `TransformMapDefault` transform. A matcher's provider method called directly through its
 path takes the provider class, as ``[CGP-E002] variant `Rectangle` of `Shape` is not extracted``.
-The lifetime shape passes through as rustc wrote it.
+The lifetime shape passes through as rustc wrote it. So do the bound of a plain function on a
+variant that the enum lacks
+([`from_variant_bound_missing_variant`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/from_variant_bound_missing_variant.rs))
+and a field transform without a conversion for a marker
+([`transform_map_fields_missing_marker`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/data/extensible-data/transform_map_fields_missing_marker.rs)).
+Both headlines name what is missing.
 
 A builder step's call takes `[CGP-E051]`. The tool recognizes the step by the marker supertrait
 that `#[builder]` and `#[cgp_builder]` give its trait. It types the builder a chain produces and
@@ -276,13 +283,9 @@ An unset field gets a `help` naming each builder step that sets it, as
 ``set `config` first, with `build_config` `` or, before a finalize,
 ``set `database` before `finalize_build`, with `build_database` ``. A field set twice gets a `help`
 only when at least two steps set it:
-``remove one of the steps that set `config`: `build_config` or `build_other_config` ``. A field step
-sets the field that its marker names, with the type of its value. A record step sets each field of
-its record. A step whose value has another type than the field is no candidate. Lifetimes are left
-out of that comparison, and an associated type counts as the type it stands for. The `help` for an
-unset field leaves out the step whose own call fails, which cannot run first. The `help` also leaves
-out an initializer, which starts a build. A program's own trait over `BuildField` lacks a marker, so
-none of the `help`s names it either.
+``remove one of the steps that set `config`: `build_config` or `build_other_config` ``. Only a step
+that gives the field's type is named, and never the step whose own call fails. [The tool's
+document](../../../cargo-cgp/implementation/causes/data.md#helps) has the rules.
 
 ## Resolving it
 

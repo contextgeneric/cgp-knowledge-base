@@ -73,8 +73,10 @@ it. The raw message does not say that the unsized type came from the `Option<&T>
 
 `cargo-cgp` passes this class through unchanged. The mistake is inside one signature, so it [stays
 with rustc](../../../cargo-cgp/issues/usability.md#left-to-rustc), and the fixture has the quality
-`local`. Read the message with care: the headline names `[u8]` rather than `Path`, and the caret
-points at the attribute rather than the return type.
+`local`
+([`option_unsized_path`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/ill-formed-generated-type/option_unsized_path.rs)).
+Read the message with care: the headline names `[u8]` rather than `Path`, and the caret points at
+the attribute rather than the return type.
 
 ## Resolving it
 
@@ -85,12 +87,6 @@ borrowed form, write the getter by hand: the macros only save boilerplate over a
 impl, so a hand-written impl can return `self.config_path.as_deref()` as an `Option<&Path>`. The
 rule to carry away is that the `Option<&T>` shorthand composes only with a sized `T`; the macros
 catch the shapes they can see, and the compiler catches the rest.
-
-## Backing fixtures
-
-- [`lowering/ill-formed-generated-type/option_unsized_path.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/ill-formed-generated-type/option_unsized_path.rs):
-  a `#[cgp_auto_getter]` returning `Option<&Path>`, lowered to a `HasField` bound over the unsized
-  `Option<Path>`, and passed through.
 
 ## Related
 

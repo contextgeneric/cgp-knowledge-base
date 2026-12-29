@@ -26,9 +26,12 @@ pub struct App {
 }
 ```
 
-The `async-trait` crate below `#[cgp_component]` would box the method's future, and the macro cannot
-tell that it is missing. The mistake therefore reaches the compiler as an
-[acceptable failure](../../implementation/writing-guide.md#documenting-failure-modes).
+The `async-trait` crate below `#[cgp_component]` would box the method's future, and the macro
+cannot tell that it is missing. The mistake therefore reaches the compiler as an [acceptable
+failure](../../implementation/writing-guide.md#documenting-failure-modes).
+
+A field that holds the provider trait itself, as `Arc<dyn Greeter<App>>`, fails with the same code.
+The functions of a provider trait have no `self`, so it is not dyn compatible.
 
 ## The raw diagnostic
 
@@ -43,30 +46,28 @@ does not apply. A `#[derive(HasField)]` on the context repeats it with the caret
 The root cause is **present in every copy**: a note says the trait is not dyn compatible because
 the method `fetch` is `async`, with its caret on the method's name and a label on the component's
 provider-trait name. The note's `help` suggests moving the method to another trait, and does not
-say that the `async-trait` crate would box the future instead.
+say that the `async-trait` crate would box the future instead. For a provider trait, the note names
+the function without a `self` parameter, and two `help`s ask to change that function, which
+`#[cgp_component]` wrote. An `E0277` on the `UseDyn` entry beside it names the trait that the field
+has to hold, `DynGreeter<App>`.
 
 ## How cargo-cgp presents it
 
 `cargo-cgp` keeps `rustc`'s message and prints one `E0038` per place the dyn type appears, the
 field's and the derive's, without the repeat at the field or its suggestion to write `Self`. It
-adds no `[CGP-Exxx]` code. The fixture's header records the output as `acceptable`.
+adds no `[CGP-Exxx]` code
+([`dyn_trait_of_cgp_async_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/dyn_trait_of_cgp_async_trait.rs)).
+For a field of the provider trait, rustc's `help`s stay, and a `help` on the `UseDyn` bound says
+that the field must hold `dyn DynGreeter<App>`
+([`use_dyn_field_of_provider_trait`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs)).
 
 ## Resolving it
 
 Use the `async-trait` crate below `#[cgp_component]`, as `#[async_trait::async_trait]` or
 `#[async_trait::async_trait(?Send)]`, which boxes each future, so the dyn-compatible trait compiles
 and its providers keep the same attribute. Keep CGP's `#[async_trait]` for a component that no
-context reaches through `UseDyn`, and drop `#[derive_dyn]` from it.
-
-## Backing fixtures
-
-- [`lowering/dyn-incompatible-trait/dyn_trait_of_cgp_async_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/dyn_trait_of_cgp_async_trait.rs):
-  a field of `Box<dyn DynFetcher<App>>` on a context with `#[derive(HasField)]`; two `E0038`,
-  without a `[CGP-Exxx]` code. Its `.rust.stderr` prints three on the nightly, as stable does.
-- [`lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/dyn-incompatible-trait/use_dyn_field_of_provider_trait.rs):
-  a `UseDyn` field of the provider trait, `Arc<dyn Greeter<App>>`; two `E0038`s, each suggesting a
-  `&self` argument that does not compile, before rustc's headline for the `UseDyn` bound, whose help
-  says that the field must hold `dyn DynGreeter<App>` (`local`).
+context reaches through `UseDyn`, and drop `#[derive_dyn]` from it. A `UseDyn` field holds the
+generated trait, as `Arc<dyn DynGreeter<App>>`, and not the provider trait.
 
 ## Related
 
