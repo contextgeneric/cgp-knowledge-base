@@ -127,16 +127,16 @@ through a real context; neither treats the bundle as a context itself. See
 ## Aggregate providers versus namespaces
 
 An aggregate provider and a [namespace](namespaces.md) are the two ways CGP packages reusable
-wiring, and they differ in how a context adopts the package. A context adopts an aggregate provider
-by *delegating* to it explicitly, either by naming the components in a key such as
+wiring, and they differ in how a context adopts the package. A context adopts an aggregate
+provider by *delegating* to it explicitly, either by naming the components in a key such as
 `[A, B]: TheBundle` or, as the next section shows, by naming a namespace path that holds them, so
-the context states which components come from the bundle. A context adopts a namespace by *joining*
-it with a `namespace` header, inheriting every entry the namespace resolves and adding its own
-entries only at the paths the namespace leaves open. The aggregate provider is the more direct,
-table-to-table mechanism and is the natural choice for a small, explicitly-delegated bundle of
-behaviors; the namespace adds path-keyed lookup and inheritance for preset-style configuration that
-scales across many components. Both are resolved entirely at compile time through
-`DelegateComponent`, and both are providers-not-contexts in the checking sense.
+the context states which components come from the bundle. A context adopts a namespace by
+*joining* it with a `namespace` header, inheriting every entry the namespace resolves and adding
+its own entries only at the paths the namespace leaves open. The aggregate provider is the more
+direct, table-to-table mechanism and is the natural choice for a small, explicitly-delegated
+bundle of behaviors; the namespace adds path-keyed lookup and inheritance for preset-style
+configuration that scales across many components. Both are resolved entirely at compile time. A
+namespace is a trait, though, and no provider, so it has nothing to check by itself.
 
 ## Aggregate providers behind namespace paths
 
@@ -189,31 +189,3 @@ the bundle reported as having no entry for the bare component name, `[CGP-E114]`
 [`cargo-cgp`](../../cargo-cgp/error-code.md). The
 [namespaces and prefixes guide](../guides/namespaces-and-prefixes.md#forwarding-a-path-to-a-bundle)
 shows when to organize wiring this way.
-
-## Related constructs
-
-An aggregate provider is defined and consumed through
-[`delegate_components!`](../reference/macros/delegate_components.md), whose `new` keyword emits the
-bundle struct and table. Its table is the
-[`DelegateComponent`](../reference/traits/delegate_component.md) trait, and each entry also
-generates the [`IsProviderFor`](../reference/traits/is_provider_for.md) forwarding that keeps
-dependencies diagnosable across nested bundles. Because it is a provider and not a context, it is
-checked through a real context with [`check_components!`](../reference/macros/check_components.md)
-or its `#[check_providers(...)]` form rather than with
-[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md); see
-[check traits](check-traits.md). It is the lighter sibling of the [namespace](namespaces.md) as a
-reusable-wiring mechanism, and it rests on the
-[consumer/provider duality](consumer-and-provider-traits.md) that distinguishes what is delegated to
-from what is used as a context.
-
-## Source
-
-The `new` keyword that defines a bundle struct alongside its table is handled in the
-delegation-table parser at
-[crates/macros/cgp-macro-core/src/types/delegate_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/delegate_component/)
-(the table and `new` handling in `table/main.rs`, the `DelegateComponent`/`IsProviderFor` impl
-construction in `mapping/eval.rs`). The `DelegateComponent` trait an aggregate provider carries is
-defined in
-[crates/core/cgp-component/src/traits/delegate_component.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/traits/delegate_component.rs),
-and the `IsProviderFor` marker whose forwarding chains through bundles is in
-[crates/core/cgp-component/src/traits/is_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/traits/is_provider.rs).

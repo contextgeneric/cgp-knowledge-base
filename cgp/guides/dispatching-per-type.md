@@ -4,9 +4,10 @@ A component that is generic over a type parameter often wants a different provid
 parameter, and this guide is about doing that with the `open` statement or a namespace rather than
 the legacy `UseDelegate` nested table.
 
-This guide connects directly to
-[organizing wiring with namespaces and prefixes](namespaces-and-prefixes.md), which develops the
-namespace side of the choice in depth.
+[Organizing wiring with namespaces and prefixes](namespaces-and-prefixes.md) develops the
+namespace side of the choice in depth. To send an enum value to the provider of its variant, wire
+the enum's type to [`UseDispatch`](../reference/attributes/derive_dispatch.md) beside each
+payload's entry.
 
 ## Dispatch per type with `open`
 
@@ -116,12 +117,3 @@ input-only keys above: `@ComputerComponent.<Code> Code.Plus<MathExpr>` overlaps
 The [Hypershell](../../projects/hypershell/README.md) crates dispatch every handler this way,
 including input dispatchers packaged as aggregate providers; see its
 [streams and input dispatch](../../projects/hypershell/architecture/streams-and-input-dispatch.md).
-
-## Related guides
-
-- [Organizing wiring with namespaces and prefixes](namespaces-and-prefixes.md): the full namespace
-  treatment, including flattening multi-provider dispatch that `open` alone cannot.
-- [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md): matching an enum value on its
-  variant, which a context wires per type as this guide does, with
-  `@EncoderComponent.FooBar: UseDispatch` beside each payload's entry.
-- [Guides summary](README.md#summary): the cheat-sheet across all the guides.
