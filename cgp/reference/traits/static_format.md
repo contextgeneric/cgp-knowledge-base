@@ -93,10 +93,9 @@ pub trait ConcatPath<Other: ?Sized> {
 }
 ```
 
-It recurses over the [`PathCons`](../types/path_cons.md) list just as `ConcatProduct` does over a
-product: each `PathCons<Head, Tail>` keeps its `Head` and concatenates `Other` onto the `Tail`, and
-the terminating `Nil` becomes `Other` itself, so the result is the first path's segments followed by
-the second's.
+It recurses over the [`PathCons`](../types/path_cons.md) list: each `PathCons<Head, Tail>` keeps
+its `Head` and concatenates `Other` onto the `Tail`, and the terminating `Nil` becomes `Other`
+itself, so the result is the first path's segments followed by the second's.
 
 ## Behavior
 
@@ -170,11 +169,10 @@ redirected lookup extends the route it was given.
 
 `StaticFormat` and `StaticString` decode the [`Chars`](../types/chars.md) chain and
 [`Symbol`](../macros/symbol.md) wrapper that the [`Symbol!`](../macros/symbol.md) macro builds from
-a string literal, the type-level string at the heart of CGP's field naming. `ConcatPath` operates on
-the [`PathCons`](../types/path_cons.md) list constructed by the [`Path!`](../macros/path.md) macro,
-and is the path-level analogue of the product-level `ConcatProduct`. Together they let the names
-that drive [`HasField`](has_field.md) lookups and namespace routing surface as ordinary strings and
-paths.
+a string literal, the type-level string at the heart of CGP's field naming. `ConcatPath` operates
+on the [`PathCons`](../types/path_cons.md) list constructed by the [`Path!`](../macros/path.md)
+macro. Together they let the names that drive [`HasField`](has_field.md) lookups and namespace
+routing surface as ordinary strings and paths.
 
 ## Source
 

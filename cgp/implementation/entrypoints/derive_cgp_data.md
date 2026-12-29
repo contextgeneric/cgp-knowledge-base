@@ -141,7 +141,7 @@ The snapshot tests above also carry runtime assertions that exercise the compose
 - `person_record.rs` builds an `Employee` from a `Person` via the builder.
 - `optional_builder.rs` drives the optional builder
   (`set`/`finalize_optional`/`finalize_with_default`), including the error path where
-  `finalize_optional` names the last missing field in declaration order.
+  `finalize_optional` names the first missing field in declaration order.
 - `point_cast.rs` casts a smaller record up into a larger one.
 - The `derive_cgp_data*` variant snapshots run the extractor and the upcast/downcast casts.
 

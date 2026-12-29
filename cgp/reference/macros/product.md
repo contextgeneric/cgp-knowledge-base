@@ -158,8 +158,7 @@ These constructs are the ones `Product!` relates to:
   fields; the per-field tags come from [`#[derive(HasField)]`](../derives/derive_has_field.md).
 - [`Chars`](../types/chars.md): the character list inside `Symbol!`, a specialized form of this
   `Cons`/`Nil` structure.
-- [Product operations](../traits/product_ops.md): `AppendProduct`, `ConcatProduct`, and `MapFields`,
-  which transform product lists at the type level.
+- [`MapFields`](../traits/map_fields.md): rewrites every entry of a list at the type level.
 
 ## Known issues
 

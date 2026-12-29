@@ -69,10 +69,10 @@ The rule's edges:
   `WithProvider` for the adapter and its inner provider for the behavior. Where the inner provider
   has no directly wireable form (`WithFieldRef`, `WithDelegatedType`), the alias page holds the
   wiring form and the inner page the mechanism.
-- **Markers stay with their trait.** `IsPresent`, `IsNothing`, `IsVoid`, `IsOptional`, `IsRef`,
-  `IsMut`, and `IsOwned` are types implementing [`MapType`](../../cgp/reference/traits/map_type.md)
-  or `MapTypeRef`, documented as their trait's impls; add a row to the index's *Looking for a name
-  you don't see?* table for each.
+- **Markers stay with their trait.** `IsPresent`, `IsNothing`, `IsVoid`, `IsOptional`, `IsRef`, and
+  `IsMut` are types implementing [`MapType`](../../cgp/reference/traits/map_type.md) or
+  `MapTypeRef`, documented as their trait's impls; add a row to the index's *Looking for a name you
+  don't see?* table for each.
 - **One consolidation survives:** `#[cgp_provider]` and `#[cgp_new_provider]`, which differ only in
   whether the struct is declared, share a page. The type-level lists get a page each (`Cons`, `Nil`,
   `Either`, `Void`, `Chars`, `PathCons`), with the family explanation on the head cells (`Cons`,

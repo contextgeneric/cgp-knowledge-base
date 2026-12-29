@@ -224,28 +224,27 @@ pipelines.
 
 ### Extensible data types
 
-These derives and traits let generic code build and read structs and enums by their named fields and
-variants without naming the concrete type. [`#[derive(CgpData)]`](derives/derive_cgp_data.md) is the
-umbrella derive; its struct- and enum-specific faces are
+These derives and traits let generic code build and read structs and enums by their named fields
+and variants without naming the concrete type. [`#[derive(CgpData)]`](derives/derive_cgp_data.md)
+is the umbrella derive; its struct- and enum-specific faces are
 [`#[derive(CgpRecord)]`](derives/derive_cgp_record.md) and
 [`#[derive(CgpVariant)]`](derives/derive_cgp_variant.md), and its individual slices are
 [`#[derive(HasFields)]`](derives/derive_has_fields.md) (the whole-shape view),
 [`#[derive(BuildField)]`](derives/derive_build_field.md) (the record builder),
 [`#[derive(ExtractField)]`](derives/derive_extract_field.md) (the variant extractor), and
-[`#[derive(FromVariant)]`](derives/derive_from_variant.md) (variant construction). The traits behind
-them are [`HasFields`](traits/has_fields.md), the incremental-builder family in
+[`#[derive(FromVariant)]`](derives/derive_from_variant.md) (variant construction). The traits
+behind them are [`HasFields`](traits/has_fields.md), the incremental-builder family in
 [`HasBuilder`](traits/has_builder.md), whose partial records take the builder steps of
 [`#[builder]`](attributes/builder.md) and [`#[cgp_builder]`](macros/cgp_builder.md), the extractor
-family in
-[`ExtractField`](traits/extract_field.md), [`FromVariant`](traits/from_variant.md), the presence
-markers of [`MapType`](traits/map_type.md), the list algebra of
-[`AppendProduct` / `ConcatProduct` / `MapFields`](traits/product_ops.md), the structural casts
-[`CanUpcast` / `CanDowncast` / `CanBuildFrom`](traits/cast.md), and the
-[optional-field extensions](traits/optional_fields.md) for defaulted and optional fields. Each entry
-in the shape is a [`Field`](types/field.md) pairing a value with its type-level name tag. When code
-names a shape rather than deriving it, [`Struct!`](macros/struct.md) and [`Enum!`](macros/enum.md)
-write it as the body of a struct or enum declaration, expanding to exactly the `Fields` the derive
-would give that body.
+family in [`ExtractField`](traits/extract_field.md), [`FromVariant`](traits/from_variant.md), the
+presence markers of [`MapType`](traits/map_type.md), the operation
+[`MapFields`](traits/map_fields.md) on a type-level list, the structural casts [`CanUpcast` /
+`CanDowncast` / `CanBuildFrom`](traits/cast.md), and the [optional-field
+extensions](traits/optional_fields.md) for defaulted and optional fields. Each entry in the shape
+is a [`Field`](types/field.md) pairing a value with its type-level name tag. When code names a
+shape rather than deriving it, [`Struct!`](macros/struct.md) and [`Enum!`](macros/enum.md) write it
+as the body of a struct or enum declaration, expanding to exactly the `Fields` the derive would
+give that body.
 
 ### Type-level primitives
 
@@ -535,8 +534,8 @@ but must understand to read generated code.
 - [`FromVariant`](traits/from_variant.md): generic construction of an enum from a named variant.
 - [`MapType`](traits/map_type.md): the present/absent/void type-mapping markers (`IsPresent`,
   `IsNothing`, …) and transforms.
-- [`AppendProduct`](traits/product_ops.md): type-level product operations (`AppendProduct`,
-  `ConcatProduct`, `MapFields`).
+- [`MapFields`](traits/map_fields.md): the type-level operation that rewrites every entry of a
+  list.
 - [`CanUpcast`](traits/cast.md): structural casts between records and variants (`CanUpcast`,
   `CanDowncast`, `CanBuildFrom`).
 - [`DefaultNamespace`](traits/default_namespace.md): the namespace/preset default-resolution traits.

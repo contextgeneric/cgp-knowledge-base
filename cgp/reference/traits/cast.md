@@ -235,12 +235,12 @@ and both `upcast` and `downcast` to convert between sibling shape enums in the
 
 ## Source
 
-- `CanUpcast`, `CanDowncast`, and `CanDowncastFields`, together with the `FieldsExtractor` recursion
-  that drives them, are defined in
+- `CanUpcast`, `CanDowncast`, and `CanDowncastFields`, together with the `FieldsExtractor`
+  recursion that drives them, are defined in
   [crates/core/cgp-field/src/impls/cast.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/cast.rs).
-  `FieldsExtractor` is `pub` while the analogous `FieldsBuilder` in `build_from.rs` is private, so
-  only the extractor recursion can be named in a bound; both appear by name in diagnostics, the
-  builder one as `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder`.
+  `FieldsExtractor` is private, as the analogous `FieldsBuilder` in `build_from.rs`. Both appear by
+  name in diagnostics, as `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor` and
+  `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder`. A bound names the cast instead.
 - `CanBuildFrom` and its internal `FieldsBuilder` recursion are in
   [crates/core/cgp-field/src/impls/build_from.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/build_from.rs).
 - The underlying extractor and builder traits are under

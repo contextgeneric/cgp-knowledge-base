@@ -269,8 +269,8 @@ it stale.
 - [monad.md](cgp/reference/traits/monad.md) — the trait layer behind monadic handler composition.
 - [optional_fields.md](cgp/reference/traits/optional_fields.md) — the builder/extractor traits for
   optional and defaulted fields.
-- [product_ops.md](cgp/reference/traits/product_ops.md) — the type-level product operations
-  `AppendProduct`, `ConcatProduct`, and `MapFields`.
+- [map_fields.md](cgp/reference/traits/map_fields.md) — the type-level operation `MapFields`, which
+  rewrites every entry of a list.
 - [static_format.md](cgp/reference/traits/static_format.md) — recovering type-level strings at run time, and joining type-level paths
   back into runtime data.
 

@@ -2,7 +2,7 @@
 
 `HasField<Tag>` is the trait for reading one named field out of a context by a type-level tag.
 `HasFieldMut<Tag>` adds mutable access, `FieldGetter` and `MutFieldGetter` are the provider-side
-mirrors used in wiring, and `MapField` and `FieldMapper` let chained accesses borrow correctly.
+mirrors used in wiring, and `FieldMapper` lets chained accesses borrow correctly.
 
 ## Purpose
 
@@ -55,8 +55,8 @@ pub trait HasFieldMut<Tag>: HasField<Tag> {
 Neither trait carries a `#[diagnostic::on_unimplemented]` note; a missing field is reported as an
 unsatisfied `HasField<Symbol<…>>` bound, whose tag spells the field name, and
 [cargo-cgp](../cargo-cgp.md) turns it into a "missing field" message. Only the `HasField` derive is
-in the prelude; `HasField`, `HasFieldMut`, `FieldGetter`, `MutFieldGetter`, `MapField`, and
-`FieldMapper` are imported from `cgp::core::field::traits`.
+in the prelude; `HasField`, `HasFieldMut`, `FieldGetter`, `MutFieldGetter`, and `FieldMapper` are
+imported from `cgp::core::field::traits`.
 
 Field access has a provider-side mirror, so it can be wired like a component rather than only
 implemented on the context. `FieldGetter<Context, Tag>` corresponds to `HasField`, taking the
@@ -77,19 +77,11 @@ pub trait MutFieldGetter<Context, Tag>: FieldGetter<Context, Tag> {
 `#[implicit]` arguments and its `CopyField` and `CloneField` providers. It is a plain trait beside
 `FieldGetter`, in `cgp::core::field::traits`.
 
-`MapField` and `FieldMapper` add a variant that borrows through a closure. They organize lifetime
-inference: chaining `context.get_field().get_field()` would otherwise force `Self::Value` to be
-`'static`, so `map_field` applies a `for<'a> FnOnce(&'a Self::Value) -> &'a T` closure to the
-borrowed field:
+`FieldMapper` adds a variant that borrows through a closure. It organizes lifetime inference:
+chaining two reads would otherwise ask how long the type of the first field lives, so `map_field`
+applies a `for<'a> FnOnce(&'a Self::Value) -> &'a T` closure to the borrowed field:
 
 ```rust
-pub trait MapField<Tag>: HasField<Tag> {
-    fn map_field<T>(
-        &self,
-        _tag: PhantomData<Tag>,
-        mapper: impl for<'a> FnOnce(&'a Self::Value) -> &'a T,
-    ) -> &T;
-}
 pub trait FieldMapper<Context, Tag>: FieldGetter<Context, Tag> {
     fn map_field<T>(
         context: &Context,
@@ -148,19 +140,19 @@ bare, it fails with
 ``the trait bound `ReadDisplayName: IsProviderFor<NameGetterComponent, Account>` is not satisfied``,
 since it does not implement the getter's provider trait.
 
-`FieldMapper` has a blanket impl for every `FieldGetter` whose getter and tag are `'static`, and
-`MapField` one for every `HasField` whose tag is `'static`. They exist because a chained read fails
-in generic code: for `Context: HasField<A, Value = Inner>` and `Inner: HasField<B>`,
-`context.get_field(..).get_field(..)` fails with
-``error[E0311]: the parameter type `Inner` may not live long enough``.
-rustc suggests naming the lifetime and adding `Inner: 'a`, which works in a free function, but a
-provider trait's method has its lifetimes fixed by the trait, so there `map_field` (or
-`FieldMapper::map_field` on an inner provider) is the way to read through.
+`FieldMapper` has a blanket impl for every `FieldGetter` whose getter and tag are `'static`. It
+exists because a chained read fails in generic code: for `Context: HasField<A, Value = Inner>` and
+`Inner: HasField<B>`, `context.get_field(..).get_field(..)` fails with
+``error[E0311]: the parameter type `Inner` may not live long enough``. rustc suggests naming the
+lifetime and adding `Inner: 'a`, which works in a free function, but a provider trait's method has
+its lifetimes fixed by the trait. There, `map_field` on [`UseField`](../providers/use_field.md)
+reads through, as
+`<UseField<A>>::map_field(self, PhantomData::<()>, |inner| inner.get_field(PhantomData::<B>))`.
 [`ChainGetters`](../providers/chain_getters.md) is built on `FieldMapper` and is wired as
 `WithProvider<ChainGetters<Product![UseField<A>, UseField<B>]>>`. The two sides follow CGP's
 consumer and provider split: generic code bounds on `HasField` and `HasFieldMut`, while
-`FieldGetter` and `MutFieldGetter` are what gets wired, with [`UseField`](../providers/use_field.md)
-as the usual implementation.
+`FieldGetter` and `MutFieldGetter` are what gets wired, with
+[`UseField`](../providers/use_field.md) as the usual implementation.
 
 ## Examples
 
@@ -228,8 +220,8 @@ whose `Symbol<…>` spells the field's name. Tags the target lacks are unaffecte
   (`HasField`, `FieldGetter`, the `Deref` forwarding impl, and the `UseContext` provider impl) and
   [crates/core/cgp-field/src/traits/has_field_mut.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_field_mut.rs)
   (`HasFieldMut`, `MutFieldGetter`, the `DerefMut` forwarding impl).
-- The `MapField`/`FieldMapper` lifetime helpers are in
-  [crates/core/cgp-field/src/traits/map_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/map_field.rs).
+- The `FieldMapper` lifetime helper is in
+  [crates/core/cgp-field/src/traits/field_mapper.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/field_mapper.rs).
 - The `UseField` provider lives in
   [crates/core/cgp-field/src/impls/use_field.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/use_field.rs).
 - For how it is generated and the index of tests, see the implementation document
@@ -237,14 +229,13 @@ whose `Symbol<…>` spells the field's name. Tags the target lacks are unaffecte
 
 ## Public pages derived from this document
 
-The public reference is organized one page per named construct, so this document feeds **6 pages**
+The public reference is organized one page per named construct, so this document feeds **5 pages**
 rather than one:
 [`has_field`](https://contextgeneric.dev/docs/reference/traits/field-access/has_field),
 [`has_field_mut`](https://contextgeneric.dev/docs/reference/traits/field-access/has_field_mut),
 [`field_getter`](https://contextgeneric.dev/docs/reference/traits/field-access/field_getter),
 [`mut_field_getter`](https://contextgeneric.dev/docs/reference/traits/field-access/mut_field_getter),
-[`map_field`](https://contextgeneric.dev/docs/reference/traits/field-access/map_field),
 [`field_mapper`](https://contextgeneric.dev/docs/reference/traits/field-access/field_mapper). A
-change here is propagated to each of them, per the
-[synchronization rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity
-rule behind it are recorded in [website/pages/reference.md](../../../website/pages/reference.md).
+change here is propagated to each of them, per the [synchronization
+rule](../../../AGENTS.md#the-synchronization-rule); the mapping and the granularity rule behind it
+are recorded in [website/pages/reference.md](../../../website/pages/reference.md).

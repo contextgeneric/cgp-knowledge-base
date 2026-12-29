@@ -85,11 +85,6 @@ derived field lists and handler pipelines.
   exercises the value-level `product!` directly: that expression items build the nested
   `Cons(..)`/`Nil` value, that its type is the matching `Product!`, and that the empty and
   trailing-comma forms work.
-- [extensible_records/product_ops.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/product_ops.rs)
-  pins the type-level operations over the list this macro builds,
-  [`AppendProduct`, `ConcatProduct`, and `MapFields`](../../reference/traits/product_ops.md), as
-  type equalities, including both `Nil` identity cases and `MapFields` over the `Either`/`Void` sum
-  list as well as the product one.
 - [extensible_records/person_record.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/person_record.rs)
   and
   [extensible_records/record_derive.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/extensible_records/record_derive.rs)

@@ -142,8 +142,7 @@ These constructs are the ones `Cons` and `Nil` relate to:
 - [`#[derive(HasFields)]`](../derives/derive_has_fields.md) and
   [`HasFields`](../traits/has_fields.md): assign a struct its list and expose it.
 - [`Chars`](chars.md): the character list inside a `Symbol`, a specialized form of this list.
-- [Product operations](../traits/product_ops.md): `AppendProduct`, `ConcatProduct`, and `MapFields`,
-  which transform product lists.
+- [`MapFields`](../traits/map_fields.md): rewrites every entry of a list.
 
 ## Source
 

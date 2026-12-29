@@ -338,14 +338,13 @@ let combined: FooBarBaz = FooBarBaz::builder()
     .finalize_build();                                 // exists only when the row is complete
 ```
 
-The underlying type-level operations are a row algebra.
-[`ConcatProduct`](../cgp/reference/traits/product_ops.md) splices two products, `AppendProduct` adds
-one field, and `MapFields` rewrites every entry: pure functions from type lists to type lists that
-the compiler evaluates during type checking at no runtime cost. That `finalize_build` type-checks
-only when every field is present is the compile-time completeness guarantee a closed row gives,
-recovered for generic Rust. The [application builder](../examples/application-builder.md) example
-assembles a whole application context this way, with independent providers each contributing one
-subsystem's fields.
+The underlying operations work on type lists, and the compiler evaluates them during type checking
+at no runtime cost: `build_from` moves the fields of one row into another, and
+[`MapFields`](../cgp/reference/traits/map_fields.md) rewrites every entry of a list. That
+`finalize_build` type-checks only when every field is present is the compile-time completeness
+guarantee a closed row gives, recovered for generic Rust. The [application
+builder](../examples/application-builder.md) example assembles a whole application context this
+way, with independent providers each contributing one subsystem's fields.
 
 ### Presence markers
 
@@ -488,17 +487,17 @@ A reader fluent in rows arrives with almost the whole mental model, so map the v
 A struct's derived `HasFields` shape **is a closed row**;
 [`Product!`](../cgp/reference/macros/product.md) and [`Sum!`](../cgp/reference/macros/sum.md) are
 the **row lists** for records and variants; a `HasField` bound is **row containment** (`ρ₁ ≲ ρ₂`);
-[`ConcatProduct`](../cgp/reference/traits/product_ops.md) and `CanBuildFrom` are **record
-concatenation** (`ρ₁ ⊙ ρ₂ ~ ρ₃`); `CanUpcast` and `CanDowncast` are **variant injection and
-branching**; and the extensible visitor is the **expression-problem solution** they already know
-from polymorphic variants. For a reader who knows the Morris and McKinna paper, the sharpest framing
-is that CGP is a row system whose *evidence* is first-class and readable: the providers and impls
-are the computational content the paper says row predicates carry, made into ordinary code. For a
-reader steeped in Haskell's qualified-types tradition (Gaster and Jones records, *Data types à la
-carte*, or the `row-types` library) the framing is more direct still. A `HasField` bound is a
-*has*-predicate, `CanUpcast` and `CanDowncast` are `inj` and `prj`, and CGP is predicate-based rows
-resolved by the trait solver, the mechanism they already reach for. The only shift is that Rust's
-traits play the role of Haskell's class constraints.
+[`CanBuildFrom`](../cgp/reference/traits/cast.md) is **record concatenation** (`ρ₁ ⊙ ρ₂ ~ ρ₃`);
+`CanUpcast` and `CanDowncast` are **variant injection and branching**; and the extensible visitor
+is the **expression-problem solution** they already know from polymorphic variants. For a reader
+who knows the Morris and McKinna paper, the sharpest framing is that CGP is a row system whose
+*evidence* is first-class and readable: the providers and impls are the computational content the
+paper says row predicates carry, made into ordinary code. For a reader steeped in Haskell's
+qualified-types tradition (Gaster and Jones records, *Data types à la carte*, or the `row-types`
+library) the framing is more direct still. A `HasField` bound is a *has*-predicate, `CanUpcast` and
+`CanDowncast` are `inj` and `prj`, and CGP is predicate-based rows resolved by the trait solver,
+the mechanism they already reach for. The only shift is that Rust's traits play the role of
+Haskell's class constraints.
 
 Correct two expectations up front, because a row-trained reader will assume both. The first is
 **inference**. This reader expects CGP to infer `{ name :: String | r }` and unify rows for them,
