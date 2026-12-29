@@ -1,67 +1,60 @@
 # `IsProviderFor`
 
-`IsProviderFor<Component, Context, Params>` is the marker trait that every CGP provider trait
-carries as a supertrait. It repeats a provider's `where` bounds on a separate path, so an unmet
-dependency is reported as a readable compiler error instead of being hidden.
+`IsProviderFor<Component, Context, Params>` is the marker trait that every provider trait has as a
+supertrait. It repeats what a provider needs, so that the compiler can name a dependency that is
+missing.
 
 ## Purpose
 
-`IsProviderFor` makes missing dependencies diagnosable. A provider implements its provider trait
-under a `where` clause listing what it needs from the context. When that clause is unmet, stable
-Rust can report only that the provider trait is not implemented. The provider blanket impl from
-[`#[cgp_component]`](../macros/cgp_component.md) is a second candidate for the same trait, and when
-more than one impl could apply, Rust withholds the reasons each one failed. The next-generation
-trait solver, which the nightly of `cargo-cgp` uses, names the cause in more of these cases.
+A provider lists its dependencies in the `where` clause of its impl. When one is missing, stable
+Rust often says only that the provider trait is not implemented. The impl from
+[`#[cgp_component]`](../macros/cgp_component.md#expansion) that reads a wiring table is a second
+candidate for the same trait, and with two candidates, Rust does not say why each one failed. The
+next-generation trait solver, which the nightly of `cargo-cgp` uses, names the cause in more of
+these cases.
 
-`IsProviderFor` is an independent path with only one candidate. The macros implement it for a
-provider under exactly the provider trait impl's `where` bounds, and since no blanket impl competes,
-Rust commits to that impl and reports which bound failed. The trait has no behavior; its value is
-making the dependency set visible along a path Rust will explain.
-
-Users rarely name it. It is plumbing that the macros generate and
-[`check_components!`](../macros/check_components.md) consumes, and it matters to anyone reading a
-wiring error or building higher-order providers.
+`IsProviderFor` has one candidate for each provider: an empty impl under the bounds of the
+provider's own impl. So Rust follows it and reports the bound that fails. The macros write the
+trait and its impls, and [`check_components!`](../macros/check_components.md) asks for them. Users
+meet the name in an error, where ``X: IsProviderFor<…>`` means that the provider `X` lacks
+something for this context. [Check traits](../../concepts/check-traits.md#what-a-check-adds)
+explains the idea.
 
 ## Definition
 
-`IsProviderFor` is an empty trait:
+The trait is empty:
 
 ```rust
 pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
 ```
 
-The parameters identify one provider trait implementation:
+- **`Self`** is the provider.
+- **`Component`** is the component's key. In a table that dispatches on a type, it is that type,
+  which may be unsized, such as `str`.
+- **`Context`** is the context that the provider serves.
+- **`Params`** holds the other parameters of the provider trait: `()` for none, the parameter
+  itself for one, and a tuple for several. A lifetime becomes [`Life<'a>`](../types/life.md), so
+  `HasReference<'a, T>` has `(Life<'a>, T)`.
 
-- **`Self`** is the provider whose validity is asserted.
-- **`Component`** is the component's marker, the same key used in delegation tables. In a table
-  that dispatches on a type, the key is that type, which may be unsized, such as `str`.
-- **`Context`** is the context the provider trait is implemented for.
-- **`Params`** holds the provider trait's other generic parameters: one parameter as itself, several
-  as a tuple, and none as the default `()`. So a provider trait with parameters `<I, J>` uses
-  `Params = (I, J)`, and one with `<Shape>` uses `Shape`, which the generated supertrait writes as
-  `(Shape)`, a parenthesized type rather than a tuple. A lifetime parameter is lifted into
-  [`Life<'a>`](../types/life.md). Asserting a one-parameter marker with a one-element tuple, as
-  `IsProviderFor<AreaCalculatorComponent, App, (Rectangle,)>`, is a different bound, and rustc adds
-  ``help: for that trait implementation, expected `Rectangle`, found `(Rectangle,)` ``.
+One parameter stands alone, and not in a tuple. The generated code writes `(Shape)`, which is the
+type `Shape` in parentheses. A bound on `(Rectangle,)` is another one, and rustc then adds
+``help: for that trait implementation, expected `Rectangle`, found `(Rectangle,)` ``.
 
-The trait is not in the prelude; it is imported from `cgp::core::component`. It carries no
-`#[diagnostic::on_unimplemented]` attribute; diagnostics are left to
-[cargo-cgp](../../../cargo-cgp/reference/usage.md).
+The trait is not in the prelude, and comes from `cgp::core::component`.
 
 ## Behavior
 
-Three macros generate the pieces that form the diagnostic chain:
+Three macros write the parts that lead from a check to the missing dependency:
 
-- **[`#[cgp_component]`](../macros/cgp_component.md)** gives every provider trait `IsProviderFor` as
-  a supertrait. For a component `CanGetFooAt<I, J>` with provider `FooGetterAt`, the provider trait
-  is `pub trait FooGetterAt<Context, I, J>: IsProviderFor<FooGetterAtComponent, Context, (I, J)>`.
-  Any use of the provider trait must therefore establish `IsProviderFor`, which is why probing the
-  marker is equivalent to probing the provider's dependencies.
-- **[`#[cgp_provider]`](../macros/cgp_provider.md) and [`#[cgp_impl]`](../macros/cgp_impl.md)**
-  emit, beside each provider trait impl, an empty `IsProviderFor` impl for the same provider with
-  the same `where` clause. The marker holds exactly when the provider trait impl applies.
-- **[`delegate_components!`](../macros/delegate_components.md)** emits, for every table entry, an
-  impl on the table that forwards to the delegate's own marker:
+- [`#[cgp_component]`](../macros/cgp_component.md) makes it a supertrait, as in
+  `pub trait FooGetterAt<Context, I, J>: IsProviderFor<FooGetterAtComponent, Context, (I, J)>`. A
+  provider without the marker therefore cannot implement the trait.
+- [`#[cgp_impl]`](../macros/cgp_impl.md) and [`#[cgp_provider]`](../macros/cgp_provider.md) write
+  the marker's impl beside each provider impl. An impl written without them fails, as the class
+  [provider impl without the macro](../../errors/lowering/provider-impl-without-macro.md)
+  describes.
+- [`delegate_components!`](../macros/delegate_components.md) writes one for each entry of a table,
+  whatever its key, which passes the question on to the entry's value:
 
 ```rust
 impl<__Context__, __Params__: ?Sized> IsProviderFor<FooGetterAtComponent, __Context__, __Params__>
@@ -71,29 +64,40 @@ where
 {}
 ```
 
-A provider trait impl written without `#[cgp_provider]` gets no marker impl, so it fails its own
-supertrait with
-``the trait bound `GreetHello: IsProviderFor<GreeterComponent, Context>` is not satisfied``.
-[`cargo-cgp`](../../../cargo-cgp/reference/usage.md) words it as `[CGP-E039]` with the fix, as the
-[provider impl without the macro](../../errors/lowering/provider-impl-without-macro.md) class
-describes. When a check fails on a provider's dependency, the notes run from the check through
-``required for `GreetHello` to implement `IsProviderFor<GreeterComponent, Person>` `` down to the
-`#[uses(HasName)]` attribute that introduced the unmet bound. Two `check_components!` blocks in one
-module both declare `__Check{Context}`, so a second one, such as a `#[check_providers(...)]` block
-beside a context check, needs its own `#[check_trait(Name)]`.
+So a dependency is still named when tables stand between the context and the provider, as with an
+[aggregate provider](../../concepts/aggregate-providers.md).
 
-The forwarding impl is what carries dependencies across layers. When a context delegates to an
-[aggregate provider](../../concepts/aggregate-providers.md) that delegates further, each table
-forwards to the next, so a requirement unmet several tables deep still reaches the point where the
-component is checked. The entry's key need not be a component marker; the impl is emitted for every
-entry, whatever its key.
+**A provider that calls another provider of the same component asks for its marker too.** The
+marker's impl has the `where` clause of the provider's impl. In it, each bound on the component's
+own provider trait gets an `IsProviderFor` bound in front:
+
+```rust
+#[cgp_impl(new ScaledArea<Inner>)]
+#[use_provider(Inner: AreaCalculator)]
+impl<Inner> AreaCalculator {
+    fn area(&self, #[implicit] scale: f64) -> f64 {
+        Inner::area(self) * scale * scale
+    }
+}
+
+// the marker's impl, apart from the bound for `scale`
+impl<Context, Inner> IsProviderFor<AreaCalculatorComponent, Context, ()> for ScaledArea<Inner>
+where
+    Inner: IsProviderFor<AreaCalculatorComponent, Context, ()> + AreaCalculator<Context>,
+{}
+```
+
+The added bound leads an error through `ScaledArea` to what `Inner` lacks. The impls for
+[`RedirectLookup`](../providers/redirect_lookup.md) and
+[`UseDelegate`](../providers/use_delegate.md) have it on the value that they look up, so an error
+also passes through `open`, a namespace, and a table of `UseDelegate`. A bound on the provider
+trait of another component gets none, since the macro knows only its own component's key.
 
 ## Examples
 
-A provider that needs a field gets a matching marker impl automatically:
+`GreetHello` needs a field `name`, and `App` has none:
 
 ```rust
-use cgp::core::field::traits::HasField;
 use cgp::prelude::*;
 
 #[cgp_component(Greeter)]
@@ -102,12 +106,9 @@ pub trait CanGreet {
 }
 
 #[cgp_impl(new GreetHello)]
-impl Greeter
-where
-    Self: HasField<Symbol!("name"), Value = String>,
-{
-    fn greet(&self) {
-        println!("Hello, {}!", self.get_field(PhantomData));
+impl Greeter {
+    fn greet(&self, #[implicit] name: &str) {
+        println!("Hello, {name}!");
     }
 }
 
@@ -129,45 +130,26 @@ check_components! {
 }
 ```
 
-`#[cgp_impl]` emits both the `Greeter` impl and an `IsProviderFor<GreeterComponent, Context, ()>`
-impl for `GreetHello`, each guarded by the `HasField` bound. `App` has `first_name`, not `name`, so
-the check fails. It asserts `App: CanUseComponent<GreeterComponent>`, which requires
-`GreetHello: IsProviderFor<GreeterComponent, App, ()>`, and the compiler reports the missing
-`HasField<Symbol!("name")>` bound rather than a bare "provider trait not implemented".
+The check asks for `GreetHello: IsProviderFor<GreeterComponent, App>`. The marker's impl has the
+bound for the field, so the error names the missing `HasField<Symbol!("name")>`.
 
-The marker can also be asserted directly, which is what the `#[check_providers(...)]` form of
-`check_components!` does for a provider the context does not delegate to:
+The marker can also be asked for directly, as `#[check_providers(...)]` in `check_components!`
+does for a provider that the context is not wired to:
 
 ```rust
 fn assert_provider()
 where
-    GreetHello: IsProviderFor<GreeterComponent, App, ()>,
+    GreetHello: IsProviderFor<GreeterComponent, App>,
 {}
 ```
 
-## Related constructs
+## Known issues
 
-These constructs are the ones `IsProviderFor` works with:
-
-- [`#[cgp_component]`](../macros/cgp_component.md): attaches it as a supertrait of every provider
-  trait.
-- [`#[cgp_provider]`](../macros/cgp_provider.md) and [`#[cgp_impl]`](../macros/cgp_impl.md): emit
-  the impl beside each provider impl.
-- [`delegate_components!`](../macros/delegate_components.md) and
-  [`DelegateComponent`](delegate_component.md): forward it through each table entry.
-- [`CanUseComponent`](can_use_component.md): the context-side counterpart built on it.
-- [`check_components!`](../macros/check_components.md): asserts it, directly with
-  `#[check_providers(...)]` or through `CanUseComponent`.
-
-## Source
-
-- The trait is defined in
-  [crates/core/cgp-component/src/traits/is_provider.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/traits/is_provider.rs)
-  and re-exported through
-  [crates/core/cgp-component/src/macro_prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/macro_prelude.rs).
-- The provider-trait supertrait link and the per-impl marker impl are emitted by
-  [crates/macros/cgp-macro-core/src/types/cgp_component/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_component/)
-  and the `#[cgp_provider]`/`#[cgp_impl]` codegen; the table forwarding impl is built in
-  [crates/macros/cgp-macro-core/src/types/delegate_component/mapping/eval.rs](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/delegate_component/mapping/eval.rs).
-- For how it is generated, see the implementation document
-  [implementation/entrypoints/cgp_component.md](../../implementation/entrypoints/cgp_component.md).
+- **With a lifetime parameter, a dependency behind two providers is not named.** Severity: medium.
+  Confidence: confirmed. For a component such as `CanName<'a, T>`, the marker's impl lacks the
+  added bound, since the macro looks for the context in the first argument of the inner bound, and
+  finds the lifetime. For `Wrap<Wrap<GetName>>`, rustc then stops at
+  `Wrap<GetName>: Namer<'_, App, u32>`, and never names what `GetName` lacks. A check with
+  `#[check_providers(...)]` that lists `GetName` names it, and so does `cargo cgp check`. The
+  wiring itself works. A fix would skip the lifetimes in `visitors/replace_provider.rs`, and lift
+  them to `Life<'a>`.

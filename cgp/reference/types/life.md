@@ -62,13 +62,12 @@ trait-object type without a trait and reports
 `PhantomData<Life<'a>>`; a `PhantomData<&'a ()>` also satisfies the unused-parameter rule, but it is
 covariant and leaves the struct `Send` and `Sync`.
 
-A component whose type parameter is `?Sized` works at an unsized argument such as `str`. Its params
-tuple, `(Life<'a>, str)`, is then unsized too, and both `IsProviderFor`, which declares
-`Params: ?Sized`, and a table's forwarding impl, which declares `__Params__: ?Sized`, accept it, so
-the component resolves through a table like any other. One limitation does surface on components
-with a lifetime, and it is not `Life`'s own: a higher-order provider over a lifetime component loses
-the inner-provider `IsProviderFor` counterpart, recorded in the
-[`#[cgp_provider]` Known issues](../macros/cgp_provider.md#known-issues).
+A component whose type parameter is `?Sized` works at an unsized argument such as `str`. Its
+params tuple, `(Life<'a>, str)`, is then unsized too, and both `IsProviderFor`, which declares
+`Params: ?Sized`, and a table's forwarding impl, which declares `__Params__: ?Sized`, accept it,
+so the component resolves through a table like any other. On a component with a lifetime, rustc
+does not name a dependency behind two providers, which is an [issue of
+`IsProviderFor`](../traits/is_provider_for.md#known-issues) and not of `Life`.
 
 ## Examples
 

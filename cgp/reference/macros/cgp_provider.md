@@ -288,18 +288,9 @@ provider trait impl and one in the consumer trait's blanket impl. Name the provi
 disambiguate, as `<Self as RateLimiter<Context>>::LIMIT`.
 [`#[cgp_impl]`](cgp_impl.md) writes that qualified path itself for a const its block declares.
 
-**A higher-order provider whose component carries a lifetime loses the inner-provider
-`IsProviderFor` bound.** The augmentation described above finds the context by reading the inner
-bound's first generic argument, and on a lifetime-carrying provider trait that argument is a lifetime
-rather than the context, so the rewrite finds nothing to build a counterpart from and leaves the
-bound alone. A wrapper over `ReferenceGetter<'a, Context, T>` therefore derives
-`IsProviderFor<ReferenceGetterComponent, Context, (Life<'a>, T)>` with a `where` clause carrying only
-`Inner: ReferenceGetter<'a, Context, T>`, and no `Inner: IsProviderFor<…>` beside it. The consequence
-is a weaker diagnostic rather than broken code: the stack still compiles and still works, but a
-dependency unmet inside the inner provider does not propagate outward, so
-[`#[check_providers(...)]`](check_components.md) cannot localize which layer of such a stack is at
-fault. The correct behavior would be to skip the leading lifetime arguments when locating the
-context, exactly as the impl's own `IsProviderFor` path already does.
+**A dependency behind two providers is not named when the component has a lifetime.** The issue
+belongs to the marker, and [`IsProviderFor`](../traits/is_provider_for.md#known-issues) records
+it.
 
 ## Source
 

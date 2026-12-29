@@ -1,24 +1,20 @@
 # `CanUseComponent`
 
-`CanUseComponent<Component, Params>` is the context-side check trait. It holds when a context
-delegates a component and the chosen provider is a valid provider for it, giving `check_components!`
-one bound to assert that yields readable wiring errors.
+`CanUseComponent<Component, Params>` holds when a context is wired for a component, and the chosen
+provider has everything that it needs. It is the bound that
+[`check_components!`](../macros/check_components.md) asserts.
 
 ## Purpose
 
-`CanUseComponent` asks whether a context can use a component with every dependency met. It is the
-bound that [`check_components!`](../macros/check_components.md) emits, so a wiring mistake is
-reported at the wiring site rather than at a distant call. Application code never names it.
-
-The trait names the component by its key, so one check trait serves every component. It asks for
-[`IsProviderFor`](is_provider_for.md), which carries the provider's real `where` bounds, and the
-compiler then reports the bound that fails. A bound on the consumer trait reports it too, since
-`IsProviderFor` is a supertrait of every provider trait. A method call on stable Rust does not, as
-[check traits](../../concepts/check-traits.md#what-a-method-call-hides) describes.
+A wiring table accepts an entry without a look at the provider's dependencies. `CanUseComponent`
+asks for both at one place, so a mistake is reported at the wiring and not at a distant call. It
+names the component by its key, so one trait serves every component. Application code does not
+name it. [Check traits](../../concepts/check-traits.md) explains why a method call can hide the
+cause.
 
 ## Definition
 
-`CanUseComponent` is an empty trait with one blanket impl:
+The trait is empty, and has one impl:
 
 ```rust
 pub trait CanUseComponent<Component, Params: ?Sized = ()> {}
@@ -31,65 +27,40 @@ where
 }
 ```
 
-`Self` is the context being checked, `Component` is the component's marker, and `Params` holds the
-component's other generic parameters, as for `IsProviderFor`. The trait is not in the prelude; it is
-imported from `cgp::core::component`.
+`Self` is the context, `Component` the key, and `Params` the component's other parameters, in the
+form that [`IsProviderFor`](is_provider_for.md#definition) gives them. The trait is not in the
+prelude, and comes from `cgp::core::component`.
 
 ## Behavior
 
-The blanket impl's two bounds are the two ways wiring can be wrong, and the error says which one
-failed:
+The two bounds are the two ways in which wiring can fail, and an error says which one it was:
 
-- **`Context: DelegateComponent<Component>`** requires a table entry. A context that never wired the
-  component fails here, and the compiler reports
-  ``the trait `DelegateComponent<FooComponent>` is not implemented for `App` ``. The fix is to add
+- **`Context: DelegateComponent<Component>`:** the context has no entry for the component. rustc
+  says that ``the trait `DelegateComponent<GreeterComponent>` is not implemented for `App` ``. Add
   the entry.
-- **`Context::Delegate: IsProviderFor<Component, Context, Params>`** requires the delegate to be a
-  valid provider for this context and these parameters. A context whose provider has an unmet
-  dependency fails here, and the error is the provider's own unsatisfied bound, carried up through
-  `IsProviderFor`. The fix is to supply the dependency.
+- **`Context::Delegate: IsProviderFor<…>`:** the provider lacks something for this context. The
+  error names the bound that fails, such as a missing field. Supply it.
 
-`CanUseComponent` mirrors `IsProviderFor`: it asks the same question indexed on the context rather
-than the provider. `check_components!` asserts `CanUseComponent` by default and switches to
-`IsProviderFor` for its `#[check_providers(...)]` form, which checks a named provider directly.
+**A context that implements the consumer trait itself fails the first bound,** since it has no
+entry. Its trait works, so leave the component out of the check. An entry would give a second impl
+of the trait, which conflicts with the first one (`E0119`). Rust checks the impl where it stands.
 
-The second bound asks the *delegate's* `IsProviderFor` impl, not the context's own. A call through
-the consumer trait goes the other way, through the provider blanket impl, which requires the context
-to implement `IsProviderFor` by way of the table's forwarding impl. The two agree, because the
-forwarding impl is bounded on exactly the delegate's `IsProviderFor` and accepts every params tuple
-the trait does, including an unsized one such as `(Life<'a>, str)`.
+A check asks the entry's value, while a call asks the context, whose impl of `IsProviderFor`
+passes the question on to the same value. So both have the same answer.
 
-`check_components!` emits a private check trait whose supertrait is `CanUseComponent`, and one empty
-impl of it per checked entry, as in:
-
-```rust
-trait __CheckApp<
-    __Component__,
-    __Params__: ?Sized,
->: CanUseComponent<__Component__, __Params__> {}
-impl __CheckApp<GreeterComponent, ()> for App {}
-impl __CheckApp<AreaCalculatorComponent, Rectangle> for App {}
-```
-
-Each impl compiles only if its supertrait holds, so the whole table is a compile-time assertion that
-adds nothing to the binary.
-
-`delegate_and_check_components!` asserts the same bound for each entry keyed on a component name,
-`->` entries included, and wires path keys, `=>` redirects, and statements without checking them.
-Asserting it on a provider bundle is meaningless: it passes vacuously when the bundled providers
-need nothing from their context and fails blaming the bundle otherwise.
+[`check_components!`](../macros/check_components.md#expansion) shows the code that asserts the
+bound. [`delegate_and_check_components!`](../macros/delegate_and_check_components.md) asserts it
+too, for each entry whose key is a component's name. A table that is an
+[aggregate provider](../../concepts/aggregate-providers.md) is no context. A check on it passes
+without meaning, or blames the table for what the contexts have to bring.
 
 ## Examples
 
-This check fails because the provider needs a `name` field the context lacks:
+The bound can be written by hand, here for a `Person` whose provider needs a field `name`:
 
 ```rust
+use cgp::core::component::CanUseComponent;
 use cgp::prelude::*;
-
-#[cgp_auto_getter]
-pub trait HasName {
-    fn name(&self) -> &str;
-}
 
 #[cgp_component(Greeter)]
 pub trait CanGreet {
@@ -97,16 +68,15 @@ pub trait CanGreet {
 }
 
 #[cgp_impl(new GreetHello)]
-#[uses(HasName)]
 impl Greeter {
-    fn greet(&self) {
-        println!("Hello, {}!", self.name());
+    fn greet(&self, #[implicit] name: &str) {
+        println!("Hello, {name}!");
     }
 }
 
 #[derive(HasField)]
 pub struct Person {
-    pub first_name: String,
+    pub name: String,
 }
 
 delegate_components! {
@@ -115,21 +85,11 @@ delegate_components! {
     }
 }
 
-check_components! {
-    Person {
-        GreeterComponent,
-    }
-}
-```
-
-The check asserts `Person: CanUseComponent<GreeterComponent>`. The first bound holds through the
-wiring, but `GreetHello: IsProviderFor<GreeterComponent, Person, ()>` does not, because `GreetHello`
-needs `HasName` and `Person` has no `name` field. The compiler reports the missing field at the
-check, not at a later `person.greet()`. The same bound can be written by hand:
-
-```rust
 fn assert_wiring()
 where
     Person: CanUseComponent<GreeterComponent>,
 {}
 ```
+
+With the field called `first_name`, the first bound still holds. The second one fails, and the
+error names the missing field.

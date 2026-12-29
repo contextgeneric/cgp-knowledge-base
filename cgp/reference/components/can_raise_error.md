@@ -54,8 +54,8 @@ They differ in the method and in the path that they have in `DefaultNamespace`:
 Each provider trait has the name of its key without `Component`. The plain traits' methods lack a
 receiver, because building an error depends on the context type and not on a value of it. Generic
 code calls `Context::raise_error(source)` where only the type is in scope. On a concrete context
-with the provider trait imported too, `App::raise_error(…)` is ambiguous (`E0034`), since the
-context also implements `ErrorRaiser`. Name the consumer trait there, as
+with the provider trait imported too, `App::raise_error(…)` is
+[ambiguous](../macros/cgp_component.md#calls-by-path) (`E0034`). Name the consumer trait there, as
 `<App as CanRaiseError<String>>::raise_error(…)`.
 
 The four consumer traits are in the prelude. The provider traits, the component keys, and the two

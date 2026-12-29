@@ -126,14 +126,14 @@ so on a lifetime-carrying provider trait that first argument is always a lifetim
 fails, and the visitor pushes no counterpart at all.
 
 The failure is silent by construction rather than by accident: `new_bounds` is left empty, and the
-function only replaces the bound list when it is non-empty, so the original bound is copied through
-unchanged and nothing is emitted that fails to compile. What is lost is the propagation: a
-dependency unmet inside the inner provider does not surface at the outer one, so
-`#[check_providers(...)]` cannot localize which layer of such a stack is at fault. The correct
+function only replaces the bound list when it is non-empty, so the original bound is copied
+through unchanged and nothing is emitted that fails to compile. What is lost is the propagation: a
+dependency unmet inside the inner provider does not surface at the outer one. A check with
+`#[check_providers(...)]` names it only at the entry of the provider that lacks it. The correct
 behavior is to skip leading lifetime arguments when locating the context, exactly as
 `from_generic_args` already does, and to lift them into `Life<'a>` when rebuilding the
 counterpart's params tuple; the visitor's current `rest_generics` would otherwise carry a bare
-lifetime into a tuple type position. The user-visible consequence is recorded in the [reference's
-Known issues](../../reference/macros/cgp_provider.md), and the current behavior is pinned by the
-snapshot in
+lifetime into a tuple type position. The user-visible consequence is recorded in the [Known issues
+of `IsProviderFor`](../../reference/traits/is_provider_for.md#known-issues), and the current
+behavior is pinned by the snapshot in
 [`lifetime_inner_provider.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/tests/higher_order_providers/lifetime_inner_provider.rs).

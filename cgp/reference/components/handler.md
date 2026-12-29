@@ -260,11 +260,11 @@ These constructs are the ones `Handler` works with:
   `UseInputDelegate` tables described in the
   [dispatching-per-type](../../guides/dispatching-per-type.md) guide.
 
-## Known issues
+## Calls by path
 
-A concrete context calling `App::handle(…)` by bare name is ambiguous (`E0034`) when both
-`CanHandle` and the `Handler` provider trait are imported, for the reason given in
-[`Computer`'s Known issues](computer.md#known-issues).
+A concrete context calling `App::handle(…)` is
+[ambiguous](../macros/cgp_component.md#calls-by-path) (`E0034`) when both `CanHandle` and the
+`Handler` provider trait are imported.
 
 ## Source
 

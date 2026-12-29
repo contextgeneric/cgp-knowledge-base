@@ -318,18 +318,13 @@ These constructs are the ones the computer components work with:
   `Code`, `Input`, or both, replacing the legacy `UseDelegate` and `UseInputDelegate` tables
   described in the [dispatching-per-type](../../guides/dispatching-per-type.md) guide.
 
-## Known issues
+## Calls by path
 
-**Calling a computer on a concrete context by its bare name is ambiguous.** A context that delegates
-`ComputerComponent` also implements the `Computer` provider trait through the delegation blanket
-impl, so in a module that imports both `CanCompute` and `Computer`,
-`App::compute(&App, PhantomData::<()>, 21)` fails with
-``error[E0034]: multiple applicable items in scope``, its notes naming `CanCompute` and
-`Computer` as the two candidates. Method syntax, `App.compute(…)`, is unambiguous
-because only the consumer trait takes `self`; `<App as CanCompute<(), u64>>::compute(…)` names the
-consumer trait explicitly. With only `Computer` imported, the same call compiles and runs the
-provider trait's `compute`, with `App` as its own provider through the delegation blanket impl. The
-same applies to every handler-family member whose consumer and provider traits are both in scope.
+A concrete context that wires `ComputerComponent` implements `Computer` too, so
+`App::compute(&App, PhantomData::<()>, 21)` is
+[ambiguous](../macros/cgp_component.md#calls-by-path) (`E0034`) in a module that imports both
+`CanCompute` and `Computer`. Write `App.compute(…)`, or
+`<App as CanCompute<(), u64>>::compute(…)`. This holds for every member of the handler family.
 
 ## Source
 

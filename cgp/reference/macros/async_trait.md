@@ -34,10 +34,10 @@ A method may have a default body, which is the body of an ordinary `async fn`.
 
 The attribute's place depends on the macro beside it:
 
-- **With `#[cgp_component]`**, the attribute may stand above or below it. Above, it allows the lint
-  on the trait, and the component macro copies that `#[allow]` onto what it generates. Below, the
-  component macro copies the attribute itself, as its [Known issues](cgp_component.md#known-issues)
-  record for any attribute that it does not know.
+- **With `#[cgp_component]`**, the attribute may stand above or below it. Above, it allows the
+  lint on the trait, and the component macro copies that `#[allow]` onto what it generates. Below,
+  the component macro copies the attribute itself, as [any attribute that it does not
+  know](cgp_component.md#attributes-on-the-trait).
 - **With `#[cgp_fn]`**, which builds the trait from a function, it goes below `#[cgp_fn]` on the
   `async fn`, and is copied onto the trait and the impl.
 - **With [`#[cgp_module]`](cgp_module.md)**, it goes below `#[cgp_module]` on the module.
