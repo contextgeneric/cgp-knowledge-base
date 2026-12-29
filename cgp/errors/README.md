@@ -130,11 +130,8 @@ the noise. The [authoring conventions](writing-guide.md#class-documents) make th
 
 ## Organization
 
-The catalog is divided into five subdirectories, so a reader lands in the right class before
-decoding any type. The first three follow the hidden-versus-surfaced axis above; the fourth holds a
-failure that arises earlier, in the macro's lowering itself; the fifth holds the failures of
-extensible-data operations, whose cause is a value's state rather than any wiring. Each document is
-registered in the catalog below in the same change that adds it.
+The catalog is divided into subdirectories, so a reader lands in the right class before decoding any
+type. Each document is registered in the catalog below in the same change that adds it.
 
 The [hidden/](hidden/) directory holds the classes where the compiler **suppresses** the root cause:
 the errors a user meets by calling a consumer method on broken wiring rather than checking it. These are isolated precisely because their diagnostics report nothing about the true cause, so a
@@ -147,10 +144,10 @@ rather than by any single message.
 The [wiring/](wiring/) directory holds the whole-program **structural** failures (coherence
 conflicts, orphan-rule violations, wiring cycles, unconstrained generics, the namespace-specific
 coherence collisions, and names in a wiring entry that do not resolve) where the compiler reports a
-definite error code (`E0119`, `E0210`, `E0275`, `E0207`, `E0425`) and the difficulty is mapping that
-code back to the wiring mistake rather than a hidden or cascading cause. Because the catalog groups
-by usage as well as by error code, the namespace collisions live in their own documents even where
-they share a code (`E0119`) with a plain duplicate declaration.
+definite error code, which the catalog below gives for each class, and the difficulty is mapping
+that code back to the wiring mistake rather than a hidden or cascading cause. Because the catalog
+groups by usage as well as by error code, the namespace collisions live in their own documents even
+where they share a code (`E0119`) with a plain duplicate declaration.
 
 The [lowering/](lowering/) directory holds the classes where the failure is not in the wiring at all
 but in what a macro *lowered* the user's input into: an accepted shorthand or type combination
@@ -164,11 +161,11 @@ not in the state the operation needs, or to a type without the derive it needs. 
 them as a bound on a generated partial type, so the cause is encoded in that type's markers rather
 than stated.
 
-A sixth directory, [error_codes/](error_codes/), is a supporting *reference* rather than a class of
-error: one entry per `rustc` error code the catalog surfaces, stating what the code means in plain
-Rust, the rule behind it, and the RFC or issue that defines it. The class documents cite these entries in place
-of the raw `doc.rust-lang.org` URLs, so the Rust-language facts live in one verified place and the
-class docs carry only the CGP-specific anatomy. The same directory holds
+The directory [error_codes/](error_codes/) is a supporting *reference* rather than a class of error:
+one entry per `rustc` error code the catalog surfaces, stating what the code means in plain Rust,
+the rule behind it, and the RFC or issue that defines it. The class documents cite these entries in
+place of the raw `doc.rust-lang.org` URLs, so the Rust-language facts live in one verified place and
+the class docs carry only the CGP-specific anatomy. The same directory holds
 [cargo-cgp-codes.md](error_codes/cargo-cgp-codes.md), the pointer to `cargo-cgp`'s own `[CGP-Exxx]`
 codes that each class's *How cargo-cgp presents it* section cites.
 

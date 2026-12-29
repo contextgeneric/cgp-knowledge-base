@@ -26,7 +26,8 @@ which one is in play and links to it:
   [`#[cgp_impl]`](../cgp/reference/macros/cgp_impl.md), and the
   [consumer/provider trait duality](../cgp/concepts/consumer-and-provider-traits.md)
 - wiring a context to providers:
-  [`delegate_components!`](../cgp/reference/macros/delegate_components.md)
+  [`delegate_components!`](../cgp/reference/macros/delegate_components.md), checked with
+  [`check_components!`](../cgp/reference/macros/check_components.md)
 
 All snippets assume `use cgp::prelude::*;`, and the external names they use come from their own
 crates: `sqlx` for the pools and its trait bounds, `aws_sdk_s3::Client` and
@@ -322,7 +323,24 @@ delegate_components! {
         StorageObjectFetcherComponent: FetchGCloudObject,
     }
 }
+
+check_components! {
+    App {
+        StorageObjectFetcherComponent,
+    }
+}
+
+check_components! {
+    GCloudApp {
+        StorageObjectFetcherComponent,
+    }
+}
 ```
+
+Because wiring is [checked lazily](../cgp/concepts/check-traits.md), each
+[`check_components!`](../cgp/reference/macros/check_components.md) block asserts that its context has
+the fields that its provider reads. Without it, a missing field would be reported only at the first
+use.
 
 Both contexts remain plain data structs with `#[derive(HasField)]`; all backend selection happens in
 the wiring block, resolved at compile time with no runtime dispatch. Providers are generic impls, so
@@ -330,5 +348,3 @@ a program that uses only `App` instantiates only the S3 path, and one that uses 
 only the GCloud one. Adding a third backend, Azure Blob Storage say, is a new
 `#[cgp_impl(new FetchAzureObject)]` provider and one more `delegate_components!` entry; `get_user`,
 `get_user_profile_picture`, and every existing context stay untouched.
-</content>
-</invoke>

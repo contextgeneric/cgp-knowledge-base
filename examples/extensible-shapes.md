@@ -100,8 +100,7 @@ that runs it. The operation reads like a normal method; the dispatch is what the
 A concrete shape is one enum over the payload types, made
 [extensible](../cgp/concepts/extensible-variants.md) with
 [`#[derive(CgpData)]`](../cgp/reference/derives/derive_cgp_data.md) so it can be taken apart by the
-variant name generically. Each variant holds exactly one payload, the single-field tuple form the
-derive requires:
+variant name generically. Each variant here holds one payload in the single-field tuple form:
 
 ```rust
 #[derive(Debug, PartialEq, CgpData)]
@@ -119,15 +118,20 @@ let shape = Shape::Circle(Circle { radius: 5.0 });
 assert_eq!(shape.area(), 25.0 * core::f64::consts::PI);
 ```
 
+The derive also takes a variant without fields, whose payload is
+[`Nil`](../cgp/reference/types/cons.md). `#[cgp_auto_dispatch]` cannot serve such a variant, since
+an `impl HasArea for Nil` conflicts with the impl that the macro generates. A context serves it
+[through its wiring](#wiring-dispatch-into-a-context), by an entry for `Nil`.
+
 The dispatch is resolved at compile time, and forgetting an `impl HasArea` for one variant's payload
 is a compile error at the point `Shape::area` is used, not a runtime fallthrough.
 
 ## Operations that mutate or take arguments
 
-The same dispatch covers every method shape, not just a by-value reader. A `&mut self` method that
-also takes an argument (scaling a shape by a factor) dispatches identically; `#[cgp_auto_dispatch]`
-reads the variant through the extractor that matches the receiver and passes the extra argument on
-to each variant's implementation:
+The same dispatch covers methods that mutate or take arguments, not just a by-value reader. A
+`&mut self` method that also takes an argument (scaling a shape by a factor) dispatches identically;
+`#[cgp_auto_dispatch]` reads the variant through the extractor that matches the receiver and passes
+the extra argument on to each variant's implementation:
 
 ```rust
 #[cgp_auto_dispatch]
@@ -163,7 +167,8 @@ assert_eq!(shape.area(), 16.0);
 A trait may mix reading and mutating methods, by-value and by-reference receivers, extra arguments,
 methods with their own type parameters, associated types, and `async` methods, all dispatched the
 same way; the [`#[cgp_auto_dispatch]`](../cgp/reference/macros/cgp_auto_dispatch.md) reference
-covers how each shape expands.
+covers how each shape expands, and what the macro refuses, such as `Self` outside the receiver and
+an associated const.
 
 ## Widening and narrowing the shape set
 

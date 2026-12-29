@@ -24,17 +24,19 @@ the right one.
 
 These are the constructs behind almost every CGP program: defining a component, writing a provider
 for it, and wiring a context to the provider it uses. [`#[cgp_component]`](macros/cgp_component.md)
-turns one trait into a component: the consumer trait callers invoke, the provider trait
-implementers target, and the blanket impls plus component-name marker that connect them. A provider
-is then written with [`#[cgp_impl]`](macros/cgp_impl.md), the idiomatic form that keeps
-`self`/`Self` and consumer-trait signatures and desugars into the inside-out provider-trait shape;
-its lower-level layers [`#[cgp_provider]`](macros/cgp_provider.md) and
+turns one trait into a component: the consumer trait callers invoke, the provider trait implementers
+target, and the blanket impls plus component-name marker that connect them. A provider is then
+written with [`#[cgp_impl]`](macros/cgp_impl.md), the idiomatic form that keeps `self`/`Self` and
+consumer-trait signatures and desugars into the inside-out provider-trait shape; its lower-level
+layers [`#[cgp_provider]`](macros/cgp_provider.md) and
 [`#[cgp_new_provider]`](macros/cgp_new_provider.md) implement the provider trait directly (the
 latter also declaring the provider struct) and are mostly what you read rather than write. When a
 trait has a single implementation and needs no wiring, [`#[cgp_fn]`](macros/cgp_fn.md) generates a
 blanket-impl trait straight from a function, [`#[cgp_module]`](macros/cgp_module.md) generates one
 from an inline module, whose types become its associated types,
-[`#[cgp_builder]`](macros/cgp_builder.md) chains builder steps into a composite builder, and
+[`#[cgp_builder]`](macros/cgp_builder.md) chains the builder steps that
+[`#[use_builder]`](attributes/use_builder.md) names into a composite builder, which
+[`#[finalize]`](attributes/finalize.md) makes finish the build, and
 [`#[blanket_trait]`](macros/blanket_trait.md) does the same from a trait with default methods and
 supertrait dependencies; [`#[async_trait]`](macros/async_trait.md) lets a trait declare `async fn`
 methods without the warning of the lint `async_fn_in_trait`.
@@ -76,8 +78,10 @@ type-level numbers for tuple fields. The default way to read such a field is an
 [`#[implicit]`](attributes/implicit.md) argument, which looks like an ordinary function parameter
 but is sourced from a same-named context field, or from a field of an earlier argument that it
 names, as `#[implicit(in request)]`. Its access rules live in its document: owned `Copy` values copy
-through `CopyField`, an owned clone names `CloneField`, `&str` uses `.as_ref()`, and the option,
-slice, and mutable forms follow.
+through [`CopyField`](providers/copy_field.md), an owned clone names
+[`CloneField`](providers/clone_field.md), both of them providers of
+[`ValueGetter`](traits/value_getter.md), `&str` uses `.as_ref()`, an `Option<&str>` borrows through
+[`OptionAsRef`](traits/option_as_ref.md), and the slice and mutable forms follow.
 
 A getter trait is the sparing alternative for the cases an implicit argument cannot reach: a field
 of a value that a call returns or the body builds, a field written on another type or read at a
@@ -131,32 +135,36 @@ foundational `TypeProvider` or `FieldGetter` stand in as a named component's pro
 CGP makes the error type abstract so fallible generic code never names a concrete error, and these
 components carry that strategy. [`HasErrorType`](components/has_error_type.md) gives a context one
 shared `Error` type (an abstract-type component, so wired with `UseType`; `ErrorOnly<E>` in
-`cgp::core::error` is a context carrying nothing but that type), and
-[`CanRaiseError` / `CanWrapError`](components/can_raise_error.md) construct that error from a source
-error and attach detail to it, dispatching per source or detail type, with
-`CanRaiseErrorWithContext` / `CanWrapErrorWithContext` doing the same for a call made with a
-receiver, whose provider receives the context. The interchangeable strategies
-that satisfy them (the [error providers](providers/error_providers.md) `RaiseFrom`, `ReturnError`,
-`RaiseInfallible`, `DebugError`/`DisplayError`, `DiscardDetail`, and `PanicOnError`) stay generic
-over the context's error type, while the concrete backends (`cgp-error-anyhow`, `cgp-error-eyre`,
-`cgp-error-std`) are opt-in and named in their own crates, documented as the
-[error backends](../../projects/error/README.md) project. The wiring keys and the error providers
-are not in the prelude: the keys come from `cgp::core::error` and the providers from
-`cgp::extra::error`; `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, which forward the
-components with a context to the plain ones, come from `cgp::core::error` too. A formatted message
-raised through these components is a [`FormattedArguments`](types/formatted_arguments.md), and the
-[kind traits `ErrorImplKind` and `DisplayImplKind`](traits/impl_kind.md) let one provider serve that
-message beside every standard error.
+`cgp::core::error` is a context carrying nothing but that type), and [`CanRaiseError` /
+`CanWrapError`](components/can_raise_error.md) construct that error from a source error and attach
+detail to it, dispatching per source or detail type, with `CanRaiseErrorWithContext` /
+`CanWrapErrorWithContext` doing the same for a call made with a receiver, whose provider receives
+the context. A function or a provider calls them through the magic methods of
+[`#[handle_error]`](attributes/handle_error.md), such as `raise_error!` and `.wrap_error()`, which
+add the bounds that the calls need. The interchangeable strategies that satisfy them (the [error
+providers](providers/error_providers.md) `RaiseFrom`, `ReturnError`, `RaiseInfallible`,
+`DebugError`/`DisplayError`, `DiscardDetail`, and `PanicOnError`) stay generic over the context's
+error type, while the concrete backends (`cgp-error-anyhow`, `cgp-error-eyre`, `cgp-error-std`) are
+opt-in and named in their own crates, documented as the [error
+backends](../../projects/error/README.md) project. The wiring keys and the error providers are not
+in the prelude: the keys come from `cgp::core::error` and the providers from `cgp::extra::error`;
+`RaiseErrorWithoutContext` and `WrapErrorWithoutContext`, which forward the components with a
+context to the plain ones, come from `cgp::core::error` too. A formatted message raised through
+these components is a [`FormattedArguments`](types/formatted_arguments.md), and the [kind traits
+`ErrorImplKind` and `DisplayImplKind`](traits/impl_kind.md) let one provider serve that message
+beside every standard error.
 
 ### Logging
 
 CGP lets generic code log without naming a logging library, and each context chooses per level where
 its calls go. [`CanLog` / `CanLogWithContext` / `CanFilterLog`](components/can_log.md) record a log
 call at a level, without and with a receiver, and answer first whether the call is wanted, so a
-rejected call builds neither its fields nor its message. Each registers a path under `@cgp.core.log`
-in `DefaultNamespace`, so a context that joins the namespace wires the loggers, the filter, and its
-common fields by role. All three dispatch on the [log level types](types/log_levels.md) `LevelTrace`
-to `LevelError`, with `AnyLogLevel` for a level chosen at runtime, and the loggers take the detail
+rejected call builds neither its fields nor its message. A function or a provider logs through the
+magic macros of [`#[handle_log]`](attributes/handle_log.md), such as `log_info!`, which write both
+calls and their bounds. Each registers a path under `@cgp.core.log` in `DefaultNamespace`, so a
+context that joins the namespace wires the loggers, the filter, and its common fields by role. All
+three dispatch on the [log level types](types/log_levels.md) `LevelTrace` to `LevelError`, with
+`AnyLogLevel` for a level chosen at runtime, and the loggers take the detail
 [`LogEvent`](types/log_event.md), which carries the call's static `LogSite`, its message, and its
 `LogFields` of [`LogValue`](traits/log_value.md)s.
 [`HasCommonLogFields`](components/has_common_log_fields.md) adds a context's own fields, such as a

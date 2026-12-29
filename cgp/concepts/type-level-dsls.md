@@ -54,24 +54,11 @@ deliberately holding no information about how any fragment behaves.
 The interpreter is a single CGP component whose `Code` type parameter is the program fragment being
 run. The [handler family](handlers.md) is built for exactly this: each component threads a phantom
 `Code` tag alongside an `Input`, and produces an associated `Output`. The general member,
-[`Handler`](../reference/components/handler.md), is async and fallible:
+[`Handler`](../reference/components/handler.md#definition), is async and fallible. Its consumer
+trait `CanHandle<Code, Input>` has this method:
 
 ```rust
-#[async_trait]
-#[cgp_component(Handler)]
-#[prefix(@cgp.extra.handler in DefaultNamespace)]
-#[derive_delegate(UseDelegate<Code>)]
-#[derive_delegate(UseInputDelegate<Input>)]
-#[use_type(HasErrorType.Error)]
-pub trait CanHandle<Code, Input> {
-    type Output;
-
-    async fn handle(
-        &self,
-        _tag: PhantomData<Code>,
-        input: Input,
-    ) -> Result<Self::Output, Error>;
-}
+async fn handle(&self, _tag: PhantomData<Code>, input: Input) -> Result<Self::Output, Error>;
 ```
 
 Running a program is then one call to the consumer method, passing the program type as

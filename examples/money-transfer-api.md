@@ -43,10 +43,11 @@ one is in play and links to it:
 
 All snippets assume `use cgp::prelude::*;`. The external names they use come from the service's
 dependencies: `axum` for `StatusCode`, `Router`, and `Json`, `serde` for the `Serialize` derive, and
-`anyhow` for the detail a raised status carries, with `Arc`, `Mutex`, and `BTreeMap` from the
-standard library and `Future` from `core::future`. `GetMethod` and `PostMethod` are the service's
-own markers, defined beside its route provider. The service speaks in terms of a handful of domain
-types kept abstract so the same handlers work whatever concrete types a deployment chooses.
+`anyhow` for the detail a raised status carries, with `Arc` and `BTreeMap` from the standard library
+and `Future` from `core::future`. `Mutex` is the one of `futures::lock`, whose `lock` is awaited.
+`GetMethod` and `PostMethod` are the service's own markers, defined beside its route provider. The
+service speaks in terms of a handful of domain types kept abstract so the same handlers work
+whatever concrete types a deployment chooses.
 
 ## Abstract domain types
 
@@ -558,9 +559,11 @@ check_components! {
 Handing the handlers to an HTTP server needs one bound the component cannot provide: that each
 handler's future is `Send`. Axum runs on a multi-threaded, work-stealing runtime that may move a
 task between threads while it is suspended, so the futures it drives must be `Send`, but the
-`async fn` in `CanHandleApi` returns a future with no such bound, and stable Rust has no way to
-require it generically. The fix is a plain trait whose method declares `+ Send` directly and which
-is implemented for the concrete context, where the compiler can verify the bound itself:
+`async fn` in `CanHandleApi` returns a future with no such bound, and stable Rust has no syntax by
+which a generic caller could require it. The `async-trait` crate would state the bound in the trait
+itself, and box the future of every call. The way without a box is a plain trait whose method
+declares `+ Send` directly and which is implemented for the concrete context, where the compiler can
+verify the bound itself:
 
 ```rust
 pub trait CanHandleApiSend<Api>:

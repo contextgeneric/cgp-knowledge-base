@@ -27,9 +27,9 @@ plugs into the same wiring as any other handler.
 CGP ships three monads. The *identity* monad threads every value forward and never short-circuits,
 recovering plain composition. The *or_else* monad short-circuits on `Ok` and continues on `Err`, as
 `Result::or_else` does. The *and_then* monad short-circuits on `Err` and continues on `Ok`, as
-`Result::and_then` does: the familiar `?`-style early return where the first error wins. These can
-also be stacked, so that a pipeline over a nested `Result<Result<T, E>, F>` short-circuits on the
-outer error and applies a second monad to the inner result.
+`Result::and_then` does: the early return where the first error wins. These can also be stacked, so
+that a pipeline over a nested `Result<Result<T, E>, F>` short-circuits on the outer error and
+applies a second monad to the inner result.
 
 ## Behavior
 
@@ -45,9 +45,10 @@ The `and_then` monad makes this concrete. Composing three handlers that each ret
 under the `and_then` monad runs the first handler on the input; if it returns `Ok`, the contained
 value is passed to the second handler, and so on; if any handler returns `Err`, that error becomes
 the pipeline's output immediately and the remaining handlers do not run. This is the type-level
-equivalent of writing each step with a `?` operator. The `or_else` monad is the mirror image: it
-continues on `Err` and stops on `Ok`, which is useful for pipelines that retry or fall through until
-something succeeds.
+equivalent of chaining the steps with `Result::and_then`: every step has the same error type, and
+none converts an error, which a `?` would do. The `or_else` monad is the mirror image: it continues
+on `Err` and stops on `Ok`, which is useful for pipelines that retry or fall through until something
+succeeds.
 
 The whole construction lives in types. The monad is a zero-sized marker, the handler list is a
 [type-level list](../reference/types/cons.md), and the pipeline provider that results carries no
@@ -71,9 +72,8 @@ PipeMonadic::<AndThenMonadic, Product![Increment, Increment, Increment]>::comput
 
 Each `Increment` runs on the `Ok` value of the one before it; the third increment overflows, so its
 `Err("overflow")` becomes the pipeline's output and no further step runs. Wiring the same list under
-[`IdentMonadic`](../reference/providers/monad_providers.md) instead would thread the `Result` value
-forward unchanged, never short-circuiting, which is plain composition and is rarely what a
-`Result`-producing chain wants.
+[`IdentMonadic`](../reference/providers/monad_providers.md) instead does not compile, because plain
+composition hands each step the whole `Result` of the one before it, and `Increment` takes a `u8`.
 
 Stacking monads handles nested results. For handlers returning `Result<Result<(), u8>, &str>`, the
 stack `OrElseMonadicTrans<AndThenMonadic>` lets the `and_then` monad handle the outer `Result` and

@@ -64,30 +64,31 @@ which `RuntimeOf<Context>` is `TokioRuntime`. The generated constructs are the u
 [`#[cgp_type]`](../macros/cgp_type.md) expansion.
 
 A context supplies its runtime value as it would any `#[cgp_getter]` getter: by implementing
-`HasRuntime` directly, or by wiring `RuntimeGetterComponent` to
-[`UseField`](../providers/use_field.md), which `#[cgp_getter]` supports. A context that keeps its
-runtime in a `runtime` field wires `RuntimeGetterComponent: UseField<Symbol!("runtime")>`. Because
-`HasRuntimeType` is a supertrait, a context cannot satisfy `HasRuntime` without also declaring its
-runtime type.
+`HasRuntime` directly, or by wiring `RuntimeGetterComponent` to a provider that `#[cgp_getter]`
+supports. A context that keeps its runtime in a `runtime` field wires
+[`UseFields`](../providers/use_fields.md), which reads the field with the method's name, and one
+with another field name wires [`UseField`](../providers/use_field.md), as
+`UseField<Symbol!("executor")>`. Because `HasRuntimeType` is a supertrait, a context cannot satisfy
+`HasRuntime` without also declaring its runtime type.
 
 Both components have a [`#[prefix]`](../attributes/prefix.md) in `DefaultNamespace`. A context that
 joins it wires them at `@cgp.extra.runtime.RuntimeTypeProviderComponent` and
 `@cgp.extra.runtime.RuntimeGetterComponent`, and an entry with the bare key conflicts there
 (`E0119`). A direct impl of either trait works in every context.
 
-Providers then write `where Self: HasRuntime` and call `self.runtime()` to get a `&RuntimeOf<Self>`,
-never naming the concrete runtime. The same effectful code runs on a Tokio context, a mock context,
-and a test context, with only the wiring changed.
+Providers then import the trait with [`#[uses(HasRuntime)]`](../attributes/uses.md) and call
+`self.runtime()` to get a `&RuntimeOf<Self>`, never naming the concrete runtime. The same effectful
+code runs on a Tokio context, a mock context, and a test context, with only the wiring changed.
 
 ## Examples
 
 A context declares its runtime type and the field that holds the runtime:
 
 ```rust
-use cgp::core::field::impls::UseField;
+use cgp::core::component::UseFields;
 use cgp::prelude::*;
 use cgp::extra::runtime::{
-    HasRuntime, RuntimeGetterComponent, RuntimeOf, RuntimeTypeProviderComponent,
+    HasRuntime, HasRuntimeType, RuntimeGetterComponent, RuntimeTypeProviderComponent,
 };
 
 pub struct TokioRuntime { /* handle, clock, etc. */ }
@@ -100,21 +101,21 @@ pub struct App {
 delegate_components! {
     App {
         RuntimeTypeProviderComponent: UseType<TokioRuntime>,
-        RuntimeGetterComponent: UseField<Symbol!("runtime")>,
+        RuntimeGetterComponent: UseFields,
     }
 }
 
-fn runtime_of<Context>(context: &Context) -> &RuntimeOf<Context>
-where
-    Context: HasRuntime,
-{
-    context.runtime()
+#[cgp_fn]
+#[uses(HasRuntime)]
+#[use_type(HasRuntimeType.Runtime)]
+pub fn current_runtime(&self) -> &Runtime {
+    self.runtime()
 }
 ```
 
 `App` resolves `HasRuntimeType` to `TokioRuntime` through `UseType` and `HasRuntime` through its
-`runtime` field. `runtime_of` names neither `TokioRuntime` nor the field, so a test context that
-wires `UseType<MockRuntime>` and its own field reuses it unchanged.
+`runtime` field. `current_runtime` names neither `TokioRuntime` nor the field, so a test context
+that wires `UseType<MockRuntime>` and its own field reuses it unchanged.
 
 ## Related constructs
 
@@ -122,8 +123,8 @@ These constructs are the ones `HasRuntime` works with:
 
 - [`#[cgp_type]`](../macros/cgp_type.md) and [`UseType`](../providers/use_type.md): define and set
   `HasRuntimeType`.
-- [`#[cgp_getter]`](../macros/cgp_getter.md) and [`UseField`](../providers/use_field.md): define and
-  supply `HasRuntime`.
+- [`#[cgp_getter]`](../macros/cgp_getter.md), [`UseFields`](../providers/use_fields.md), and
+  [`UseField`](../providers/use_field.md): define and supply `HasRuntime`.
 - [`HasType`](has_type.md): the tag-indexed abstract-type component, the general form of
   `HasRuntimeType`.
 - [The `Runner` family](runner.md): task-running components whose providers can reach the runtime

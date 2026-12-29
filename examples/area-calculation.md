@@ -228,4 +228,3 @@ Because providers are plain type-level markers, a long composition can be given 
 an ordinary type alias,
 `pub type ScaledRectangleAreaCalculator = ScaledAreaCalculator<RectangleAreaCalculator>;`, and used
 anywhere the expanded form would be.
-</content>

@@ -147,12 +147,12 @@ for the workaround.
 
 `ItemCgpAutoGetter::preprocess` runs `CgpComponentAttributes::preprocess` on the trait so that
 `#[extend]` and `#[use_type]` apply, then discards the returned `CgpComponentAttributes`. The
-collector strips `#[prefix]`, `#[derive_delegate]`, and `#[derive_dyn]` off the trait along with the
-two it applies, so each of the three on a `#[cgp_auto_getter]` is accepted silently and emits
-nothing, because the macro does not generate a component to register into a namespace, to dispatch,
-or to call through a dyn value. Rejecting the three with a spanned error, as the macro already
-rejects an attribute argument and as `#[cgp_getter]` rejects `#[derive_dyn]`, would be the cleaner
-behavior.
+collector strips `#[prefix]`, `#[derive_delegate]`, `#[derive_dyn]`, and `#[derive_dispatch]` off
+the trait along with the two it applies, so each of the four on a `#[cgp_auto_getter]` is accepted
+silently and emits nothing, because the macro does not generate a component to register into a
+namespace, to dispatch, or to call through a dyn value. Rejecting the four with a spanned error, as
+the macro already rejects an attribute argument and as `#[cgp_getter]` rejects `#[derive_dyn]` and
+`#[derive_dispatch]`, would be the cleaner behavior.
 
 ## Snapshots
 

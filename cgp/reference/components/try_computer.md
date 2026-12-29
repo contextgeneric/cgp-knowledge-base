@@ -174,7 +174,7 @@ a borrowed setting, on a context wired like `App` above but with
 `TryComputerRefComponent: ParsePort`:
 
 ```rust
-use cgp::extra::handler::{CanTryComputeRef, TryComputerRef};
+use cgp::extra::handler::{CanTryComputeRef, TryComputerRef, TryComputerRefComponent};
 
 #[cgp_impl(new ParsePort)]
 #[uses(CanRaiseError<ParseIntError>)]

@@ -92,10 +92,12 @@ error pointing at the offending part of the signature:
   in a parameter, and with ``Computer functions cannot return `impl Trait` `` in the return type.
 - **A type or const parameter that no argument type names**, as in
   `fn parse<T: FromStr>(value: String) -> Option<T>`, fails with
-  ``the parameter `T` appears in no argument type, so the generated `Computer` impl cannot determine it``, since the generated impl's trait arguments carry only the input types. A
-  parameter another bound names is accepted, since a bound such as `I: IntoIterator<Item = T>` on an
-  input `I` determines `T`, and so is one named inside a type macro, as in
-  `pair: Product![T, T]`.
+  ``the parameter `T` appears in no argument type, so the generated `Computer` impl cannot determine it``,
+  since the generated impl's trait arguments carry only the input types. A parameter another bound
+  names is accepted, since a bound such as `I: IntoIterator<Item = T>` on an input `I` determines
+  `T`, and so is one named inside a type macro, as in `pair: Product![T, T]`. A bound that names the
+  parameter without determining it, as `I: Into<T>`, is accepted too, and the compiler then rejects
+  the impl with [`E0207`](../../errors/error_codes/e0207.md).
 
 ## Syntax Grammar
 
@@ -296,12 +298,6 @@ the `Err` through unconverted, so a function returning `Result<u64, String>` wir
 whose `HasErrorType::Error` is anything but `String` fails its fallible members with
 ``E0271: type mismatch resolving `<App as HasErrorType>::Error == String` ``. Convert inside the
 function, or write a `TryComputer` provider by hand that raises through the context.
-
-**A type parameter used only in the return type fails to compile.** The function's generics move
-onto the generated impl, whose trait arguments carry only the input type, so in
-`fn parse<T: FromStr>(value: String) -> Option<T>` nothing constrains `T` and the compiler rejects
-the impl with `E0207`, its caret on the `T`. Such a computer has to be written as a `Computer`
-provider by hand.
 
 **Argument-position `impl Trait` is rejected.** It is sugar for a generic parameter, which the macro
 otherwise accepts, so the macro could rewrite it into one, but it does not. Declare the generic

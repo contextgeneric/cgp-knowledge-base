@@ -4,9 +4,10 @@ This example assembles an application context, a struct holding a database pool,
 an AI agent, from independent builder providers that each construct one subsystem and know nothing
 of the final struct or of each other. It progresses from a hand-written constructor that grows
 unmanageably, through a builder provider per subsystem, to a builder context that merges them all,
-and finally to swapping subsystems and producing several application variants from one builder. It
-is a template for any use case where a context is configured from independently-evolving parts that
-should compose without a central constructor.
+to swapping subsystems and producing several application variants from one builder, and finally to
+builder functions that build the application from its own partial records. It is a template for any
+use case where a context is configured from independently-evolving parts that should compose without
+a central constructor.
 
 The contexts here are **environmental contexts** and the components are **self-targeted**: each
 builder context stands for the application under construction, and building a subsystem is something
@@ -268,18 +269,20 @@ check_components! {
 }
 ```
 
-`BuildAndMergeOutputs<App, Product![...]>` is the heart of the
-[extensible builder pattern](../cgp/concepts/extensible-records.md): it starts an empty `App`
-builder, runs each provider in the list, merges each output struct into the builder with
-`build_from` from [casting](../cgp/reference/traits/cast.md), and finalizes the complete `App`. The
-merge is name-driven, so `SqliteClient`'s `sqlite_pool` field lands in `App`'s `sqlite_pool` field
-with no conversion written. The [`check_components!`](../cgp/reference/macros/check_components.md)
-block asserts at compile time that the handler is wired for the unit `Code` and `Input` the build is
+`BuildAndMergeOutputs<App, Product![...]>` is the heart of the [extensible builder
+pattern](../cgp/concepts/extensible-records.md): it starts an empty `App` builder, runs each
+provider in the list, merges each output struct into the builder with `build_from` from
+[casting](../cgp/reference/traits/cast.md), and finalizes the complete `App`. The merge is
+name-driven, so `SqliteClient`'s `sqlite_pool` field lands in `App`'s `sqlite_pool` field with no
+conversion written. The [`check_components!`](../cgp/reference/macros/check_components.md) block
+asserts at compile time that the handler is wired for the unit `Code` and `Input` the build is
 invoked with; if any provider's required field were missing from `FullAppBuilder`, the build would
-fail at compile time rather than at runtime. The two error entries wire the
-[`anyhow` backend](../projects/error/cgp-error-anyhow/reference.md): `UseAnyhowError` sets
-`anyhow::Error` as the abstract error, and `RaiseAnyhowError` raises each builder's standard errors
-into it, satisfying the `CanRaiseError` bounds the providers declared.
+fail at compile time rather than at runtime. The two error entries wire the [`anyhow`
+backend](../projects/error/cgp-error-anyhow/reference.md): `UseAnyhowError` serves every error
+component, here the one for the error type, which it sets to `anyhow::Error`. `RaiseAnyhowError`
+raises each builder's standard errors into it, satisfying the `CanRaiseError` bounds the providers
+declared. A context in `DefaultNamespace` needs a single entry for both,
+`@cgp.core.error: UseAnyhowError`.
 
 Building the `App` is then one call. The builder is constructed from its config fields (or
 deserialized from a file, since it derives `Deserialize`) and `handle` runs the whole pipeline:
@@ -344,7 +347,7 @@ and OpenAI builders unchanged:
 
 ```rust
 #[derive(CgpData)]
-pub struct App {
+pub struct PostgresApp {
     pub postgres_pool: PgPool,
     pub http_client: Client,
     pub open_ai_client: openai::Client,
@@ -368,7 +371,7 @@ delegate_components! {
             RaiseAnyhowError,
         HandlerComponent:
             BuildAndMergeOutputs<
-                App,
+                PostgresApp,
                 Product![
                     BuildPostgresClient,
                     BuildHttpClient,
@@ -376,7 +379,15 @@ delegate_components! {
                 ]>,
     }
 }
+
+check_components! {
+    AppBuilder {
+        HandlerComponent: ((), ()),
+    }
+}
 ```
+
+`PostgresApp` stands for the second struct that the project calls `App`, in a module of its own.
 
 Unlike feature flags, which force an either/or split at compile time, the SQLite and Postgres
 variants can coexist in the same codebase and even compile together, so the compiler checks both
@@ -433,6 +444,16 @@ delegate_components! {
                 ]>,
     }
 }
+
+check_components! {
+    AnthropicAndChatGptAppBuilder {
+        HandlerComponent: [
+            (BuildAnthropicAndChatGptApp, ()),
+            (BuildChatGptApp, ()),
+            (BuildAnthropicApp, ()),
+        ],
+    }
+}
 ```
 
 Each marker selects a different target struct and provider list, and the `llm_preamble` field is
@@ -477,7 +498,7 @@ pub fn new_http_client(http_user_agent: &str) -> Result<Client, Error> {
 #[async_trait]
 #[use_type(HasErrorType.Error)]
 #[uses(CanRaiseError<sqlx::Error>)]
-#[builder(sqlite_pool => build_sqlite_pool)]
+#[builder(sqlite_pool => with_sqlite_pool)]
 pub async fn connect_sqlite(
     &self,
     db_options: &str,
@@ -495,13 +516,13 @@ pub async fn connect_sqlite(
 }
 
 #[cgp_fn]
-#[builder(open_ai_client => build_open_ai_client)]
+#[builder(open_ai_client => with_open_ai_client)]
 pub fn new_open_ai_client(&self, open_ai_key: &str) -> openai::Client {
     openai::Client::new(open_ai_key)
 }
 
 #[cgp_fn]
-#[builder(open_ai_agent => build_open_ai_agent)]
+#[builder(open_ai_agent => with_open_ai_agent)]
 pub fn new_open_ai_agent(
     &self,
     #[implicit] open_ai_client: &openai::Client,
@@ -517,11 +538,11 @@ pub fn new_open_ai_agent(
 
 `new_http_client` lacks a receiver, so its step is an initializer, which starts the build from
 `App::builder()`. The other steps take `&self`, so each runs on the partial `App` that the step
-before it returns. `new_open_ai_agent` reads the client from `build_open_ai_client` as an
-[`#[implicit]`](../cgp/reference/attributes/implicit.md) argument. Calling `build_open_ai_agent`
-before `build_open_ai_client` would not compile, since the partial `App` would lack that field.
-`App` derives `CgpData`, so every partial `App` uses `App`'s wiring, and the steps raise errors
-through it:
+before it returns. `new_open_ai_agent` reads the client from `with_open_ai_client` as an
+[`#[implicit]`](../cgp/reference/attributes/implicit.md) argument. Calling `with_open_ai_agent`
+before `with_open_ai_client` would not compile, since the partial `App` would lack that field. `App`
+derives `CgpData`, so every partial `App` uses `App`'s wiring, and the steps raise errors through
+it:
 
 ```rust
 delegate_components! {
@@ -544,13 +565,13 @@ build, so the configuration arrives as arguments rather than as a builder contex
 #[finalize]
 #[async_trait]
 #[use_type(HasErrorType.Error)]
-#[use_builder(InitHttpClient, BuildSqlitePool, BuildOpenAiClient, BuildOpenAiAgent)]
+#[use_builder(InitHttpClient, WithSqlitePool, WithOpenAiClient, WithOpenAiAgent)]
 pub async fn load_app(config: &AppConfig) -> Result<Self, Error> {
     Ok(Self::init_http_client(&config.http_user_agent)?
-        .build_sqlite_pool(&config.db_options, &config.db_journal_mode)
+        .with_sqlite_pool(&config.db_options, &config.db_journal_mode)
         .await?
-        .build_open_ai_client(&config.open_ai_key)
-        .build_open_ai_agent(&config.open_ai_model, &config.llm_preamble))
+        .with_open_ai_client(&config.open_ai_key)
+        .with_open_ai_agent(&config.open_ai_model, &config.llm_preamble))
 }
 
 let app = App::load_app(&config).await?;

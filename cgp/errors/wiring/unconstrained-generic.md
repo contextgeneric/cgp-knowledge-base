@@ -25,14 +25,15 @@ impl<T> DelegateComponent<GreeterComponent> for Person {
 }
 ```
 
-The same shape arises in two more places. A *generic* provider registered as a per-type default
-with `#[default_impl]` leaves its parameter unbound when the key does not name it, since the
-registration copies the provider impl's parameters. A `for <T, Provider> in Table` loop in
-`delegate_components!` whose key does not mention `T` leaves both variables unbound, since only the
-key binds `T` and only `T` binds `Provider`. A
-[`#[cgp_computer]`](../../reference/macros/cgp_computer.md) function whose type parameter appears
-only in its return type would leave it unbound too, but the macro sees the whole signature and
-rejects it at expansion, so it never reaches the compiler.
+The same shape arises in more places. A *generic* provider registered as a per-type default with
+`#[default_impl]` leaves its parameter unbound when the key does not name it, since the registration
+copies the provider impl's parameters. A `for <T, Provider> in Table` loop in `delegate_components!`
+whose key does not mention `T` leaves both variables unbound, since only the key binds `T` and only
+`T` binds `Provider`. A [`#[cgp_computer]`](../../reference/macros/cgp_computer.md) function whose
+type parameter appears only in its return type is rejected at expansion, since the macro sees the
+whole signature. The macro accepts one that another bound names, because a bound can determine it,
+so `fn convert<T, I: Into<T>>(value: I) -> T` reaches the compiler and fails with `E0207` twice, on
+the `T`.
 
 ## The raw diagnostic
 

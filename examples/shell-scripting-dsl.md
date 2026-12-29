@@ -109,33 +109,19 @@ The `Vec::new()` is the program's standard input, which `echo` ignores. Running 
 
 Every stage of a program is interpreted by one component: CGP's
 [`Handler`](../cgp/reference/components/handler.md), the async, fallible corner of the
-[handler family](../cgp/concepts/handlers.md). Its consumer trait `CanHandle` is what `handle` above
-resolves to:
+[handler family](../cgp/concepts/handlers.md). Its consumer trait `CanHandle<Code, Input>`
+is what `handle` above resolves to, and has this method:
 
 ```rust
-#[async_trait]
-#[cgp_component(Handler)]
-#[prefix(@cgp.extra.handler in DefaultNamespace)]
-#[derive_delegate(UseDelegate<Code>)]
-#[derive_delegate(UseInputDelegate<Input>)]
-#[use_type(HasErrorType.Error)]
-pub trait CanHandle<Code, Input> {
-    type Output;
-
-    async fn handle(
-        &self,
-        _tag: PhantomData<Code>,
-        input: Input,
-    ) -> Result<Self::Output, Error>;
-}
+async fn handle(&self, _tag: PhantomData<Code>, input: Input) -> Result<Self::Output, Error>;
 ```
 
 `Code` is the program fragment being interpreted, `Input` is the data flowing in (a process's
 standard input, an HTTP body), and the associated `Output` is what the fragment produces. The
 phantom `PhantomData<Code>` is how a *type* is passed where a value is expected: one context hosts a
 handler for every fragment of the language, each keyed by a distinct `Code` type. Interpreting a
-program is therefore resolving `CanHandle` for that type. The `#[prefix]` attribute registers the
-component under the path `@cgp.extra.handler`, which is where the namespace below routes it.
+program is therefore resolving `CanHandle` for that type. The component is registered under the path
+`@cgp.extra.handler`, which is where the namespace below routes it.
 
 ## Abstract syntax
 

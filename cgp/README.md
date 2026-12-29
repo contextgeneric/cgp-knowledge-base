@@ -10,10 +10,12 @@ claim here is verified against that project's source.
 Context-Generic Programming (CGP) is a language extension for Rust, with pluggable trait
 implementations at compile-time. In ordinary Rust a trait has one implementation per type; CGP lets
 one trait have many interchangeable implementations and lets each context choose which one it uses,
-through a small wiring table the compiler resolves statically, so the flexibility costs nothing at
-runtime. It is an ordinary library on stable Rust that desugars to plain traits and impls, adopted
-one component at a time, and it reaches beyond swappable implementations to abstract types each
-context picks for itself, extensible records and variants, and a family of composable handlers.
+through a small wiring table the compiler resolves statically. The flexibility costs nothing at
+runtime, apart from a component that a context wires to [`UseDyn`](reference/providers/use_dyn.md),
+which calls the provider held in a field through its vtable. It is an ordinary library on stable
+Rust that desugars to plain traits and impls, adopted one component at a time, and it reaches beyond
+swappable implementations to abstract types each context picks for itself, extensible records and
+variants, and a family of composable handlers.
 
 The `/cgp` skill gives a fast orientation on all of that; this section is the durable record that
 goes deeper and stays in sync with the code. Read the two together.

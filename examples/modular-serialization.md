@@ -371,14 +371,16 @@ value.
 
 ## Deserializing with a context-supplied service
 
-Deserialization mirrors serialization, and the extra `&self` becomes essential in a way Serde cannot
-match: the context can supply runtime *services* that a provider pulls in by dependency injection.
-The motivating case is an
-[arena allocator](https://en.wikipedia.org/wiki/Region-based_memory_management), deserializing many
-borrowed `&'a T` values into one arena instead of heap-allocating each. cgp-serde splits the work
-into [layers](../projects/cgp-serde/architecture/context-services.md). A `DeserializeAndAllocate`
-provider deserializes the owned value through the context and hands it to a `CanAlloc` allocation
-component, and `AllocateWithArena` implements that component from an arena getter:
+Deserialization mirrors serialization, and the extra `&self` gains a second use: the context can
+supply runtime *services* that a provider pulls in by dependency injection. Serde passes such state
+through `DeserializeSeed`, and each type between the root and the value that needs the state then
+takes a seed written by hand. Here the wiring carries the context to all of them. The motivating
+case is an [arena allocator](https://en.wikipedia.org/wiki/Region-based_memory_management),
+deserializing many borrowed `&'a T` values into one arena instead of heap-allocating each. cgp-serde
+splits the work into [layers](../projects/cgp-serde/architecture/context-services.md). A
+`DeserializeAndAllocate` provider deserializes the owned value through the context and hands it to a
+`CanAlloc` allocation component, and `AllocateWithArena` implements that component from an arena
+getter:
 
 ```rust
 #[cgp_impl(new DeserializeAndAllocate)]
@@ -503,9 +505,8 @@ let app = App { arena: &arena };
 let cluster: Cluster<'_> = app.deserialize_json_string(serialized).unwrap();
 ```
 
-The arena was never an argument to a deserialize function; Serde's `from_str` has no slot for one.
-It reached `DeserializeAndAllocate` through the context, which is how CGP supplies a dependency to
-code nested arbitrarily deep without threading it explicitly, the
-[dependency-injection](../cgp/concepts/impl-side-dependencies.md) idea applied to deserialization.
-Swapping the arena for another allocator means wiring `AllocatorComponent` to a different provider,
-without touching the deserializer.
+The arena was never an argument to a deserialize function. It reached `DeserializeAndAllocate`
+through the context, which is how CGP supplies a dependency to code nested arbitrarily deep without
+threading it explicitly, the [dependency-injection](../cgp/concepts/impl-side-dependencies.md) idea
+applied to deserialization. Swapping the arena for another allocator means wiring
+`AllocatorComponent` to a different provider, without touching the deserializer.

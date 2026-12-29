@@ -181,7 +181,7 @@ impl<Code> Computer<Code, MathExpr> for Interpreter {
     type Output = Value;
 
     fn compute(context: &Interpreter, code: PhantomData<Code>, expr: MathExpr) -> Self::Output {
-        <MatchWithValueHandlers>::compute(context, code, expr)
+        <MatchWithValueHandlers as Computer<_, _, _>>::compute(context, code, expr)
     }
 }
 ```
@@ -189,8 +189,10 @@ impl<Code> Computer<Code, MathExpr> for Interpreter {
 The whole `MathExpr` enum is handled by `DispatchEval`, a context-specific provider that defers to
 [`MatchWithValueHandlers`](../cgp/reference/providers/dispatch_combinators.md), the variant
 dispatcher that derives one handler per variant from the enum's own variant list and runs them as a
-match, described in [dispatching](../cgp/concepts/dispatching.md). The thin `DispatchEval` wrapper
-is needed to break a trait-resolution cycle: wiring `MatchWithValueHandlers` directly for `MathExpr`
+match, described in [dispatching](../cgp/concepts/dispatching.md). The call names the provider
+trait, because `CanCompute`, which `EvalAdd` needs in scope, has a `compute` too, and a bare
+`<MatchWithValueHandlers>::compute` would be ambiguous (`E0034`). The thin `DispatchEval` wrapper is
+needed to break a trait-resolution cycle: wiring `MatchWithValueHandlers` directly for `MathExpr`
 would require the compiler to resolve the per-variant providers, which themselves route back through
 the dispatcher, and the build fails with an E0275 overflow. `DispatchEval` implements the trait for
 the concrete `Interpreter` with no `where` clause, so the matcher's requirements are proved inside

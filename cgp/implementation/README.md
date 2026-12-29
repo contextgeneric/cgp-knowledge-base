@@ -157,6 +157,8 @@ One document per evaluation stack, grouped by the macro that owns it:
   [`#[use_provider]`](asts/attributes/use_provider.md), [`#[extend]`](asts/attributes/extend.md),
   [`#[extend_where]`](asts/attributes/extend_where.md),
   [`#[impl_generics]`](asts/attributes/impl_generics.md),
+  [`#[handle_error]`](asts/attributes/handle_error.md),
+  [`#[handle_log]`](asts/attributes/handle_log.md),
   [`#[derive_delegate]`](asts/attributes/derive_delegate.md),
   [`#[derive_dyn]`](asts/attributes/derive_dyn.md),
   [`#[derive_dispatch]`](asts/attributes/derive_dispatch.md),
@@ -396,12 +398,11 @@ on parse and quietly re-emits it correctly.
 A macro that is defined in terms of another CGP macro builds that macro's AST node rather than
 emitting an invocation of it, and lowers the node with the node's own method. `#[cgp_impl]` hands
 its rewritten impl to `ItemCgpProvider`, the type `#[cgp_provider]` parses into, and calls
-`lower()`. The extra-feature macros go further: each one's `eval()` stage returns an intermediate
-representation (IR) made of such nodes. A computer's IR is an `ItemCgpProvider` (what
+`lower()`. `#[cgp_computer]` and `#[cgp_producer]` go further: each one's `eval()` stage returns an
+intermediate representation (IR) made of such nodes. A computer's IR is an `ItemCgpProvider` (what
 `#[cgp_new_provider] impl …` would parse into) plus a `DelegateTable` (what
-`delegate_components! { … }` would), and a dispatch trait's IR holds one `ItemCgpComputer` per
-method, which runs through the computer pipeline in turn; see
-[the `cgp_computer` stack](asts/cgp_computer.md#evaluatedhandlerfn).
+`delegate_components! { … }` would); see [the `cgp_computer`
+stack](asts/cgp_computer.md#evaluatedhandlerfn).
 
 Three properties make this the pattern to follow. The expansion is the final code in one pass,
 rather than tokens the compiler hands back to another macro. Every CGP name in it is qualified
@@ -442,9 +443,11 @@ new macro or form an input there.
 
 ### Doc comments on generated items
 
-A macro copies the doc comment a user writes on the item it is applied to, and adds a line of its own
-where the generated item would otherwise be bare. The behavior differs by macro, and a crate that
-enables `missing_docs` depends on it:
+A macro copies the doc comment a user writes on the item it is applied to, and adds a line of its
+own where the generated item would otherwise be bare. So a crate that denies `missing_docs` can use
+the macros. The tests'
+[generated_docs.rs](https://github.com/contextgeneric/cgp/blob/main/crates/tests/cgp-tests/src/generated_docs.rs)
+denies it and uses each macro below, apart from `#[cgp_new_provider]`. The text differs by macro:
 
 - **`#[cgp_component]` and `#[cgp_type]`** copy the consumer trait's doc onto every item they derive:
   the consumer blanket impl, the provider trait, the provider blanket impl, and the `UseContext` and
@@ -459,6 +462,12 @@ enables `missing_docs` depends on it:
 - **`#[cgp_module]`** keeps each function's doc on its method and each `pub` type's doc on its
   associated type, its inner item, and its alias, gives each trait a generated line naming the
   module, and gives a function or a type without a doc a generated line.
+- **`#[builder]`** gives a step's trait a generated line naming the step's method and its source
+  function, and the method one naming the source function.
+- **`#[cgp_builder]`** keeps the function's doc on the method, or gives the method a generated line,
+  and gives the trait a generated line naming the composite.
+- **`#[derive_dyn]`** copies the consumer trait's docs onto the dyn-compatible trait and adds a
+  paragraph naming the component and its key.
 - **`#[cgp_getter]` and `#[cgp_auto_getter]`** keep the trait's and the method's own docs, and add a
   line only where one is missing. `#[cgp_getter]`'s provider trait also carries the key paragraph
   `#[cgp_component]` gives it.

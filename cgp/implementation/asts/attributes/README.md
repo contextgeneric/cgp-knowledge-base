@@ -2,15 +2,15 @@
 
 The attribute modifiers (`#[uses]`, `#[use_type]`, `#[use_provider]`, `#[extend]`,
 `#[extend_where]`, `#[impl_generics]`, `#[handle_error]`, `#[handle_log]`, `#[derive_delegate]`,
-`#[derive_dyn]`, `#[prefix]`, and `#[default_impl]`) are
-not standalone macros; each is an `#[…]` attribute that a host macro strips off its input, parses
-into an AST type, and folds into the code it generates. This directory documents one modifier per
-page: each page covers that modifier's AST types, what it parses from, and what it injects into its
-host's output. This overview covers what the modifiers share (how a host collects them and which
-host accepts which) so the per-modifier pages can stay focused on their own types. For the
-user-facing syntax and expansion of each, read the reference documents in the
-[reference `attributes/` subdirectory](../../../reference/attributes/uses.md); for how the hosts
-drive them, see [entrypoints/cgp_component.md](../../entrypoints/cgp_component.md),
+`#[derive_dyn]`, `#[derive_dispatch]`, `#[prefix]`, and `#[default_impl]`) are not standalone
+macros; each is an `#[…]` attribute that a host macro strips off its input, parses into an AST type,
+and folds into the code it generates. This directory documents one modifier per page: each page
+covers that modifier's AST types, what it parses from, and what it injects into its host's output.
+This overview covers what the modifiers share (how a host collects them and which host accepts
+which) so the per-modifier pages can stay focused on their own types. For the user-facing syntax and
+expansion of each, read the reference documents in the [reference `attributes/`
+subdirectory](../../../reference/attributes/uses.md); for how the hosts drive them, see
+[entrypoints/cgp_component.md](../../entrypoints/cgp_component.md),
 [entrypoints/cgp_impl.md](../../entrypoints/cgp_impl.md),
 [entrypoints/cgp_fn.md](../../entrypoints/cgp_fn.md), and
 [entrypoints/cgp_module.md](../../entrypoints/cgp_module.md).
@@ -70,9 +70,9 @@ module type, as its [entrypoint document](../../entrypoints/cgp_module.md) descr
 The macros built on the component pipeline reuse `CgpComponentAttributes`: `#[cgp_type]` and
 `#[cgp_getter]` through `ItemCgpComponent::preprocess`, and `#[cgp_auto_getter]` by calling
 `CgpComponentAttributes::preprocess` directly. `#[cgp_auto_getter]` generates no component, so it
-applies `#[extend]` and `#[use_type]` but discards `#[prefix]`, `#[derive_delegate]`, and
-`#[derive_dyn]` without an error, as its
-[entrypoint document](../../entrypoints/cgp_auto_getter.md#known-issues) records.
+applies `#[extend]` and `#[use_type]` but discards `#[prefix]`, `#[derive_delegate]`,
+`#[derive_dyn]`, and `#[derive_dispatch]` without an error, as its [entrypoint
+document](../../entrypoints/cgp_auto_getter.md#known-issues) records.
 
 An unrecognized attribute is never an error: a collector that does not match an attribute's leading
 identifier pushes it back onto a `raw_attributes` list (or straight back onto the item, for the
@@ -88,10 +88,10 @@ a provider, with a message naming the hosts that take them.
 ## Which host accepts which modifier
 
 Which modifiers a host accepts differs, because a modifier is only meaningful on the construct that
-can consume it: `#[derive_delegate]` and `#[derive_dyn]` need a component's provider trait to
-generate a provider impl from, `#[default_impl]` needs a provider to register, and `#[extend_where]`
-needs a generated trait whose own `where` clause it can extend. A modifier therefore appears only in
-the collectors of the hosts that consume it:
+can consume it: `#[derive_delegate]`, `#[derive_dyn]`, and `#[derive_dispatch]` need a component's
+provider trait to generate a provider impl from, `#[default_impl]` needs a provider to register, and
+`#[extend_where]` needs a generated trait whose own `where` clause it can extend. A modifier
+therefore appears only in the collectors of the hosts that consume it:
 
 | Modifier | `#[cgp_component]`, `#[cgp_type]`, `#[cgp_getter]` | `#[cgp_impl]` | `#[cgp_fn]` |
 |---|:---:|:---:|:---:|
@@ -102,6 +102,7 @@ the collectors of the hosts that consume it:
 | `#[extend_where]` | | | ✓ |
 | `#[derive_delegate]` | ✓ | | |
 | `#[derive_dyn]` | ✓, rejected by `#[cgp_type]` and `#[cgp_getter]` | | |
+| `#[derive_dispatch]` | ✓, rejected by `#[cgp_type]` and `#[cgp_getter]` | | |
 | `#[default_impl]` | | ✓ | |
 | `#[prefix]` | ✓ | | |
 | `#[impl_generics]` | | | ✓ |
