@@ -246,9 +246,8 @@ picture of how namespaces and presets fit together, see [namespaces](../../conce
 ## Source
 
 - The three traits are defined in
-  [crates/core/cgp-component/src/namespaces.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/namespaces.rs),
-  with `DefaultNamespace` re-exported through
-  [crates/core/cgp-component/src/macro_prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/macro_prelude.rs).
+  [crates/core/cgp-component/src/namespaces.rs](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/namespaces.rs).
+  `DefaultNamespace` is in the prelude.
 - The namespace macro that builds the namespace trait and its inheritance impl lives in
   [crates/macros/cgp-macro-core/src/types/namespace/](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/namespace/);
   the `#[default_impl(... in DefaultImpls1<...>)]` attribute that registers a per-type default is

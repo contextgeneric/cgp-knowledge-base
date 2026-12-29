@@ -7,11 +7,12 @@ represented in the codegen by a zero-sized marker struct whose `ToTokens` emits
 `::cgp::macro_prelude::<Name>`, so a user only needs `cgp` in scope for the expansion to resolve.
 
 `export_construct!(Name)` declares `pub struct Name;` and an impl of `quote::ToTokens` that emits
-`::cgp::macro_prelude::Name`. The two-argument form `export_construct!(From => To)` emits a
-different target path than the marker's own name, for the case where the codegen name and the
-exported item name differ. `export_constructs!` is the plural convenience wrapper: it takes a
-comma-separated list of `Name` or `From => To` entries and expands each through `export_construct!`,
-which is how
+`::cgp::macro_prelude::Name`. It names `quote` and `proc-macro2` through `cgp_macro_core::vendor`,
+so a crate that calls it needs neither for it. The two-argument form
+`export_construct!(From => To)` emits a different target path than the marker's own name, for the
+case where the codegen name and the exported item name differ. `export_constructs!` is the plural
+convenience wrapper: it takes a comma-separated list of `Name` or `From => To` entries and expands
+each through `export_construct!`, which is how
 [`exports.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/exports.rs)
 declares the whole set in one block.
 
@@ -36,6 +37,7 @@ its marker; do not write `::cgp::...` path literals inline.
   module of its own, separate from `cgp::prelude`, in
   [crates/main/cgp/src/macro_prelude.rs](https://github.com/contextgeneric/cgp/blob/main/crates/main/cgp/src/macro_prelude.rs),
   which re-exports the `macro_prelude` modules of `cgp-core` and `cgp-extra`; a name a marker emits
-  needs no place in the prelude.
+  needs no place in the prelude. Those modules hold the names of the markers and no others, so a
+  new marker adds its name there, and one that goes takes it away.
 - The convention that all CGP items are referenced through these markers is recorded in
   the [macro crates' rules](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#rules-for-every-macro-crate).

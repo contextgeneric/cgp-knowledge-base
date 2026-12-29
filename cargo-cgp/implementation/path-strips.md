@@ -15,8 +15,8 @@ the tool otherwise left alone keeps them, as plain `cargo check` prints them.
 `strip_unambiguous_paths` works on each run of identifiers joined by `::`. A module is named in
 lowercase and a type or trait in uppercase, so a shortened run keeps everything from its first
 uppercase segment. A trait's method keeps its trait that way:
-`cgp::macro_prelude::TryComputer::try_compute` reads `TryComputer::try_compute`. A run without an
-uppercase segment keeps its last one.
+`cgp::cgp_extra::cgp_handler::TryComputer::try_compute` reads `TryComputer::try_compute`. A run
+without an uppercase segment keeps its last one.
 
 These parts of a message stay as they are:
 
