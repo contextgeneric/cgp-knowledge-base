@@ -25,6 +25,7 @@ defined with [`#[cgp_type]`](../macros/cgp_type.md):
 
 ```rust
 #[cgp_type]
+#[prefix(@cgp.extra.runtime in DefaultNamespace)]
 pub trait HasRuntimeType {
     type Runtime;
 }
@@ -41,6 +42,7 @@ importing the runtime type with [`#[use_type(HasRuntimeType.Runtime)]`](../attri
 
 ```rust
 #[cgp_getter]
+#[prefix(@cgp.extra.runtime in DefaultNamespace)]
 #[use_type(HasRuntimeType.Runtime)]
 pub trait HasRuntime {
     fn runtime(&self) -> &Runtime;
@@ -52,8 +54,7 @@ so `HasRuntime` yields the provider trait `RuntimeGetter` and the key `RuntimeGe
 `#[use_type]` adds `HasRuntimeType` as a supertrait and rewrites the bare `Runtime` to
 `<Self as HasRuntimeType>::Runtime`.
 
-Neither component carries a `#[prefix]` or is in the prelude. All the names above are imported from
-`cgp::extra::runtime`.
+Neither component is in the prelude. All the names above are imported from `cgp::extra::runtime`.
 
 ## Behavior
 
@@ -68,6 +69,11 @@ A context supplies its runtime value as it would any `#[cgp_getter]` getter: by 
 runtime in a `runtime` field wires `RuntimeGetterComponent: UseField<Symbol!("runtime")>`. Because
 `HasRuntimeType` is a supertrait, a context cannot satisfy `HasRuntime` without also declaring its
 runtime type.
+
+Both components have a [`#[prefix]`](../attributes/prefix.md) in `DefaultNamespace`. A context that
+joins it wires them at `@cgp.extra.runtime.RuntimeTypeProviderComponent` and
+`@cgp.extra.runtime.RuntimeGetterComponent`, and an entry with the bare key conflicts there
+(`E0119`). A direct impl of either trait works in every context.
 
 Providers then write `where Self: HasRuntime` and call `self.runtime()` to get a `&RuntimeOf<Self>`,
 never naming the concrete runtime. The same effectful code runs on a Tokio context, a mock context,

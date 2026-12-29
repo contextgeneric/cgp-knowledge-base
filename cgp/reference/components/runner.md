@@ -25,12 +25,14 @@ requirement lives on this one trait. The context implements it as a thin proxy o
 ## Definition
 
 Both components are declared in `cgp-run` with [`#[cgp_component]`](../macros/cgp_component.md),
+[`#[prefix(...)]`](../attributes/prefix.md),
 [`#[derive_delegate(UseDelegate<Code>)]`](../attributes/derive_delegate.md), and
 [`#[use_type(HasErrorType.Error)]`](../attributes/use_type.md). `CanRun` has an `async fn`, and so
 takes [`#[async_trait]`](../macros/async_trait.md):
 
 ```rust
 #[cgp_component(Runner)]
+#[prefix(@cgp.extra.run in DefaultNamespace)]
 #[async_trait]
 #[derive_delegate(UseDelegate<Code>)]
 #[use_type(HasErrorType.Error)]
@@ -39,6 +41,7 @@ pub trait CanRun<Code> {
 }
 
 #[cgp_component(SendRunner)]
+#[prefix(@cgp.extra.run in DefaultNamespace)]
 #[derive_delegate(UseDelegate<Code>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanSendRun<Code> {
@@ -58,9 +61,12 @@ The parts are these:
   `Error` to `<Self as HasErrorType>::Error`.
 - **`#[derive_delegate(UseDelegate<Code>)]`** generates the `UseDelegate` impl for the legacy
   per-task delegation table.
+- **`#[prefix(@cgp.extra.run in DefaultNamespace)]`** registers both components in
+  `DefaultNamespace`. A context that joins it wires them [by their
+  paths](#in-a-context-with-defaultnamespace).
 
-Unlike the handler family, the runner components carry no `#[prefix]` and are not in the prelude.
-All four names are imported from `cgp::extra::run`.
+The runner components are not in the prelude. Their traits and keys are imported from
+`cgp::extra::run`.
 
 ## Behavior
 
@@ -84,25 +90,50 @@ runs `SpawnAndRun<ActionA>`. The legacy form wires `RunnerComponent` to a
 ordinary provider for the `Runner` trait: it receives the context and the `PhantomData<Code>` tag,
 and may call any other component on the context.
 
-`CanSendRun` is supplied by a direct impl on the concrete context rather than by wiring. The context
-implements the provider trait `SendRunner` for itself, forwarding to its own `run`, and the consumer
-blanket impl then gives it `CanSendRun`:
+`CanSendRun` is implemented on the concrete context, as a proxy over its own `run`:
 
 ```rust
-use cgp::extra::run::{CanRun, SendRunner, SendRunnerComponent};
+use cgp::extra::run::{CanRun, CanSendRun};
 
-#[cgp_provider]
-impl SendRunner<App, ActionA> for App {
-    async fn send_run(context: &App, code: PhantomData<ActionA>) -> Result<(), Infallible> {
-        context.run(code).await
+impl CanSendRun<ActionA> for App {
+    async fn send_run(&self, code: PhantomData<ActionA>) -> Result<(), Infallible> {
+        self.run(code).await
     }
 }
 ```
 
-The impl names the concrete `App` and `ActionA`, so the future of `context.run(code)` has a known
-type, and the compiler checks that it is `Send`. `#[cgp_provider]` derives the component key
-`SendRunnerComponent` from the trait name, so that key must be in scope even though the context
-never wires it.
+The impl names the concrete `App` and `ActionA`, so the future of `self.run(code)` has a known type,
+and the compiler checks that it is `Send`.
+
+### In a context with `DefaultNamespace`
+
+A context that joins `DefaultNamespace` wires both components by their paths. The namespace routes
+each key already, so `RunnerComponent: P` or `open RunnerComponent` conflicts with it (`E0119`). The
+impl of `CanSendRun` above conflicts as well, and so does one of `SendRunner` for `App` itself. The
+proxy becomes a provider for the concrete context instead:
+
+```rust
+use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::extra::run::{CanRun, SendRunner, SendRunnerComponent};
+
+#[cgp_impl(new SendActionA)]
+impl SendRunner<ActionA> for App {
+    async fn send_run(&self, code: PhantomData<ActionA>) -> Result<(), Infallible> {
+        self.run(code).await
+    }
+}
+
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.core.error.ErrorTypeProviderComponent: UseType<Infallible>,
+        @cgp.extra.run.RunnerComponent.ActionA: RunWithFooBar,
+        @cgp.extra.run.RunnerComponent.ActionB: SpawnAndRun<ActionA>,
+        @cgp.extra.run.SendRunnerComponent.ActionA: SendActionA,
+    }
+}
+```
 
 ## Examples
 
@@ -131,7 +162,7 @@ where
 
 `SpawnAndRun<InCode>` runs the task `Code` by cloning the context and spawning the inner task
 `InCode`. The bound `Self: CanSendRun<InCode>` is what makes the spawn type-check, because
-`send_run` returns the `Send` future the spawner needs. With the wiring and the `SendRunner` proxy
+`send_run` returns the `Send` future the spawner needs. With the wiring and the `CanSendRun` proxy
 shown above, `app.run(PhantomData::<ActionB>)` spawns `ActionA`. No abstract task or error type
 carries a `Send` bound; the bound is checked only at the concrete proxy.
 

@@ -34,7 +34,7 @@ pub struct PipeMonadic<M, Providers>(pub PhantomData<(M, Providers)>);
 
 `Providers` is a [`Product!`](../macros/product.md) list. For `ComputerComponent` and
 `AsyncComputerComponent`, `PipeMonadic` delegates to the provider that a private `BindProviders<M>`
-fold builds from the list. Writing `Bind<P>` for `<M as MonadicBind<P>>::Provider`, the bind step
+fold builds from the list. Writing `Bind<P>` for `<M as MonadicBind<P>>::Bound`, the bind step
 `M` produces (such as `AndThen<IdentMonadic, P>` for `AndThenMonadic`), the fold of `[A, B, C]` is
 `ComposeHandlers<A, Bind<ComposeHandlers<B, Bind<C>>>>`. Each handler after the first runs only on
 the previous step's continue case. A one-element list is its only provider, and an empty list builds
@@ -104,9 +104,9 @@ pub struct AndThen<M, Cont>(pub PhantomData<(M, Cont)>);
 
 `M` is the monad layer beneath this bind, `IdentMonadic` for a single layer, and `Cont` is the
 provider to run on the continue case. `AndThen<M, Cont>` implements `Computer` and `AsyncComputer`
-for an input of `Result<T1, E>`: on `Ok(value)` it runs `Cont` on `value` and passes the output
-through `M`, and on `Err(err)` it skips `Cont` and lifts the error into the output through `M`.
-`OrElse<M, Cont>` is the mirror: it runs `Cont` on the `Err` payload and stops on `Ok`.
+for an input of `Result<T1, E>`: on `Ok(value)` it runs `Cont` on `value`, and on `Err(err)` it
+skips `Cont` and lifts the error into the output of `Cont` through `M`. `OrElse<M, Cont>` is the
+mirror: it runs `Cont` on the `Err` payload and stops on `Ok`.
 
 ## The `TryPromoteProviders` mapper
 
@@ -183,8 +183,8 @@ These constructs are the ones the monad providers work with:
 
 - [Handler combinators](handler_combinators.md): `PipeHandlers`, `ComposeHandlers`, and
   `TryPromote`, which these providers build on.
-- [Monad traits](../traits/monad.md): `MonadicTrans`, `MonadicBind`, `ContainsValue`, and
-  `LiftValue`, which define the monads.
+- [Monad traits](../traits/monad.md): `MonadicBind`, `MonadLayer`, and `MonadicTrans`, which define
+  the monads.
 - [Monadic handlers](../../concepts/monadic-handlers.md): why a monadic pipeline short-circuits.
 - [`MapType`](../traits/map_type.md): the mapping behind `TryPromoteProviders`.
 - [Dispatch combinators](dispatch_combinators.md): selecting one handler by a key instead of running

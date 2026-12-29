@@ -97,12 +97,12 @@ providers that a monadic pipeline composes are the providers any handler wiring 
 monad markers `IdentMonadic`, `OrElseMonadic`, and `AndThenMonadic`, with their transformer forms
 and the per-step `OrElse` and `AndThen` providers, are documented there. The trait layer that
 defines what a monad *is* (which branch continues, which short-circuits, and how to lift a value)
-lives in [the monad traits](../reference/traits/monad.md): `MonadicTrans`, `MonadicBind`,
-`LiftValue`, and `ContainsValue`. The non-monadic composition that monadic pipelines generalize,
-`ComposeHandlers` and `PipeHandlers` plus the `TryPromote` bridge between fallible and infallible
-handlers, is covered in [handler combinators](../reference/providers/handler_combinators.md). For
-dispatching to different handlers by a type-level key rather than running them in sequence, see
-[dispatch combinators](../reference/providers/dispatch_combinators.md).
+lives in [the monad traits](../reference/traits/monad.md): `MonadicBind`, `MonadLayer`, and
+`MonadicTrans`. The non-monadic composition that monadic pipelines generalize, `ComposeHandlers`
+and `PipeHandlers` plus the `TryPromote` bridge between fallible and infallible handlers, is
+covered in [handler combinators](../reference/providers/handler_combinators.md). For dispatching to
+different handlers by a type-level key rather than running them in sequence, see [dispatch
+combinators](../reference/providers/dispatch_combinators.md).
 
 ## Source
 

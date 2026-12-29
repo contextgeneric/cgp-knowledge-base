@@ -545,8 +545,8 @@ but must understand to read generated code.
   `Error` or `Display`.
 - [`LogValue`](traits/log_value.md): the trait of every log field value, with `LogPrimitive`,
   `LogAny`, and the `LogDisplay`, `LogDebug`, and `LogOption` wrappers.
-- [Monad traits](traits/monad.md): `MonadicTrans`, `MonadicBind`, `LiftValue`, and `ContainsValue`,
-  the trait layer behind monadic handler composition.
+- [Monad traits](traits/monad.md): `MonadicBind`, `MonadLayer`, and `MonadicTrans`, the trait layer
+  behind monadic handler composition.
 - [Optional fields](traits/optional_fields.md): the cgp-field-extra builder traits for optional and
   defaulted fields.
 
