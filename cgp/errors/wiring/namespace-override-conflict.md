@@ -1,42 +1,74 @@
 # Namespace override conflict
 
-Wiring claims a key or path that a namespace already claims (a context re-wiring a path its joined
-namespace registers, a child namespace redefining an entry it inherits, or either of them binding a
-prefixed component by its bare marker rather than its path) and the specific entry collides with the
-namespace's blanket impl, so the compiler rejects the overlap with `E0119`.
+An entry names a key that a namespace already answers. A context wires a path that its joined
+namespace binds, a child namespace defines a key of its parent again, or either of them names a
+component with a prefix by its bare key. The entry overlaps the namespace's impl for every key
+that it answers, and the compiler rejects it with `E0119`.
 
 ## What triggers it
 
-This class is the failure of a natural-seeming intent: "the namespace sets this, but I want
-something different here." A namespace's entries cannot be replaced from below: a context, or a
-child namespace, may add an entry only for a key the namespace *routes* to without *terminating*. A
-key the namespace itself binds (through a `:` body entry, a
-[`#[default_impl]`](../../reference/attributes/default_impl.md), or an inherited entry) is already
-covered by the namespace's blanket impl, so a second, more specific impl for that same key overlaps
-it. The overlap takes two shapes, by whether the specific entry sits on a context or inside a
-namespace, and the namespace one has a further face where the collision is an accident of notation
-rather than an override.
+A namespace answers a key by **binding** it to a provider, or by **redirecting** it to a path.
+Neither can be replaced from below, since
+[bindings are final](../../concepts/namespaces.md#bindings-are-final). A context or a child
+namespace can only add what the namespace leaves open.
 
-The **context-level** shape is a context that joins a namespace and then directly wires a path the
-namespace registers:
+**A path that the joined namespace binds,** through an entry in its body, a
+[`#[default_impl]`](../../reference/attributes/default_impl.md), or its parent:
 
 ```rust
 #[cgp_impl(new GreetHello)]
-#[default_impl(@app.GreeterComponent in AppNamespace)] // AppNamespace binds this path
+#[default_impl(@app.GreeterComponent in AppNamespace)]
 impl Greeter { /* … */ }
 
 delegate_components! {
     App {
         namespace AppNamespace;
 
-        @app.GreeterComponent: GreetBye, // tries to override a path the namespace binds
+        @app.GreeterComponent: GreetBye,
     }
 }
 ```
 
-A `for` loop reaches the same shape when its table has a key that the namespace binds at the loop's
-path. A loop over other keys of that path does not conflict on a context. In a child namespace it
-does, whatever keys the two tables have, since the child leaves the joining table open:
+**A key that a child namespace takes from its parent:**
+
+```rust
+cgp_namespace! {
+    new BaseNs {
+        GreeterComponent: GreetHello,
+    }
+}
+
+cgp_namespace! {
+    new ChildNs: BaseNs {
+        GreeterComponent: GreetBye,
+    }
+}
+```
+
+**The bare key of a component with a [prefix](../../reference/attributes/prefix.md).** The
+namespace redirects it to its path, so nothing is overridden on purpose, and the key is only
+written in the wrong form. An entry of a table, one in a child namespace, and a registration all
+do it:
+
+```rust
+#[cgp_component(Greeter)]
+#[prefix(@app in DefaultNamespace)] // redirects the key to `@app.GreeterComponent`
+pub trait CanGreet {
+    fn greet(&self) -> String;
+}
+
+cgp_namespace! {
+    new AppNamespace: DefaultNamespace
+}
+
+#[cgp_impl(new GreetHello)]
+#[default_impl(GreeterComponent in AppNamespace)] // should be `@app.GreeterComponent`
+impl Greeter { /* … */ }
+```
+
+**An `open` of a component that the joined namespace answers,** by a redirect or by a provider.
+
+**A `for` loop below a path,** when its table has a key that the namespace binds there:
 
 ```rust
 cgp_namespace! {
@@ -62,172 +94,64 @@ delegate_components! {
 }
 ```
 
-This is the limit of the fix the [overlapping namespace
-forwarding](namespace-forwarding-conflict.md) class gives for a bare-key loop: prefixing the loop
-key avoids overlapping *every* key, but not a path that both the namespace and the loop's table
-bind.
-
-The **namespace-level** shape is a child namespace that inherits a parent and redefines one of the
-parent's keys:
-
-```rust
-cgp_namespace! {
-    new BaseNs {
-        GreeterComponent: GreetHello,
-    }
-}
-
-cgp_namespace! {
-    new ChildNs: BaseNs {
-        GreeterComponent: GreetBye, // tries to override an inherited entry
-    }
-}
-```
-
-The namespace-level shape has a second face, and it is the one a prefixed component provokes. A
-component registered with [`#[prefix(...)]`](../../reference/attributes/prefix.md) is answered by
-the namespace through a *redirect*, so a child namespace that binds the component's bare marker (in
-its body, or through a [`#[default_impl]`](../../reference/attributes/default_impl.md) on a
-provider) collides with the inherited redirect:
-
-```rust
-#[cgp_component(Greeter)]
-#[prefix(@app in DefaultNamespace)] // answered as a redirect to `@app.GreeterComponent`
-pub trait CanGreet {
-    fn greet(&self) -> String;
-}
-
-cgp_namespace! {
-    new AppNamespace: DefaultNamespace
-}
-
-#[cgp_impl(new GreetHello)]
-#[default_impl(GreeterComponent in AppNamespace)] // should be `@app.GreeterComponent`
-impl Greeter { /* … */ }
-```
-
-Here nothing is being overridden on purpose: the key is simply written in the wrong form. A prefixed
-component is addressed by its path, so the registration must read `@app.GreeterComponent`, and
-writing the bare marker claims a key the inherited namespace already answers.
-
-All three reduce to "a specific entry for a key the namespace's blanket impl already covers." In the
-context case the blanket impl is the `namespace N;` forwarding
-`impl<Key> DelegateComponent<Key> for App where Key: N<App>`; in the namespace case it is the
-inheritance forwarding `impl<Table, Key, Value> ChildNs<Table> for Key where Key: BaseNs<…>`. Either
-way, CGP lowers both the blanket impl and the specific entry faithfully and cannot see from one
-macro invocation that they claim the same key, so it defers the overlap to the compiler.
+On a context, a loop over other keys of that path does not conflict. In a child namespace it does,
+whatever keys the two have, since the child leaves the joining table open.
 
 ## The raw diagnostic
 
-This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
-hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers the readable form. This
-is a **structural** class reported as **`E0119` conflicting implementations**, with the two-caret
-shape ("first implementation here" on the namespace's blanket source, and "conflicting
-implementation" on the specific entry) landing on the entries the user wrote. The two labels change
-places when the entry stands before the join or the inheritance. What the specific side of the
-overlap *names* is the signature that tells this class from the generic-versus-generic [overlapping
-namespace forwarding](namespace-forwarding-conflict.md): here one impl is keyed on a *concrete*
-key. The two shapes differ in the details, and recognizing each on sight tells a reader which
-override they attempted.
+The cause is **present and precise**: one caret is on the namespace's name, in the join or after
+the `:` of the child, and the other on the entry. For a registration by a path, the other is on
+the `#[cgp_impl]` attribute. The labels "first implementation here" and "conflicting
+implementation" follow the order in the source. Nothing says that a binding is final, or how the
+key should be written.
 
-The **context-level** shape produces a **pair** of `E0119`s, because a context is wired through both
-the `DelegateComponent` table and the `IsProviderFor` forwarding: one conflict on
-`DelegateComponent<PathCons<…>>` for `App` and one on `IsProviderFor<PathCons<…>, _, _>` for `App`,
-the conflicting key expanded into the long `PathCons<Symbol<…>>` path type (read the caret, not the
-type). This shape also carries a
-`note: downstream crates may implement trait IsProviderFor<PathCons<…>, _, _> for type GreetHello`, which
-states coherence's reason rather than a second problem, as the
-[conflicting wiring](conflicting-wiring.md) class explains.
+- **On a context,** stable Rust prints a pair of `E0119`, one on `DelegateComponent<…>` and one on
+  `IsProviderFor<…, _, _>`, both for `App`. A path stands there as a long `PathCons<Symbol<…>>`,
+  so read the caret. The error on `IsProviderFor` has a note that "downstream crates may
+  implement" the trait, which is [no second mistake](conflicting-wiring.md#the-raw-diagnostic).
+- **In a namespace,** it prints one `E0119`, as
+  `` conflicting implementations of trait `ChildNs<_>` for type `GreeterComponent` ``. The type is
+  the key, and not a context.
+- **For a namespace of another crate,** a note adds that "upstream crates may add a new impl" of
+  its trait. It is no second mistake either.
 
-The **namespace-level** shape produces a **single** `E0119`
-(`conflicting implementations of trait ChildNs<_> for type GreeterComponent`) and **no** downstream
-note. A `cgp_namespace!` block emits only its own lookup-trait impls, so nothing doubles it, and the overlap is
-provable from the parent's impl in the same crate. The self type of the conflict is the *component marker*
-(`GreeterComponent`), not the context, which is the tell that the collision is inside the
-namespace's own table rather than on a context.
-
-## Where the root cause is
-
-The root cause is **present and precise** in both shapes: the two carets name the namespace source and the
-overriding entry. Neither states the remedy, since the message frames a namespace override as a bare
-coherence conflict.
+A concrete key in the headline tells this class from an
+[overlapping forwarding](namespace-forwarding-conflict.md), which has `DelegateComponent<_>`.
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` rewrites every shape, and the code it stamps says which mistake was made. The
-**context-level** shape is rewritten as follows: keeping `E0119`, it collapses the
-`DelegateComponent` + `IsProviderFor` pair into one message, suppresses the
-`downstream crates may implement …` note, resugars the `PathCons<Symbol<…>>` key to its bare
-`@app.…` path, and stamps **`[CGP-E011]` overlapping wiring**:
-`` [CGP-E011] conflicting wiring: `App` wires `@app.GreeterComponent`, which `AppNamespace` already covers ``.
-That headline names the overriding entry, the path it claims, and the namespace that already binds
-it, so the reader sees the override decision the raw coherence conflict only implied; the two
-`rustc` carets are kept, this being a structural class with no `root cause:` tree.
+`cargo-cgp` gives one error for each conflict, writes a path as the program does, and keeps both
+carets. The code says how the namespace answers the key:
 
-The **namespace-level** shape is rewritten the same way, with the namespace standing where the
-context does. Which code it takes depends on how the parent answers the colliding key, because that
-is what decides the fix. A key the parent *binds* is a genuine override attempt and reads as
-**`[CGP-E011]`**:
-`` [CGP-E011] conflicting wiring: `ChildNs` wires component `GreeterComponent`, which `BaseNs` already covers ``,
-naming the parent the reader has to change instead. A key the parent *redirects*, the
-prefixed-component face above, is a key written in the wrong form rather than an override, so
-`cargo-cgp` normalizes the parent's `Delegate` for that key to recover the path and reads it as
-**`[CGP-E013]`**:
-`` [CGP-E013] conflicting wiring: `AppNamespace` wires component `GreeterComponent` directly, but it is redirected to `@app.GreeterComponent` ``,
-which names the path to write. A context that joins a namespace and wires such a bare marker gets
-the same code. Both keep rustc's two carets, this being a structural class with no `root cause:`
-tree. The codes are defined in the [cargo-cgp error-code
-catalog](../../../cargo-cgp/error-code.md).
+| Code | The namespace | Message |
+| --- | --- | --- |
+| `[CGP-E011]` | binds the key | `` `App` wires `@app.GreeterComponent`, which `AppNamespace` already covers `` |
+| `[CGP-E013]` | redirects the key that an entry wires | `` `AppNamespace` wires component `GreeterComponent` directly, but it is redirected to `@app.GreeterComponent` `` |
+| `[CGP-E014]` | redirects the key that `open` redirects too | `` `App` redirects component `GreeterComponent` twice, to `@app.GreeterComponent` and to `@GreeterComponent` `` |
 
-The order in the source does not change a headline: the namespace is still the one that covers
-([`entry_before_forwarding`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/entry_before_forwarding.rs)).
+- **In a namespace,** its name stands in place of the context's, as
+  `` `ChildNs` wires component `GreeterComponent`, which `BaseNs` already covers ``.
+- **For a loop,** the message has the path with the loop's variable, as
+  `@app.ShowerComponent.Key`, and not the key that both have. rustc's headline has that key.
+- **An `open` of a component that the namespace binds** gives a `[CGP-E013]` too. The provider
+  that it calls "directly" wired is then the namespace's, and the path is that of the `open`.
+- **The order in the source** changes nothing: the namespace is still the one that covers.
+
 A key that the program registers into a namespace of another crate and into the parent that it
-inherits keeps rustc's `E0119`, which names the other crate's impl in a note alone
+inherits keeps rustc's `E0119`. A note names the other crate's impl, and one caret is on the
+registration
 ([`upstream_namespace_inheritance_overlap`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-override-conflict/upstream_namespace_inheritance_overlap.rs)).
 
 ## Resolving it
 
-The fix depends on which mistake was made. The two genuine overrides follow one rule: **a namespace
-entry, once bound, cannot be overridden; only a path the namespace leaves unbound is overridable.**
-The third, a prefixed component bound by its bare marker, is not an override at all and is fixed by
-writing the key as a path.
-
-For the **context-level** shape, override by targeting a path the namespace *routes to* but does not
-itself *terminate*: register the component's [`#[prefix]`](../../reference/attributes/prefix.md)
-redirect in a base namespace the context inherits, and leave the leaf path unclaimed so the context
-can supply it directly. If the namespace genuinely binds the path (a `:` body entry or a
-`#[default_impl]`), it is not overridable on the context; change it in the namespace instead, or
-move the binding out of the namespace so the leaf stays open. The [namespaces
-guide](../../guides/namespaces-and-prefixes.md) works this through: `MockApp` binds
-`@app.finance.MoneyTransferrerComponent`, which `MockNamespace` leaves open.
-
-A `for` loop that collides this way is fixed the same way: remove the key from the loop's table or
-from the namespace, so that one of them supplies it. In a child namespace, also keep the loop off a
-path below which the parent binds anything.
-
-For the **namespace-level** shape, first tell the two faces apart. When the message names a
-redirected path, the fix is only to write the key in that form (`@app.GreeterComponent` rather than
-the bare `GreeterComponent`) since a prefixed component is addressed by its path and nothing is
-being overridden at all.
-
-For a genuine override, do not bind the key in the base and redefine it in the child. To vary a key
-per configuration, leave it *unbound* in the shared base namespace and bind it in each inheriting
-namespace, so each child supplies the key without overriding an inherited one, the separation the
-guide recommends between a base namespace that describes an application's *structure* and inheriting
-namespaces that each describe one *configuration*.
-
-## Related
-
-- [Overlapping namespace forwarding](namespace-forwarding-conflict.md): the sibling namespace
-  `E0119`, a *blanket*-versus-blanket overlap over every key (fully-generic `DelegateComponent<_>`);
-  contrast it by the concrete key one side names here.
-- [Conflicting wiring](conflicting-wiring.md): the general `E0119`/`E0428` class for a key or name
-  declared twice, and the full account of the RFC 2451 coherence reasoning behind the
-  `downstream crates may implement` note.
-- [Orphan-rule violation](orphan-rule.md), [Wiring cycle](wiring-cycle.md),
-  [Namespace inheritance cycle](namespace-inheritance-cycle.md),
-  [Unconstrained generic](unconstrained-generic.md): the sibling structural classes.
-- [`cgp_namespace!`](../../reference/macros/cgp_namespace.md) (and its Known limitations),
-  [`DefaultNamespace`](../../reference/traits/default_namespace.md), and the
-  [namespaces guide](../../guides/namespaces-and-prefixes.md): the inherit-and-override mechanics
-  and the rule that a bound entry is not overridable.
+- **The bare key of a component with a prefix:** write the path that the message names.
+- **An `open` of a component that the namespace redirects:** leave it out, and write the entries
+  at the namespace's path, as `@app.ShowerComponent.String`.
+- **A path that the namespace binds:** change the binding there, or take it out, so that each
+  context supplies its own provider. The
+  [namespaces guide](../../guides/namespaces-and-prefixes.md) shows a base namespace that leaves
+  such a path open.
+- **A key of the parent:** leave it out of the parent, and bind it in each child. The parent then
+  describes what all configurations share, and each child is one configuration.
+- **A loop:** remove the key from the loop's table or from the namespace. In a child namespace,
+  keep the loop off a path below which the parent binds anything.

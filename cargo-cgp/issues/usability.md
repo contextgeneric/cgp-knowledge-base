@@ -39,16 +39,22 @@ changes to `acceptable`, and the entry goes.
   rustc's note below. For `T::Key`, rustc's `E0277` on the generated `CanUseComponent` bound stays
   (`tests/ui/checks/check-tables/check_of_associated_type.rs`).
 - **A type that is no component's key beside another key of the same entry:** in
-  `[NotAKey, ShowerComponent]: [u8, u16, u32]`, each parameter holds a check of both, and the error
-  does not say which of them it is about. The tool leaves rustc's `E0277` on the generated
-  `CanUseComponent` bound, where an entry for `NotAKey` alone gets `[CGP-E062]`. A table with
-  `#[check_providers]` over such a type keeps the `E0277` too
+  `[NotAKey, ShowerComponent]: [u8, u16, u32]`, each parameter holds a check of both, and the tool
+  does not tell which of them the error is about. It leaves rustc's `E0277` on the generated
+  `CanUseComponent` bound, where an entry for `NotAKey` alone gets `[CGP-E062]`. An incremental
+  compilation marks each check with its item, so the tool finds the one that failed and gives the
+  `[CGP-E062]`. The error therefore depends on the build, and cargo's `dev` profile is incremental
+  by default. A table with `#[check_providers]` over such a type keeps the `E0277` too
   (`tests/ui/checks/check-tables/check_of_non_component_beside_others.rs`).
 - **Providers that overlap in `#[check_providers]`:** for `GreetWith<T>` beside `GreetWith<u8>`,
   rustc's `E0119` stays, which names the generated check trait
-  (`tests/ui/checks/check-tables/check_providers_that_overlap.rs`). A provider that a macro of
-  the program names twice by one argument gets a `[CGP-E015]` that blames a repeated entry
+  (`tests/ui/checks/check-tables/check_providers_that_overlap.rs`). A provider that a macro of the
+  program names twice by one argument gets a `[CGP-E015]` that blames a repeated entry
   (`tests/ui/checks/check-tables/check_providers_by_one_argument.rs`).
+- **Two check tables for contexts whose paths end alike,** as `a::Ctx` and `b::Ctx`, or `Gen<u8>`
+  and `Gen<u16>`: a `[CGP-E016]` says that both tables check `Ctx`, and its `help` asks to merge
+  them first. The two only share the name of their check trait, so naming one with
+  `#[check_trait(...)]` is the fix. No fixture shows this.
 
 ## Wired providers
 
@@ -217,9 +223,25 @@ changes to `acceptable`, and the entry goes.
   shows only once the first is fixed
   (`tests/ui/wiring/conflicting-wiring/conflicts_by_one_macro_call.rs`,
   `tests/ui/wiring/orphan-rule/orphan_registrations_by_one_macro_call.rs`).
-- **`delegate_components!` on a foreign type:** rustc's `E0117` says that the type is not local, and
-  its `E0210` beside it names `__Context__`
+- **`delegate_components!` on a foreign type:** rustc's `E0117` says that the type is not local,
+  and its `E0210` beside it names `__Context__`
   (`tests/ui/wiring/orphan-rule/orphan_registration_beside_foreign_table.rs`).
+- **A `[CGP-E012]` for a loop:** the message says that the table "joins" the source of a bare-key
+  loop, which joins nothing, and it leaves out the arguments of both sources. Two loops over
+  `DefaultImpls1<ShowerComponent>` and `DefaultImpls1<LeaverComponent>` read "joins both
+  `DefaultImpls1` and `DefaultImpls1`". No fixture shows the second case.
+- **Two tables that overlap:** the message names the later table alone. An entry for one key in
+  `Gen<u8>` and in `<T> Gen<T>` reads `` `Gen<T>` wires component `LeaverComponent` twice ``,
+  although each table wires it once. No fixture shows this.
+- **A `[CGP-E022]` whose `help` cannot work:** it asks to key the entry on a component of this
+  crate, which does nothing for a path, since a path is foreign also when it holds such a
+  component. For a type in `DefaultImpls1<ShowerComponent>`, it asks to register from the crate
+  that defines `DefaultImpls1`, which is CGP's own, and the header leaves the component out
+  (`tests/ui/wiring/orphan-rule/default_impl_foreign_type_key.rs`). [The orphan
+  rule](../../cgp/errors/wiring/orphan-rule.md) has what works for each key.
+- **An orphan that is no registration, beside one:** `#[cgp_impl(UseDefault)]` for a provider
+  trait of another crate gets an `E0210` of its own. When the crate also has one orphan
+  registration, the tool words both errors as that registration. No fixture shows this.
 - **A blanket entry with a second parameter:** for `<T, U> T: Wrap<U>`, rustc's `E0207`s stay, whose
   suggestions do not compile. A key that is a bare parameter has no form that `[CGP-E019]` can name
   (`tests/ui/wiring/unconstrained-generic/entry_generic_blanket_key.rs`).
@@ -383,9 +405,9 @@ the quality `local`:
 - **An import or a signature that a macro cannot lower,** such as an open import that omits a
   default or leaves a module type closed, a turbofish type that the body declares, and an optional
   reference to an unsized type.
-- **A header or a registration** that lacks a lifetime of the provider trait, a `#[default_impl]` of
-  a provider with a type parameter that the key does not fix, and two orphan registrations in one
-  crate.
+- **A header or a registration** that lacks a lifetime of the provider trait, a `#[default_impl]`
+  of a provider with a type parameter that the key does not fix, and an orphan registration by a
+  type or a component's key beside another one in the crate.
 
 ## What good presentation looks like
 

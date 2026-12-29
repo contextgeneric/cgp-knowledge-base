@@ -93,8 +93,10 @@ type as well, the bound is `GreetHello: IsProviderFor<NotAKey, App>`, and rustc 
 `GreeterComponent`, found `NotAKey`". Neither says that the key itself is wrong.
 
 `cargo-cgp` says it, `` [CGP-E062] the check of `NotAKey` on `App` names no component ``. rustc's
-error stays for an entry that lists another key at the same place, and for a key such as `T::Key`,
-an associated type that the program does not settle.
+error stays for a key such as `T::Key`, an associated type that the program does not settle. An
+entry that lists another key and more parameters than keys, as
+`[NotAKey, ShowerComponent]: [u8, u16, u32]`, gets the message only in an incremental build, which
+is cargo's default for `dev`.
 
 **Name the `…Component` key** that `#[cgp_component]` defines.
 
@@ -151,7 +153,10 @@ both list adds an `E0119` on stable.
 `cargo-cgp` names the macros and the context, as
 `` [CGP-E016] two `check_components!` tables in one module check `App` ``, or the name that both
 take from `#[check_trait(...)]`. When a table's check trait has the name of a trait that the
-program declares, rustc's `E0428` stays.
+program declares, rustc's `E0428` stays. So it does for two tables in one macro call.
+
+Tables for `a::Ctx` and `b::Ctx` clash too, since both derive the name `__CheckCtx`. The message
+then says that both check `Ctx`. They cannot be merged, so name one of them.
 
 **Merge the two tables, or name one** with `#[check_trait(Name)]`. A `check_components!` table and
 a `delegate_and_check_components!` table for one context do not clash by default, since their

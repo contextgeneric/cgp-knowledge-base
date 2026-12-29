@@ -293,9 +293,9 @@ block takes no new code.
   the key is `` component `<Marker>` ``, `` type `<Type>` ``, or `` path `@…` ``.
 - **Means:** the crate adds an entry to a namespace of another crate, for a key that it does not own
   either. Rust's orphan rule rejects the impl behind the entry.
-- **Fix:** own one of the two. Key the entry on a component of your own, register it in the crate
-  that defines the namespace, or define a namespace that inherits the foreign one, as
-  `cgp_namespace! { new MyNamespace: <Namespace> { … } }`.
+- **Fix:** own one of the two. Key the entry on a component of your own, by its bare key and not
+  by a path, register it in the crate that defines the namespace, or define a namespace that
+  inherits the foreign one, as `cgp_namespace! { new MyNamespace: <Namespace> { … } }`.
 - **More:** [orphan-rule violation](../cgp/errors/wiring/orphan-rule.md), and
   [the conflicts](implementation/reshapes/wiring-conflicts.md#orphan-registrations) for how the tool
   decides.

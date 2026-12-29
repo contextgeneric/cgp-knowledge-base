@@ -101,6 +101,8 @@ carets. The code says which kind of conflict it is:
   move the provider there.
 - **Inside a namespace,** the message names its lookup trait in place of a context, as
   `` `DefaultImpls1<ShowImplComponent>` wires type `String` twice ``.
+- **Two tables that overlap,** as `Wrapper<u64>` and `<T> Wrapper<T>`, read as one key that the
+  later table wires twice, although each table has it once.
 - **For a path that lacks a segment,** the error at the check says which parameter is missing, and
   how to write the key.
 

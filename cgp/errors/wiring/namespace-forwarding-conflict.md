@@ -1,124 +1,86 @@
 # Overlapping namespace forwarding
 
-A context's wiring emits two *blanket* forwarding impls that each cover every component key (by
-joining two namespaces, or by joining one namespace alongside a bare-key `for` loop) and the
-compiler rejects the overlap with `E0119`.
+One table forwards every key twice: it joins two namespaces, or it joins one beside a `for` loop
+whose key is the bare variable. Each of the two statements is an impl for every key, and the
+compiler rejects the overlap with `E0119`, also when no key is in both sources.
 
 ## What triggers it
 
-This class arises when a single
-[`delegate_components!`](../../reference/macros/delegate_components.md) block produces more than one
-blanket [`DelegateComponent`](../../reference/traits/delegate_component.md) impl over the *whole*
-key space. A `namespace N;` header forwards every unresolved key through the namespace `N`, so it
-lowers to a blanket `impl<Key, Value> DelegateComponent<Key> for Ctx where Key: N<Ctx, …>` (paired
-with the matching [`IsProviderFor`](../../reference/traits/is_provider_for.md) forwarding). Two such
-headers (or one header plus a bare-key `for` loop, which lowers to the same all-keys shape) produce
-two blanket impls that overlap, because a key could satisfy both `where` clauses at once.
-
-The first form is **joining two namespaces on one context**:
+`namespace N;` in [`delegate_components!`](../../reference/macros/delegate_components.md) becomes
+one [`DelegateComponent`](../../reference/traits/delegate_component.md) impl for every key that
+`N` answers, `impl<Key, Value> DelegateComponent<Key> for App where Key: N<App, …>`. A loop with a
+bare key becomes the same. A key could satisfy both `where` clauses, so two such impls overlap:
 
 ```rust
+// Two namespaces.
 delegate_components! {
     App {
         namespace NamespaceA;
-        namespace NamespaceB; // second blanket DelegateComponent<Key> impl — overlaps the first
+        namespace NamespaceB;
     }
 }
-```
 
-The second form is **a bare-key `for` loop beside a namespace join**, where the loop wires `Key`
-directly rather than embedding it in a path:
-
-```rust
+// A namespace beside a loop with a bare key.
 delegate_components! {
     App {
         namespace DefaultNamespace;
 
         for <Key, Value> in GreeterTable {
-            Key: Value,          // blanket DelegateComponent<Key> impl — overlaps the namespace's
+            Key: Value,
         }
     }
 }
 ```
 
-Joining one namespace in two blocks of a context has the same effect. All reduce to the same
-mistake: two impls that each claim every key. A context can forward through at most one namespace,
-and a `for` loop's key must sit inside a path (`@app.SomeComponent.Key: Value`) so it keys a
-*concrete* path rather than every key. CGP lowers each blanket impl faithfully and cannot see from
-one block that two of them span the same keys, so it defers the overlap to the compiler.
+These forms fail in the same way:
+
+- one namespace that two blocks of a context join
+- two loops with a bare key, over one table or over two
+
+These forms compile:
+
+- **One loop with a bare key in a table that joins no namespace.** Entries for other keys and an
+  `open` can stand beside it.
+- **A loop whose key is inside a path,** as `@app.SomeComponent.Key: Value`, beside a join.
 
 ## The raw diagnostic
 
-This section describes what plain `cargo check` prints, the fallback when `cargo-cgp` is not on
-hand; [How cargo-cgp presents it](#how-cargo-cgp-presents-it) below covers the readable form. This
-is a **structural** class reported as a pair of **`E0119` conflicting implementations**, one for
-each trait a namespace join forwards: the `DelegateComponent<_>` table impl and the
-`IsProviderFor<_, _, _>` forwarding impl that keeps dependency errors diagnosable through
-[checks](../../reference/macros/check_components.md). Both are printed with fully-generic
-`DelegateComponent<_>` / `IsProviderFor<_, _, _>` types, and each carries the two-caret shape:
-"first implementation here" on the first `namespace` header, and "conflicting implementation for
-`App`" on the second header (or on the loop's `Key: Value` line). The carets land on the entries
-the user wrote, so the diagnostic points straight at the two lines to reconcile.
+The cause is **present and precise**. Stable Rust prints a pair of `E0119`, one on
+`DelegateComponent<_>` and one on
+[`IsProviderFor<_, _, _>`](../../reference/traits/is_provider_for.md), both for the context. Each
+has "first implementation here" on the first statement, and "conflicting implementation for `App`"
+on the second. The marks are on the namespace's name, or on the loop's key.
 
-The signature of this class is that **both** conflicting types are *fully generic* and the conflict
-carries **no** "downstream crates may implement …" note, which separates it from the
-[namespace override conflict](namespace-override-conflict.md), where one side names a specific key. Nothing
-prevents one key type from implementing both namespace traits, so the compiler proves the overlap from the
-impls in front of it, without a hypothetical future impl. The
-[conflicting wiring](conflicting-wiring.md) class gives the account of `E0119`.
+**The open `_` in both headlines is the sign of this class.** A
+[namespace override](namespace-override-conflict.md) names a key there. No note says that
+"downstream crates may implement" a trait, since the two impls overlap already.
 
-## Where the root cause is
-
-The root cause is **present and precise**: the two carets name the two overlapping entries directly,
-and the fully-generic trait types confirm the overlap spans every key. This is a structural class
-with no note chain to walk and nothing suppressed, so a reader trusts the carets and reconciles the
-two lines. The only reading the diagnostic does not supply is the CGP-specific fix: that a context
-forwards through one namespace, not several, because the message describes the collision in impl
-terms rather than in terms of the wiring intent.
+The error does not say that a context can join only one namespace.
 
 ## How cargo-cgp presents it
 
-`cargo-cgp` recognizes this class and rewrites it to state the intent the raw impl-level collision
-hides. It keeps the `E0119` code, collapses the `DelegateComponent<_>` + `IsProviderFor<_, _, _>`
-pair into one message (suppressing the redundant `IsProviderFor` half), and stamps **`[CGP-E012]`
-multiple namespaces**:
-`` [CGP-E012] conflicting wiring: `App` joins both `NamespaceA` and `NamespaceB`, but a target type in `delegate_components!` can join only one namespace ``.
-The two `rustc` carets are kept, landing on the two `namespace` headers (or, for the loop form, on
-the second header and the loop's `Key: Value` line), because they already point at the lines to
-reconcile; there is no `root cause:` tree, this being a structural class. The bare-key `for` loop
-form produces the *same* `[CGP-E012]` headline, naming the loop's table (`GreeterTable`) as the
-second "namespace", which is exactly right: a bare-key loop forwards over every key just as a
-namespace join does. A namespace that is joined in two blocks stands in the headline twice
-([`namespace_joined_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/namespace_joined_twice.rs)).
-The code is defined in the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md).
+`cargo-cgp` reports the pair as one error and keeps both carets:
+
+```text
+error[E0119]: [CGP-E012] conflicting wiring: `App` joins both `NamespaceA` and `NamespaceB`, but a target type in `delegate_components!` can join only one namespace
+```
+
+- **A loop** counts as a join there: the message names its table, as `GreeterTable`, although the
+  loop joins nothing. It leaves out the arguments of a source, so two loops over `DefaultImpls1`
+  have one name.
+- **A namespace that is joined in two blocks** stands in the headline twice
+  ([`namespace_joined_twice`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/namespace-forwarding-conflict/namespace_joined_twice.rs)).
 
 ## Resolving it
 
-Emit only one blanket forwarding impl. When two namespaces are joined, keep a single `namespace N;`
-and fold the other namespace's entries into `N` through *inheritance*: define one namespace that
-inherits the rest (`cgp_namespace! { new Combined: NamespaceA { … } }`, itself inheriting further)
-and join that one, per the [namespaces guide](../../guides/namespaces-and-prefixes.md). When a
-bare-key `for` loop collides with a namespace join, embed the loop's key in a path
-(`@app.SomeComponent.Key: Value`) so it keys a concrete dispatch path instead of every key, which is
-also why a `for` loop is the natural tool for a generic-parameter component, whose dispatch path
-*is* the loop key. This works only when the namespace binds none of the loop's keys under that
-prefix. Otherwise the loop overlaps those entries instead, which is the [namespace override
-conflict](namespace-override-conflict.md), reported as `[CGP-E011]`. Either fix leaves the context
-with one forwarding impl and the overlap gone.
+- **For two namespaces,** join one, and let it inherit the other:
+  `cgp_namespace! { new Combined: NamespaceA { … } }`, with the entries of `NamespaceB` in its
+  body.
+- **For a loop over types beside a join,** put its key into a path, as
+  `@app.SomeComponent.Key: Value`. That loop is also the way to dispatch a component by its
+  parameter. The namespace must not bind any of the loop's keys at that path, or the loop is a
+  [namespace override](namespace-override-conflict.md).
+- **For a loop over components beside a join,** write the entries into a namespace that inherits
+  the joined one, and join that.
 
-## Related
-
-- [Namespace override conflict](namespace-override-conflict.md): the sibling namespace `E0119`, a
-  *specific*-versus-blanket overlap where one side names a concrete key (a path or a component
-  marker); contrast it by the generic-versus-generic types this class prints.
-- [Conflicting wiring](conflicting-wiring.md): the general `E0119`/`E0428` class for a key or name
-  declared twice, and the full account of Rust's coherence reasoning
-  ([RFC 2451](https://rust-lang.github.io/rfcs/2451-re-rebalancing-coherence.html)) that this class
-  specializes.
-- [Orphan-rule violation](orphan-rule.md), [Wiring cycle](wiring-cycle.md),
-  [Namespace inheritance cycle](namespace-inheritance-cycle.md),
-  [Unconstrained generic](unconstrained-generic.md): the sibling structural classes.
-- [`cgp_namespace!`](../../reference/macros/cgp_namespace.md),
-  [`DefaultNamespace`](../../reference/traits/default_namespace.md), and the
-  [namespaces guide](../../guides/namespaces-and-prefixes.md): the `namespace`/`for` statements
-  whose blanket impls overlap.
+The [namespaces guide](../../guides/namespaces-and-prefixes.md) shows both.
