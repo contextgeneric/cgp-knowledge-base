@@ -50,12 +50,12 @@ entry, emitted at its place in the [canonical order](order.md) beside the CGP bl
 
 ## Groups by shared cause
 
-**Failures group by sharing any root cause, transitively, not by an equal cause set.** The depths
-one mistake surfaces at see different subsets of its causes: a check entry stops at the first unmet
-leaf on its branch, while a use-site call walks every wired component. Those subsets overlap without
-being equal. An exact key would therefore group none, and the block holding their union would have
-every root already drawn. Transitivity makes this a partition, with the invariant that **no two
-coalesced blocks share a root cause**.
+**Failures group by sharing any root cause, transitively, not by an equal cause set.** Two
+components can share one cause while each lacks something of its own, and a call leaves out a cause
+that depends on a type which it does not give. The sets then overlap without being equal. An exact
+key would therefore group none, and the block holding their union would have every root already
+drawn. Transitivity makes this a partition, with the invariant that **no two coalesced blocks share
+a root cause**.
 
 `group_by_shared_cause` keys each cause on its [identity](../causes/README.md#the-leaf-shapes) and
 not on its text. Rewording a lead therefore shifts nothing, and two reports whose `help`s would name

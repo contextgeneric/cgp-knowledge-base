@@ -71,10 +71,10 @@ One is a second mistake behind a reported one:
 A namespace inheritance cycle produces no diagnostic at all, but because the compiler accepts it,
 not because a cause is suppressed ([usability](usability.md#cycles-and-long-lookups)).
 
-A cause can be hidden in two ways, and each needs a different flag: the compiler **never computed
-it**, a trait-solver problem, or it computed the cause and **elided it while printing**, a
-diagnostic-printing problem. Both flags are in
-[Architecture](../implementation/architecture.md#the-flow-of-a-diagnostic), and
+A cause can be hidden in two ways. The compiler **never computed it**, which depends on the trait
+solver, or it computed the cause and **elided it while printing**. The solver of the pinned nightly
+answers the first, and the `--verbose` that the driver passes answers the second.
+[Architecture](../implementation/architecture.md#the-flow-of-a-diagnostic) has both, and
 [rustc diagnostic internals](../implementation/rustc-diagnostic-internals.md) maps the printing
 side.
 
@@ -109,7 +109,8 @@ resolver reads the field name straight from the `Symbol!` and states it plainly.
 
 A
 [semantic error](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for)
-belongs here when its cause survives *both* flags or the tool's rewrite loses it. Its fixture, of
-`hidden` quality and in its error class's directory, proves that the text lacks the cause. The
-catalog's [hidden-versus-surfaced axis](../../cgp/errors/README.md#hidden-and-surfaced-causes) is
-the same distinction from the CGP side.
+belongs here when its cause stays hidden despite the solver and the flag, or when the tool's rewrite
+loses it. Its fixture, of `hidden` quality and in its error class's directory, proves that the text
+lacks the cause. The catalog's [hidden-versus-surfaced
+axis](../../cgp/errors/README.md#hidden-and-surfaced-causes) is the same distinction from the CGP
+side.

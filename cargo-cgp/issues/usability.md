@@ -163,6 +163,11 @@ changes to `acceptable`, and the entry goes.
   give the required type. The provider of the inner enum's first variant gives the type, and nothing
   names it
   (`tests/ui/checks/check-trait-failure/dispatch/dispatch_nested_enum_associated_type_mismatch.rs`).
+- **A step of a dispatch marked as shown for another context:** a step such as ``[CGP-E105] the
+  dispatch of `compute` to the variant `Ink` `` does not name its context. Where two contexts
+  dispatch one enum and both fail at that variant, the second block has a `(*)` at the step, as if
+  the first had drawn what lies below. The first drew the wiring of its own context. The cause of
+  each block is right. No fixture shows it.
 - **An empty enum dispatched for a trait with an associated type:** the tree ends at the hidden
   helper's bound on the empty variant list,
   `` `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` ``, without a `[CGP-E001]`

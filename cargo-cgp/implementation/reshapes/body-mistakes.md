@@ -5,8 +5,8 @@ Four stages, one for each mistake, reword the mistakes in a body that `#[handle_
 `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`, into an impl over the generated `__Context__`.
 rustc's error for a mistake there therefore names that parameter or the abstract `Error`, never the
 magic method or macro that fixes it.
-[The `?` cascade stage](../emitter/dropped-suggestions.md#question-mark-cascades) takes other
-messages than these, so it never drops a `?` on a foreign error.
+[The `?` errors that the flush can drop](../emitter/dropped-suggestions.md#question-mark-cascades)
+have other messages than these, so a `?` on a foreign error is never dropped as one.
 
 Each stage takes the errors of one code and message, and its decision confirms the mistake. The
 error has to be in a host's impl, and what the table's third column gives has to hold. The decisions

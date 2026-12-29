@@ -71,8 +71,8 @@ error[E0277]: [CGP-E001] missing field `name` on `App`
                        └─ [CGP-E110] missing field `name` on `App`
 ```
 
-The re-report at `.await` resolves to the same cause and de-duplicates, and the emitter's gate drops
-the `?` cascade, which the resolver never takes. A resolution from these anchors plans as a
+The re-report at `.await` resolves to the same cause and de-duplicates, and the flush drops the `?`
+cascade, which the resolver never takes. A resolution from these anchors plans as a
 [use-site failure](output.md#emitting-the-transformed-diagnostic) whatever its rustc code, apart
 from an `E0271`. Its class is then the trait the call needs, never the plumbing rustc's headline
 stopped on.

@@ -428,10 +428,12 @@ their questions. In the driver it is the
 [compiler's context](../architecture.md#the-compilers-context), whose types they pass on without
 looking inside. The entry points are in `cargo-cgp-rustc-walk`, since they read a class and a name
 off the seed. A question that another decision asks too, such as whether a requirement holds, is a
-component of `cargo-cgp-facts`. One that the walk alone asks is in `cargo-cgp-walk`:
+component of `cargo-cgp-facts`, and so is which trait looks a key up in a table. One that the walk
+alone asks is in `cargo-cgp-walk`:
 
-- which traits are CGP's own machinery: a look-up in a table, a check of a provider, and an access
-  to a field,
+- which traits are CGP's own machinery: a check of a provider and an access to a field, and which
+  read stands behind a change of a field,
+- whether an impl is written for types of one form, and whether a type can have a field,
 - when two nodes are the same one, and by which key a result is kept,
 - whether an obligation holds a type that the call leaves open, or a `{type error}`,
 - whether a type can be a context,
