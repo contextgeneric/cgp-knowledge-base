@@ -52,21 +52,26 @@ where
 This constraint-hiding is why a blanket impl is preferred over a generic function for the same
 logic: the dependency `HasName` is injected at the impl, not demanded at the interface, so
 transitive callers carry nothing. The same `where` clause that would bloat a function's signature
-becomes invisible plumbing on the impl. Writing this impl by hand is repetitive, since the
-supertrait bounds are stated twice and each default body is copied. That is the boilerplate
-[`#[blanket_trait]`](../reference/macros/blanket_trait.md) removes: you declare the trait with its
-supertraits and default bodies, and the macro generates the matching blanket impl.
+becomes invisible plumbing on the impl. [`#[cgp_fn]`](../reference/macros/cgp_fn.md) writes both
+items from one function: its [`#[uses(HasName)]`](../reference/attributes/uses.md) gives the bound
+of the impl, and the trait does not mention it.
 
 ## How it scales up
 
 The same `where`-clause injection appears at every level of CGP, from the simplest extension trait
-to full components. A [`#[blanket_trait]`](../reference/macros/blanket_trait.md) hides trait
-dependencies declared as supertraits; a [`#[cgp_component]`](../reference/macros/cgp_component.md)
+to full components. A [`#[cgp_fn]`](../reference/macros/cgp_fn.md) hides its dependencies in the
+`where` clause of its blanket impl; a [`#[cgp_component]`](../reference/macros/cgp_component.md)
 provider hides them in the `where` clause of its provider impl, where they are also captured by
 [`IsProviderFor`](../reference/traits/is_provider_for.md) so a missing one is reported clearly. In
 both cases the dependency is a constraint on the implementation that the public interface does not
 mention. The difference is only that a component admits many alternative providers selected by
-wiring, while a blanket trait admits exactly one.
+wiring, while a function has exactly one implementation.
+
+A supertrait is the opposite: it is part of the interface. A trait `CanDescribe: Clone + Debug`
+lets every caller clone and print the value, so its author cannot drop a bound without breaking
+them. [`#[extend]`](../reference/attributes/extend.md) adds such a public bound, and
+[`#[blanket_trait]`](../reference/macros/blanket_trait.md) implements a trait for every type that
+has its supertraits. Neither one hides a dependency.
 
 Stating those dependencies is made to read like importing them rather than constraining `Self`. The
 [`#[uses(...)]`](../reference/attributes/uses.md) attribute turns `#[uses(HasName)]` into a
@@ -103,13 +108,15 @@ not fix, such as an error type, a scalar, or a database handle, declares an
 any context that wires the component satisfies the bound. The requirement is injected at the impl
 exactly as a field or a trait implementation is.
 
-What makes the type case different is *where the choice lives*. A generic parameter is an **input**:
-the caller supplies it, so it appears in the signature and every intermediate function that passes a
-value along has to declare it and repeat its bounds. That is the same outward propagation the
-[problem section](#the-problem) describes for a `where` clause, except a parameter cannot be hidden
-on an impl at all, because it is part of the interface by construction. An abstract type is an
-**output**: it is an associated type the context determines, so a provider names it without anyone
-choosing it at a call site. Nothing is threaded because there is nothing to thread.
+What makes the type case different is *where the choice lives*. A generic parameter is an
+**input**: the caller supplies it, so it appears in the signature and every intermediate function
+that passes a value along has to declare it and repeat its bounds. That is the same outward
+propagation the [problem section](#the-problem) describes for a `where` clause, except that a
+parameter which the caller chooses cannot be hidden on an impl, because it is part of the
+interface by construction. A parameter that a field of the context decides can be, with
+[`#[impl_generics]`](../reference/attributes/impl_generics.md). An abstract type is an **output**:
+it is an associated type the context determines, so a provider names it without anyone choosing it
+at a call site. Nothing is threaded because there is nothing to thread.
 
 That asymmetry survives even when the type must reach the interface, which it often must: a
 component whose signatures name the type has to declare the owning trait as a supertrait, so
@@ -131,12 +138,12 @@ are the subject of [naming a type dependency](../guides/naming-a-type-dependency
 
 ## Related constructs
 
-[`#[blanket_trait]`](../reference/macros/blanket_trait.md) is impl-side dependencies in their purest
-form: a trait with supertraits and default bodies, plus the generated blanket impl that hides those
-supertraits. [`#[cgp_component]`](../reference/macros/cgp_component.md) extends the pattern to
-providers, where the hidden constraints live in each provider's `where` clause and many providers
-can coexist. See [consumer and provider traits](consumer-and-provider-traits.md) for that duality,
-and [`IsProviderFor`](../reference/traits/is_provider_for.md) for how the hidden dependencies are
+[`#[cgp_fn]`](../reference/macros/cgp_fn.md) is the pattern in its smallest form: one function
+gives a trait and the blanket impl that hides the function's dependencies.
+[`#[cgp_component]`](../reference/macros/cgp_component.md) extends the pattern to providers, where
+the hidden constraints live in each provider's `where` clause and many providers can coexist. See
+[consumer and provider traits](consumer-and-provider-traits.md) for that duality, and
+[`IsProviderFor`](../reference/traits/is_provider_for.md) for how the hidden dependencies are
 surfaced in error messages.
 
 The injection is declared idiomatically through [`#[uses(...)]`](../reference/attributes/uses.md)
