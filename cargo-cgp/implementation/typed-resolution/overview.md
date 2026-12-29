@@ -191,8 +191,9 @@ by guessing. It declines the consumer-trait walk in these cases:
   reads types through [the expression typer](expression-typer.md), because the emitter cannot force
   `tcx.typeck`. A plain consumer still resolves, since rustc's note lands on the context's
   definition and the use-site anchor reads it
-  (`tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs`). A generic consumer does
-  not, since its parameter is in the call
+  (`tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs`), and so does the trait of
+  a `#[cgp_fn]` (`tests/ui/hidden/unsatisfied-dependency/cgp_fn_called_on_field_access.rs`). A
+  generic consumer does not, since its parameter is in the call
   (`tests/ui/hidden/unsatisfied-dependency/generic_consumer_field_access_receiver.rs`).
 - **A parameter only an untyped argument carries,** such as a variable bound to a field access, or
   an unsuffixed literal. The by-component anchor skips a generic component's bare marker, and the

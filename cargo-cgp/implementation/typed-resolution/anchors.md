@@ -7,31 +7,38 @@ failure shape, in [a fixed order](#the-order-of-the-anchors). This document cove
 the eight anchors that match spans. The other five re-read the call and have
 [their own document](call-site.md).
 
-Two rules protect the anchors from a false result. An anchor that chooses among candidates seeds
-only an obligation that does not hold, so an unrelated bound cannot produce a chain. And an anchor
-that re-anchors a diagnostic onto code it sits inside reads **primary spans only**, because rustc
-points a secondary label or a note at any code the failure passed through.
+Three rules protect the anchors from a false result:
+
+- **The requirement does not hold.** An anchor that chooses among candidates seeds only an
+  obligation that the solver finds unmet.
+- **Something at the failure names the requirement.** The first rule proves little by itself. Wiring
+  is lazy, so a correct program can wire a component that fails and that nothing uses. Taken for the
+  cause, it replaces the real error, and beside a failing check of that component the real error is
+  dropped as a repeat. [The table](#the-order-of-the-anchors) has what each anchor asks for.
+- **A place inside code comes from the primary spans.** An anchor that re-anchors a diagnostic onto
+  code it sits inside reads these alone, because rustc points a secondary label or a note at any
+  code the failure passed through.
 
 ## The order of the anchors
 
-The anchors are tried in this order and the first success wins, so the order is behavior. A blank
-gate takes any candidate:
+The anchors are tried in this order and the first success wins, so the order is behavior. The third
+column says what at the failure names the requirement. A blank gate takes any candidate:
 
-| Anchor | The failure it reads | Gate |
-| --- | --- | --- |
-| Check entry | A `check_components!` entry at the caret | |
-| Provider check | A `#[check_providers]` entry at the caret | |
-| Impl site | A hand-written `impl Trait for Context`, or a bound of an impl's own `where` clause | |
-| Wrapper chain | An `impl … for Foreign` whose `where` clauses reach a consumer | |
-| [Call site](call-site.md) | The call's HIR: a consumer call whose receiver types, a `Code`-dispatched pipeline, or a `#[cgp_fn]` method | |
-| Use site, by component | A consumer call the call-site anchor cannot type: every component the context in the spans wires | |
-| Use site, by consumer | A local non-generic consumer the spans name, reaching a namespace-joined context | |
-| Dispatch call | A method that the probe did not find, of a `#[cgp_auto_dispatch]` trait or of a trait in scope | The "no method named" `E0599` only |
-| Data call | A call to an extensible-data operation | Also the data-call shapes |
-| Provider call | A provider trait's method called through the provider's own path | |
-| Bound call | A bound of a generic function or of a tuple struct that the context fails | `E0277` and `E0271` only |
-| By blanket trait | A blanket trait required as a bound elsewhere | `E0277` only |
-| Forwarding entry | A `Key -> Table` entry whose forwarding bound fails | `E0277` only |
+| Anchor | The failure it reads | What names the requirement | Gate |
+| --- | --- | --- | --- |
+| Check entry | A `check_components!` entry at the caret | the entry | |
+| Provider check | A `#[check_providers]` entry at the caret | the entry | |
+| Impl site | A hand-written `impl Trait for Context`, or a bound of an impl's own `where` clause | the impl's supertraits, or the bound | |
+| Wrapper chain | An `impl … for Foreign` whose `where` clauses reach a consumer | the impl's supertraits | |
+| [Call site](call-site.md) | The call's HIR: a consumer call whose receiver types, a `Code`-dispatched pipeline, or a `#[cgp_fn]` method | the called method | |
+| Use site, by component | A consumer call the call-site anchor cannot type, or a bound on the context in the spans | the called method, or a span on one of the component's traits | |
+| Use site, by consumer | A local non-generic consumer, reaching a namespace-joined context | a span on the trait | |
+| Dispatch call | A method that the probe did not find, of a `#[cgp_auto_dispatch]` trait or of a trait in scope | the called method | The "no method named" `E0599` only |
+| Data call | A call to an extensible-data operation | the called operation | Also the data-call shapes |
+| Provider call | A provider trait's method called through the provider's own path | the called function | |
+| Bound call | A bound of a generic function or of a tuple struct that the context fails | the function's bounds | `E0277` and `E0271` only |
+| By blanket trait | A blanket trait required as a bound elsewhere, or called on a receiver that the call-site anchor cannot type | a span on the trait, and for a call the called method too | `E0277` and `E0599` only |
+| Forwarding entry | A `Key -> Table` entry whose forwarding bound fails | the entry | `E0277` only |
 
 **The order is a type-level list, `Anchors`, which `GatedAnchors` tries on the compiler's context.**
 Each anchor is a provider of `AnchorResolver` with a rule beside it. The rule gives the anchor's
@@ -43,10 +50,10 @@ resolves nothing.
 
 The check, impl, and wrapper anchors come first because each recovers a more exact obligation than
 re-reading the call. The call-site anchor comes next, ahead of the two use-site anchors, because a
-call names the obligation its expression needs. [The use-site anchors](#the-use-site-anchors) guess
-the obligation instead. The by-blanket-trait anchor takes only an `E0277`. A method call then leads
-with the trait the programmer invoked, and a declined generic consumer is not read as the failure of
-a transitive trait.
+call names the obligation its expression needs, with the types of its arguments. [The use-site
+anchors](#the-use-site-anchors) take the context from the spans instead. The by-blanket-trait anchor
+comes after the anchors at a call, so that a method call leads with the trait the programmer
+invoked.
 
 ## The check anchors
 
@@ -180,23 +187,29 @@ lists each cause and its tree branches below the wrapper
 
 **The use-site anchors run after the call-site anchor.** The [call-site anchor](call-site.md) reads
 the obligation from the failing call itself whenever [the expression typer](expression-typer.md)
-types its receiver. A use-site anchor takes the context from the spans and guesses the obligation
-instead, so it can name a failure that the call does not need. In
+types its receiver. A use-site anchor takes the context from the spans and does not know the
+component's parameters. In
 `tests/ui/hidden/unsatisfied-dependency/raiser_with_context_unwired_beside_partial_raiser.rs`, the
-by-component anchor would re-check the `open` entry
-`@ErrorRaiserComponent.ParseIntError: DebugError`. That entry fails on its own, because `DebugError`
-needs a `String` raiser. The call needs the missing raiser with a context instead. The use-site
-anchors keep the failures that the typer cannot read, such as a call on a field access
+`open` entry `@ErrorRaiserComponent.ParseIntError: DebugError` fails on its own, because
+`DebugError` needs a `String` raiser. The call needs the missing raiser with a context instead. The
+use-site anchors keep the failures that the typer cannot read, such as a call on a field access
 (`tests/ui/hidden/unsatisfied-dependency/field_access_receiver_call.rs`).
 
 **By wired component, the context comes from the diagnostic's spans.** CGP wiring is lazy, so a
 broken dependency often surfaces at a call, as an `E0599` with no check impl behind it. rustc's
 "method not found for this struct" span lands on the context's definition, so this anchor takes each
-local struct or enum a span lands in, re-checks every component it wires, and keeps those that fail.
-The anchor is not limited to method calls: any failure whose spans land on the definition reaches
-it, which is how a call on a field access resolves. A span on a generic context's definition gives
-`App<T>`, whose seed declines. The anchor takes a table without parameters for a context too, where
-a note or a `help` points at its definition.
+local struct or enum a span lands in. A span on a generic context's definition gives `App<T>`, whose
+seed declines. The anchor takes a table without parameters for a context too, where a note or a
+`help` points at its definition.
+
+**The failing code names the component.** Of the components that the context wires, the anchor
+re-checks one only when a method called at the caret has the name of one of its methods, or when a
+span lands on its consumer or provider trait. A second component that fails is no cause of the call
+(`tests/ui/hidden/unsatisfied-dependency/use_site_names_called_component.rs`). rustc also points at
+the definition of a type for each trait that the type lacks, as `Display` in `show(&app)`. Such an
+error names no component, so rustc's text stays
+(`tests/ui/pass-through/ordinary_bounds_on_a_context.rs`), and it shows beside a failing check
+(`tests/ui/hidden/unsatisfied-dependency/unrelated_bound_beside_failing_check.rs`).
 
 Three corners matter here:
 
@@ -204,8 +217,9 @@ Three corners matter here:
   component marker, whose definition sits under the macro attribute rustc's notes point at
   (`tests/ui/hidden/unsatisfied-dependency/getter_unwired_call.rs`), nor a struct whose generics a
   span lands on, since `Holder<T: Trait>` only passes the requirement on.
-- **A cause several components reach is named once and keeps every route,** so each consumer the
-  header lists has a chain (`tests/ui/hidden/unsatisfied-dependency/use_site_shared_cause.rs`).
+- **Several entries can be re-checked at once,** such as those of an `open` component for two types,
+  or two components that the notes name. A cause that they share is named once, and each keeps its
+  own chain.
 - **A wiring key is one of several shapes, and most are not re-checkable.** A bare marker of a
   component without type parameters maps to `Ctx: Consumer`. A two-segment `open` path yields
   `Ctx: Consumer<Value>`, with the value the context really wired
@@ -231,12 +245,19 @@ so the context comes from the failing expression too, read off its binding (`con
 The expressions at the primary spans are tried innermost first, since an expression around the
 failing value, such as `Holder(app)` for `struct Holder<T: CanGreet>`, only passes the requirement
 on (`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). The result takes
-`[CGP-E003]`, or `[CGP-E051]` for a builder step. It is gated to `E0277` and tried after the call
-anchors: a method call belongs to the call-site anchor, and a generic consumer whose parameter is
-unrecoverable must stay declined rather than be read as the failure of a transitive trait
-(`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`). A struct's bound
-with no expression to read keeps rustc's diagnostic
-(`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`).
+`[CGP-E003]`, or `[CGP-E051]` for a builder step. A struct's bound with no expression to read keeps
+rustc's diagnostic (`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`).
+
+**A called blanket trait has to have the method and a span.** For an `E0599`, the same anchor reads
+the method of a `#[cgp_fn]` called on a receiver that the call-site anchor cannot type
+(`tests/ui/hidden/unsatisfied-dependency/cgp_fn_called_on_field_access.rs`). The trait can come from
+any crate, and the context comes from the definitions alone. A span on the trait is not enough here.
+rustc also notes the traits further down, and a generic consumer whose parameter is unrecoverable
+must stay declined rather than be read as the failure of one of those
+(`tests/ui/checks/check-trait-failure/use-site/generic_consumer_unwritten_arg.rs`). A trait with a
+parameter declines too. A builder step is left out, because its receiver is a partial record, whose
+definition has the same place as the full record
+(`tests/ui/data/extensible-data/builder_chains_diverge.rs`).
 
 **Both trait anchors take the value from the primary spans alone,** while the trait and the
 definitions come from every span. rustc's notes point at the provider's impl, whose body can hold a

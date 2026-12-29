@@ -512,8 +512,9 @@ Only re-driving the solver, or promoting to a check, finds the cause.
   a hidden-class error whose cause the tool surfaces.
 - [`hidden/unsatisfied-dependency/upstream_blanket_trait_use_site.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/upstream_blanket_trait_use_site.rs):
   a `#[cgp_fn]` trait defined **upstream**, called on a context that cannot satisfy it.
-- [`hidden/unsatisfied-dependency/use_site_shared_cause.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/use_site_shared_cause.rs):
-  every consumer a use-site failure names gets its chain, sharing one root cause.
+- [`hidden/unsatisfied-dependency/use_site_names_called_component.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/use_site_names_called_component.rs):
+  a consumer called on a field access, beside a second component that fails and that the call does
+  not need.
 - [`hidden/unsatisfied-dependency/every_lifetime_context_call_missing_field.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/hidden/unsatisfied-dependency/every_lifetime_context_call_missing_field.rs):
   a call of a function that requires `for<'a> View<'a>: CanGreet`, where the provider that `View`
   wires reads a field that `View` lacks.
