@@ -1,7 +1,8 @@
 # Out-of-scope generated name
 
 An `#[impl_generics]` parameter is named in the trait's own signature, where the generated trait
-cannot see it, so the compiler rejects the generated code with `E0433` "cannot find type".
+cannot see it, so the compiler rejects the generated code with "cannot find type", as `E0433` or
+`E0425`.
 
 ## What triggers it
 
@@ -44,13 +45,14 @@ scaffolding, because the failure is caught during name resolution before any bou
 The caret lands on the offending segment of the return type in the author's own signature (the code
 to change) rather than on the `#[impl_generics]` attribute that scoped the parameter.
 
-One adjacent code is worth knowing, because a grep for `E0433` will not find it. A bare name the
-compiler looked up with no path context is reported as [`E0425`](../error_codes/e0425.md) instead,
-with the same "cannot find type" headline but the bare label `not found in this scope`. In CGP that
-is most often a generated `…Component` marker a `#[cgp_impl]` header derived, where the caret sits on
-the trait's name in the header: from a trait that is not a provider trait, a
-[wrong component half](wrong-component-half.md), or from a provider trait whose key the module does
-not import, an [unresolved wiring name](../wiring/unresolved-wiring-name.md).
+The same parameter named alone, as in `-> Db`, gives [`E0425`](../error_codes/e0425.md) instead,
+with the same "cannot find type" headline but the bare label `not found in this scope`, since [only
+a name before a `::`](../error_codes/e0433.md#the-rule-behind-it) gives an `E0433`. A grep for one
+code does not find the other. In CGP, an `E0425` is most often a generated `…Component` marker a
+`#[cgp_impl]` header derived, where the caret sits on the trait's name in the header: from a trait
+that is not a provider trait, a [wrong component half](wrong-component-half.md), or from a provider
+trait whose key the module does not import, an [unresolved wiring
+name](../wiring/unresolved-wiring-name.md).
 
 ## Where the root cause is
 

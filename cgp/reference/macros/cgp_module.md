@@ -452,8 +452,9 @@ These cases are left to the compiler or unsupported, and each is worth recognizi
 - **A field read under a plain import** fails with `E0609` on `<Self as Transfers>::Amount`, without
   pointing at the open import, which is the form that reads fields.
 - **A context field typed by the trait's projection,** `<App as Transfers>::Amount`, overflows
-  (`E0275`), since working out its type needs `App: Transfers`, whose impl needs the field's own
-  `HasField` impl; declare it through the alias, `Amount<App>`.
+  (`E0275`), since working out its type needs `App: Transfers`, whose impl needs the wiring of
+  `App`, and each entry of the wiring needs `App` to be sized, and so the type of the field; declare
+  it through the alias, `Amount<App>`.
 - **A body that lacks the import of an attribute's trait** fails with "cannot find trait" on the
   attribute, though the attribute sits outside the `mod`.
 - **`#[cfg]` on an item that adds a predicate,** a module type with `#[bounds]` or a function with

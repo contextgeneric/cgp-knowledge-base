@@ -83,10 +83,9 @@ pointer entry rather than mixed in above:
 
 ## Relationship to the rest of the catalog
 
-These entries are a supporting reference, not a class of error: they describe Rust, and the
-[class documents](../README.md) describe CGP. A code entry's "Where CGP produces it" section links
-out to every class that emits it, and each class links back to the code entry in place of the raw
-`doc.rust-lang.org` URL, so the official links live here and the classes cite this directory. The
-rules for keeping these entries accurate (verifying wording against a real compilation and the
-official docs rather than memory) are in the catalog's
+These entries are a supporting reference, not a class of error: they describe Rust, and the [class
+documents](../README.md) describe CGP. A code entry's "Where CGP produces it" section links out to
+the classes that emit it, and a class links the code entry in place of the raw `doc.rust-lang.org`
+URL, so the official links live here. The rules for keeping these entries accurate (verifying
+wording against a real compilation and the official docs rather than memory) are in the catalog's
 [writing guide](../writing-guide.md#code-entries).

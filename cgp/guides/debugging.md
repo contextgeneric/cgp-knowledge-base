@@ -136,7 +136,7 @@ cause or proves it absent:
 | a dependency a CGP definition uses without declaring it | `grep -n '__Context__'` | a headline on the generated context (an `E0599` on `&__Context__`, an `E0220` "not found for `__Context__`", an `E0277` on `__Context__: Trait`) means a `#[cgp_fn]`/`#[cgp_impl]` lacks the `#[uses]`, `#[use_type]`, or component requirement for the trait or type it names; see [undeclared dependency](../errors/lowering/undeclared-dependency.md) |
 | a `#[cgp_module]` type's parameters (`E0392`/`E0091`/`E0309`/`E0277`/`E0107`/`E0308`/`E0284`) | `grep -nE 'E0392\|E0091\|E0309\|E0284'` | a module generic, lifetime, or `Context` the type leaves unused takes a `PhantomData` field, and an associated type on `__Context__` that "may not live long enough" needs the module's outlives bound; an `E0277` "size for values of type `Self`" with a note "in `__Holder`" needs `where Self: Sized` on the function, not the `?Sized` suggestion; an `E0107` on an opened name is an open import with the wrong arguments; an `E0308` between a module trait's associated type and its hidden `__Name<…>` needs `open Name`, and an `E0284` on a type alias's `Context` needs the context written; see [module type parameter mismatch](../errors/lowering/module-type-parameters.md) |
 | the wrong half of a component (`E0107`) | `grep -n 'E0107'` | the caret's trait is a consumer trait in a `#[cgp_impl]` header or a `#[use_provider]` bound, or a provider trait in `#[uses]`; name the other half, per [wrong component half](../errors/lowering/wrong-component-half.md) |
-| a name a macro lowered out of scope (`E0433`/`E0425`) | `grep -nE 'E0433\|E0425'` | grep the **codes**, not the message: both print "cannot find type", so a text search finds one and misses the other. `E0433` (`use of undeclared type`) means the caret is in your own signature, on an `#[impl_generics]` parameter named where only the generated impl declares it; `E0425` (`not found in this scope`) means a bare generated name, most often the `…Component` key a `#[cgp_impl]` or `#[cgp_provider]` header derives from its trait, not imported or derived from the wrong trait |
+| a name a macro lowered out of scope (`E0433`/`E0425`) | `grep -nE 'E0433\|E0425'` | grep the **codes**, not the message: both print "cannot find type", so a text search finds one and misses the other. `E0433` (`use of undeclared type`) comes for a name before a `::`, such as an `#[impl_generics]` parameter in `Db::Row`, named in a signature where only the generated impl declares it; `E0425` (`not found in this scope`) comes for a type named alone: that parameter, or a generated name, most often the `…Component` key a `#[cgp_impl]` or `#[cgp_provider]` header derives from its trait, not imported or derived from the wrong trait |
 | a getter's type shadowing its own bound (`E0404`) | `grep -n 'expected trait, found'` | the associated type of a `#[cgp_auto_getter]` or `#[cgp_getter]` trait named after the trait bounding it; write the trait by its path. The paired "you might have meant to refer to this trait" note names the trait |
 | a field type disagreeing with a *wired* abstract type (`E0271`) | `grep -n 'type mismatch resolving'` | the required side is printed normalized, so a `Value == Pool<Postgres>` requirement may come from a wired `Db` rather than from anything written in the provider, so check the wiring before the provider |
 | a dyn type of a `#[derive_dyn]` component that is not dyn compatible (`E0038`) | `grep -n 'is not dyn compatible'` | a note saying "because method … is `async`" means that the component declares an `async fn` under CGP's `#[async_trait]`; use the `async-trait` crate below `#[cgp_component]`, per [dyn-incompatible generated trait](../errors/lowering/dyn-incompatible-trait.md) |
@@ -338,29 +338,29 @@ this as a lookup once you have the error code and the trait it names.
 - **`E0433`/`E0425` "cannot find type" on a name you expected a macro to supply**: not a wiring
   error but a *lowering* one: the name is real, and the macro put it where it does not resolve. The
   code tells you where to look, and the two must be searched separately because the headline text is
-  identical. An `E0433` (`use of undeclared type`) puts the caret in your own code: an
-  [`#[impl_generics]`](../reference/attributes/impl_generics.md) parameter named in the trait's
-  *signature*, where only the generated impl declares it; promote the type to an
+  identical. An `E0433` (`use of undeclared type`) comes for a name before a `::`, as for an
+  [`#[impl_generics]`](../reference/attributes/impl_generics.md) parameter in `Db::Row`, named in
+  the trait's *signature*, where only the generated impl declares it; promote the type to an
   [abstract type](../concepts/abstract-types.md), or keep it out of the signature. An `E0425`
-  (`not found in this scope`) names a bare generated identifier, most often the `…Component` key
-  that a [`#[cgp_impl]`](../reference/macros/cgp_impl.md) or
+  (`not found in this scope`) comes for a type named alone: that parameter, or a generated
+  identifier, most often the `…Component` key that a
+  [`#[cgp_impl]`](../reference/macros/cgp_impl.md) or
   [`#[cgp_provider]`](../reference/macros/cgp_provider.md) header derives from its trait, with the
   caret on the trait's name. When that trait is a provider trait, the module lacks its key: import
   the key beside the trait, as `use crate::components::{Greeter, GreeterComponent};`, or name the
   trait by its path; for a trait imported under another name, or a key that `name:` renames or gives
   parameters, name the key in the attribute, as `#[cgp_impl(new GreetHello: GreeterComponent)]`.
   `cargo cgp check` reports these as `[CGP-E041]`, with the import as a fix, and as `[CGP-E070]`,
-  whose `help` writes the attribute (see
-  [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md)). When the trait is a
-  component's *consumer* trait, or a trait that is no component at all, its *provider* trait belongs
-  there (see [Wrong component half](../errors/lowering/wrong-component-half.md)). An `E0425` whose
-  caret sits on a key or a value inside `delegate_components!` is a wiring name that does not
-  resolve: a component not imported, a key guessed from a trait's name, or a provider never declared
-  (see [Unresolved wiring name](../errors/wiring/unresolved-wiring-name.md)). An `E0425` on a bare
-  `Error` is an abstract type written without its `#[use_type(HasErrorType.Error)]` import, whatever
-  the `help:` says about `std::error::Error` (see
-  [Undeclared dependency](../errors/lowering/undeclared-dependency.md)). See also
-  [Out-of-scope generated name](../errors/lowering/out-of-scope-generated-name.md) and
+  whose `help` writes the attribute (see [Unresolved wiring
+  name](../errors/wiring/unresolved-wiring-name.md)). When the trait is a component's *consumer*
+  trait, or a trait that is no component at all, its *provider* trait belongs there (see [Wrong
+  component half](../errors/lowering/wrong-component-half.md)). An `E0425` whose caret sits on a key
+  or a value inside `delegate_components!` is a wiring name that does not resolve: a component not
+  imported, a key guessed from a trait's name, or a provider never declared (see [Unresolved wiring
+  name](../errors/wiring/unresolved-wiring-name.md)). An `E0425` on a bare `Error` is an abstract
+  type written without its `#[use_type(HasErrorType.Error)]` import, whatever the `help:` says about
+  `std::error::Error` (see [Undeclared dependency](../errors/lowering/undeclared-dependency.md)).
+  See also [Out-of-scope generated name](../errors/lowering/out-of-scope-generated-name.md) and
   [Unresolved imported abstract type](../errors/lowering/unresolved-imported-type.md).
 - **`E0107` "trait takes N generic arguments but N+1 … were supplied" or "missing generics for
   trait"**: a component's trait named in the wrong position. The CGP attributes add the context

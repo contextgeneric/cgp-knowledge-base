@@ -61,10 +61,6 @@ diagnostic for a
 [dynamically sized type](https://doc.rust-lang.org/reference/dynamically-sized-types.html) in a
 position that needs a known size.
 
-A second error follows as a consequence. The getter body calls `.as_ref()` on the ill-formed value, so
-the compiler adds an **`E0599`**, "the method `as_ref` exists for reference `&Option<Path>`, but its
-trait bounds were not satisfied".
-
 ## Where the root cause is
 
 The root cause is **present at the top of the output**. The headline names the innermost unsized type
@@ -76,8 +72,8 @@ it. The raw message does not say that the unsized type came from the `Option<&T>
 
 `cargo-cgp` passes this class through unchanged. The mistake is inside one signature, so it [stays
 with rustc](../../../cargo-cgp/issues/usability.md#left-to-rustc), and the fixture has the quality
-`local`. Read the message with care: the headline names `[u8]` rather than `Path`, the caret points
-at the attribute rather than the return type, and a derived `E0599` follows.
+`local`. Read the message with care: the headline names `[u8]` rather than `Path`, and the caret
+points at the attribute rather than the return type.
 
 ## Resolving it
 

@@ -168,9 +168,9 @@ signs are those of stable `rustc`, and `__Context__` is the name that the macros
 | `E0425` | a key, a provider, or a type of a wiring entry, or the `…Component` of a provider trait | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 | `E0425` | the `…Component` of a consumer trait, or of a trait that is no component, beside an `E0107` | [Wrong component half](lowering/wrong-component-half.md) |
 | `E0425` | a bare `Error` or another abstract type | [Undeclared dependency](lowering/undeclared-dependency.md) |
-| `E0425` | a type that a body declares, in a turbofish of `#[handle_error]`, or an opened type | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0425` | a parameter of `#[impl_generics]` alone in a signature, a type that a body declares, in a turbofish of `#[handle_error]`, or an opened type | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
 | `E0428` | a name "is defined multiple times" | [Conflicting wiring](wiring/conflicting-wiring.md) |
-| `E0433` | "use of undeclared type", on a parameter of `#[impl_generics]`, or on `Box` without `std` | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0433` | "use of undeclared type", on a parameter of `#[impl_generics]` before a `::`, or on `Box` without `std` | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
 | `E0477` | the type of an enum that borrows "does not fulfill the required lifetime" | [Extensible data](data/extensible-data.md) |
 | `E0477` | the same for a type that a provider needs to be `'static`, as `&'a str` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
 | `E0576` | ``cannot find associated type `Scalr` in trait``, on an import | [Unresolved imported abstract type](lowering/unresolved-imported-type.md) |

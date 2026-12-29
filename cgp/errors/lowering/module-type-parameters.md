@@ -5,20 +5,21 @@ its body, the arguments an open import passes, or a place that uses the type, so
 rejects the generated items or the use. A parameter the body leaves unused fails with `E0392` or
 `E0091`, a borrowed abstract type without its outlives bound with `E0309`, a private type that names
 `Self` in a signature without `where Self: Sized` with `E0277`, and an open import whose pin gives
-the alias the wrong arguments with `E0107`. A body that uses a module type without opening it fails
-with `E0308`, and one that names the type without its context with `E0284`.
+the alias the wrong arguments, or a use that gives an open name arguments, with `E0107`. A body that
+uses a module type without opening it fails with `E0308`, and one that names the type without its
+context with `E0284`.
 
 ## What triggers it
 
-This class is a *lowering* failure. `#[cgp_module]` emits each capturing module type as an
-item and an alias whose parameters the macro chooses: the context, the abstract types the type
-reaches, and every `#[generics]` parameter, lifetimes first, as
-[Module types](../../reference/macros/cgp_module.md#module-types) describes. An
-[open import](../../reference/attributes/use_type.md#open-imports) pins the module's associated
-type to that alias, with arguments it takes from the trait path and the open name. The macro adds
-no field, no bound, and no check that the parameters fit the body, so the compiler checks the
-generated items and reports each mismatch on them. The last two shapes below are mistakes at a place
-that uses a module type, and the compiler reports them there.
+This class is a *lowering* failure. `#[cgp_module]` emits each capturing module type as an item and
+an alias whose parameters the macro chooses: the context, the abstract types the type reaches, and
+every `#[generics]` parameter, lifetimes first, as [Module
+types](../../reference/macros/cgp_module.md#module-types) describes. An [open
+import](../../reference/attributes/use_type.md#open-imports) pins the module's associated type to
+that alias, with arguments it takes from the trait path and the open name. The macro adds no field,
+no bound, and no check that the parameters fit the body, so the compiler checks the generated items
+and reports each mismatch on them. The last three shapes below are mistakes at a place that uses a
+module type, and the compiler reports them there.
 
 **A module parameter the type leaves unused.** In a module with `#[generics]`, every type takes
 every module generic and the context, whatever its body mentions:
@@ -87,7 +88,7 @@ context is sized.
 
 **An open import whose pin gives the alias the wrong arguments.** The pin's alias takes the trait
 path's lifetimes, the context, the trait path's other arguments, and the open name's own arguments,
-and three mistakes leave it with the wrong count (`E0107`):
+and these mistakes leave it with the wrong count (`E0107`):
 
 - **A type without abstract types:** in a module without `#[generics]`, such a type stays as
   written, without an alias, so the pin passes the context to a struct that takes no parameters.
@@ -102,11 +103,27 @@ The omitted default, in the module `tags` whose `Tagged<V>` holds a `Currency`, 
 ```rust
 #[cgp_fn]
 #[use_type(Tags.{open Tagged<u32>})] // `Tagged`'s alias has no default for `T`
-pub fn value_of(&self, tagged: Tagged<u32>) -> u32 {
+pub fn value_of(&self, tagged: Tagged) -> u32 {
     let Tagged { value, .. } = tagged;
     value
 }
 ```
+
+**Arguments on the bare name of an open type.** The import gives the type its arguments once, and
+the bare name stands for the result. A name with arguments of its own is not rewritten, so in a
+signature it is the alias itself, whose first parameter is the context:
+
+```rust
+#[cgp_fn]
+#[use_type(Tags<u8>.{open Tagged<u32>})]
+pub fn value_of(&self, tagged: Tagged<u32>) -> u32 { // the import makes this `Tagged`
+    let Tagged { value, .. } = tagged;
+    value
+}
+```
+
+This fails with `E0107` as well, and the `u32` that lands in the place of the context adds an
+`E0277`.
 
 **A module type that is not open.** Outside the module, a type is opaque unless `#[use_type]` opens
 it, also when it is the field of a type that is open. In a module with a `Label` and a `Shape` that
@@ -176,14 +193,14 @@ reports the mismatch as its primary error, without a note chain through CGP's tr
   adds `where Self: Sized` to the function, and another relaxes the type's parameter as
   `struct Holder: ?Sized`, which is not valid Rust for a struct.
 - **Open import:** [`E0107`](../error_codes/e0107.md) on the opened name. A type without abstract
-  types gives "struct takes 0 generic arguments but 1 generic argument was supplied". A lifetime
-  the alias lacks gives two, "associated type takes 0 lifetime arguments but 1 lifetime argument
-  was supplied" and "type alias takes 0 lifetime arguments" in the same form. An omitted default
-  gives "type alias takes 3 generic arguments but 2 generic arguments were supplied" on the pin, and
-  "but 1 generic argument was supplied" on the bare `Tagged<u32>` in the function's signature, each
-  with a note that lists the alias's parameters, `Context`, `T`, and `V`. Two
-  [`E0277`](../error_codes/e0277.md) errors follow, since the misplaced `u32` lands in the context's
-  position:
+  types gives "struct takes 0 generic arguments but 1 generic argument was supplied". A lifetime the
+  alias lacks gives two, "associated type takes 0 lifetime arguments but 1 lifetime argument was
+  supplied" and "type alias takes 0 lifetime arguments" in the same form. An omitted default gives
+  "type alias takes 3 generic arguments but 2 generic arguments were supplied", with a note that
+  lists the alias's parameters, `Context`, `T`, and `V`.
+- **Arguments on an open name:** [`E0107`](../error_codes/e0107.md) on the name in the signature,
+  "type alias takes 3 generic arguments but 1 generic argument was supplied", with the same note.
+  [`E0277`](../error_codes/e0277.md) errors follow, on the function and on the name:
   ``the trait bound `u32: DelegateComponent<CurrencyTypeProviderComponent>` is not satisfied``
   and its `IsProviderFor` counterpart, each "required for `u32` to implement
   `CurrencyTypeProvider<u32>`".
@@ -198,9 +215,9 @@ reports the mismatch as its primary error, without a note chain through CGP's tr
   type alias `Amount`". A note adds "cannot satisfy `<_ as HasQuantityType>::Quantity == u64`".
   Inside the call of another macro, the caret stands on the name in the call.
 
-The nightly that `cargo-cgp` pins prints two of these differently, as its `.rust.stderr` snapshots
-show: the `E0309` lacks the note on the field, and for the omitted default it repeats the pin's
-`E0107` and reports the misplaced argument in one `E0277`, `u32: CurrencyTypeProvider<u32>`.
+The nightly that `cargo-cgp` pins prints some of these differently, as its `.rust.stderr` snapshots
+show: the `E0309` lacks the note on the field, and the `E0107` of an omitted default comes twice.
+For arguments on an open name, its `E0277` errors name `u32: CurrencyTypeProvider<u32>`.
 
 ## Where the root cause is
 
@@ -208,13 +225,14 @@ The root cause is **present in the primary error** of each shape, though the mes
 parameters and types the user did not write: the alias's `Context` and `T`, and the impl's
 `__Context__`. The carets lead back to the user's tokens. The unused parameter's caret sits on the
 `#[generics]` parameter or on the type's name, and the outlives bound's label sits on the module's
-`'a`, with stable's note on the borrowing field. The unsized context's note names the inner
-item, and its first `help:` writes the fix on the function. An open import's caret sits on
-the opened name, and for an omitted default the note's parameter list names the trait argument the
-import left out. For a type that is not open, both sides of the note stand for one module type, and
-the missing import is named nowhere. For a missing context, the caret is at the place of the fix,
-and the label names a parameter `Context` that the program did not write. The `E0277` errors after
-an omitted default are a consequence of the misplaced argument, not a second mistake.
+`'a`, with stable's note on the borrowing field. The unsized context's note names the inner item,
+and its first `help:` writes the fix on the function. An open import's caret sits on the opened
+name, and for an omitted default the note's parameter list names the trait argument the import left
+out. For a type that is not open, both sides of the note stand for one module type, and the missing
+import is named nowhere. For a missing context, the caret is at the place of the fix, and the label
+names a parameter `Context` that the program did not write. For arguments on an open name, the first
+parameter in the note, `Context`, tells that the arguments belong to the import, and the `E0277`
+errors are a consequence.
 
 ## How cargo-cgp presents it
 
@@ -227,9 +245,8 @@ item reads `Label<String>` and names no context, and a value of another context 
 
 The other shapes pass through without a `[CGP-Exxx]` code. The tool drops rustc's `where` suggestion
 from the `E0309`, which names a place the user cannot write, and keeps both of the unsized context's
-suggestions, the `?Sized` relaxation included. For the omitted default, the tool prints the pin's
-`E0107` first and once, then the signature's, and keeps the `E0277`. The mistake is
-inside one signature, so its fixture has the quality `local`.
+suggestions, the `?Sized` relaxation included. For the omitted default, the tool prints the `E0107`
+once. The mistake is inside one import, so its fixture has the quality `local`.
 
 ## Resolving it
 
@@ -249,6 +266,8 @@ Match the type's body, or the import, to the parameters the macro generates:
 - **Open import:** name a type without abstract types directly, through a plain import; write the
   trait's argument that a default would fill, as `Tags<u8>.{open Tagged<u32>}`; and drop a lifetime
   argument, or give the associated type and its alias the lifetime.
+- **Arguments on an open name:** write the name bare, as `tagged: Tagged`, and leave the arguments
+  to the import.
 - **Type that is not open:** add the type to the open import, as
   `HasShapeTypes.{open Shape, open Label}`, or turn its plain import into an open one. An attribute
   takes each name once, so rename a second type of one name, as
@@ -281,9 +300,8 @@ Match the type's body, or the import, to the parameters the macro generates:
   an open import of a type that stays as written; the snapshots pin `E0107` on the opened name
   (`acceptable`).
 - [`lowering/module-type-parameters/cgp_module_open_omits_default.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_omits_default.rs):
-  an open import of a generic associated type without the trait's defaulted argument; the
-  snapshots pin the `E0107` errors on the pin and the signature and the `E0277` after them
-  (`local`).
+  an open import of a generic associated type without the trait's defaulted argument; the snapshots
+  pin the `E0107` on the opened name (`local`).
 - [`lowering/module-type-parameters/cgp_module_open_lifetime_without_parameter.rs`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/lowering/module-type-parameters/cgp_module_open_lifetime_without_parameter.rs):
   an open import that gives a lifetime to a hand-written associated type and alias that take none;
   the snapshots pin both `E0107` errors on the opened name (`acceptable`).
