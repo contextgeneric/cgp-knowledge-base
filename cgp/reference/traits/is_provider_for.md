@@ -27,13 +27,14 @@ wiring error or building higher-order providers.
 `IsProviderFor` is an empty trait:
 
 ```rust
-pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
 ```
 
 The parameters identify one provider trait implementation:
 
 - **`Self`** is the provider whose validity is asserted.
-- **`Component`** is the component's marker, the same key used in delegation tables.
+- **`Component`** is the component's marker, the same key used in delegation tables. In a table
+  that dispatches on a type, the key is that type, which may be unsized, such as `str`.
 - **`Context`** is the context the provider trait is implemented for.
 - **`Params`** holds the provider trait's other generic parameters: one parameter as itself, several
   as a tuple, and none as the default `()`. So a provider trait with parameters `<I, J>` uses

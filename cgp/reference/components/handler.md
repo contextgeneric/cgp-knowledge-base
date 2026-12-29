@@ -57,7 +57,7 @@ The parts are these:
   input](#dispatching-an-enum-input) describes.
 
 `HandlerRef`, with consumer trait `CanHandleRef`, is identical except that `handle_ref` takes
-`#[dispatch] input: &Input`.
+`#[dispatch] input: &Input`, whose type may be unsized, such as `str`.
 
 The consumer traits `CanHandle` and `CanHandleRef`, the provider traits `Handler` and `HandlerRef`,
 the keys `HandlerComponent` and `HandlerRefComponent`, and the one-step promotion providers are

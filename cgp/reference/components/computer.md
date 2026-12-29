@@ -60,7 +60,8 @@ The parts are these:
   provider of each variant's payload, as [`Handler`](handler.md#dispatching-an-enum-input)
   describes for the whole family.
 
-`CanComputeRef` is identical except that `compute_ref` takes `#[dispatch] input: &Input`.
+`CanComputeRef` is identical except that `compute_ref` takes `#[dispatch] input: &Input`, and that
+its parameter is `Input: ?Sized`. So `str` and a slice can be the input of a borrowed member.
 
 The async members declare an `async` method under [`#[async_trait]`](../macros/async_trait.md). Its
 future is not boxed, and nothing promises that it is `Send`:
@@ -84,7 +85,8 @@ pub trait CanComputeAsync<Code, Input> {
 ```
 
 `CanComputeAsyncRef` is its by-reference counterpart, with `compute_async_ref` taking
-`#[dispatch] input: &Input`. None of the four imports `HasErrorType`, because none can fail.
+`#[dispatch] input: &Input` over the same `Input: ?Sized`. None of the four imports `HasErrorType`,
+because none can fail.
 
 Every name of the four components is imported from `cgp::extra::handler`, because the prelude
 exports none of the handler family: the consumer traits `CanCompute`, `CanComputeRef`,
@@ -140,12 +142,13 @@ written for an owned `u64` answers `compute`, `try_compute`, and `compute_async`
 but not `compute_ref`; the check reports it as
 ``required for `Double` to implement `for<'a> Computer<App, (), &'a u64>` ``. A
 [`#[cgp_computer]`](../macros/cgp_computer.md) function over a reference parameter, as
-`fn double(value: &u64) -> u64`, does meet the bound and answers `compute_ref`.
+`fn double(value: &u64) -> u64`, does meet the bound and answers `compute_ref`. One over `&str`
+answers it for the input `str`.
 
 `PromoteRef<P>` also runs the other way: as a `Computer` it takes an owned input that dereferences
-to `Target`, such as `Box<String>` for `Target = String`, and calls the `ComputerRef` provider `P`
-on `input.deref()`, so any `ComputerRef` provider serves that direction. The same two directions
-hold for `AsyncComputer` and `AsyncComputerRef`.
+to `Target`, such as `String` for `Target = str` or `Box<T>` for `Target = T`, and calls the
+`ComputerRef` provider `P` on `input.deref()`, so any `ComputerRef` provider serves that direction.
+The same two directions hold for `AsyncComputer` and `AsyncComputerRef`.
 
 A `Computer` whose `Output` is a `Result` over the context's error type is how
 [`#[cgp_computer]`](../macros/cgp_computer.md) writes a synchronous function returning `Result`; its
@@ -217,10 +220,10 @@ use cgp::prelude::*;
 use cgp::extra::handler::{CanCompute, CanComputeRef, ComputerRef, PromoteRef};
 
 #[cgp_new_provider]
-impl<Context, Code> ComputerRef<Context, Code, String> for StringLength {
+impl<Context, Code> ComputerRef<Context, Code, str> for TextLength {
     type Output = usize;
 
-    fn compute_ref(_context: &Context, _code: PhantomData<Code>, input: &String) -> usize {
+    fn compute_ref(_context: &Context, _code: PhantomData<Code>, input: &str) -> usize {
         input.len()
     }
 }
@@ -229,22 +232,22 @@ pub struct App;
 
 delegate_components! {
     App {
-        ComputerRefComponent: StringLength,
-        ComputerComponent: PromoteRef<StringLength>,
+        ComputerRefComponent: TextLength,
+        ComputerComponent: PromoteRef<TextLength>,
     }
 }
 
 check_components! {
     App {
-        ComputerRefComponent: ((), String),
-        ComputerComponent: ((), Box<String>),
+        ComputerRefComponent: ((), str),
+        ComputerComponent: ((), String),
     }
 }
 ```
 
-`App.compute_ref(PhantomData::<()>, &name)` reads `name` without taking it, and
-`App.compute(PhantomData::<()>, Box::new(name))` hands over a `Box<String>` that `PromoteRef`
-dereferences for `StringLength`.
+`App.compute_ref(PhantomData::<()>, "abc")` reads the text without taking it, and
+`App.compute(PhantomData::<()>, "abc".to_owned())` hands over a `String` that `PromoteRef`
+dereferences for `TextLength`.
 
 An async provider declares `async fn` in its impl. Wiring `AsyncComputerComponent` to
 `PromoteAsync<Double>` instead answers the same call from the synchronous `Double`:
@@ -267,13 +270,13 @@ impl<Context, Code> AsyncComputer<Context, Code, u64> for DoubleAsync {
 }
 
 #[cgp_new_provider]
-impl<Context, Code> AsyncComputerRef<Context, Code, String> for CountWords {
+impl<Context, Code> AsyncComputerRef<Context, Code, str> for CountWords {
     type Output = usize;
 
     async fn compute_async_ref(
         _context: &Context,
         _code: PhantomData<Code>,
-        input: &String,
+        input: &str,
     ) -> usize {
         input.split_whitespace().count()
     }
@@ -288,7 +291,7 @@ delegate_components! {
     }
 }
 
-pub async fn run(app: &App, text: &String) -> (u64, usize) {
+pub async fn run(app: &App, text: &str) -> (u64, usize) {
     (
         app.compute_async(PhantomData::<()>, 21).await,
         app.compute_async_ref(PhantomData::<()>, text).await,

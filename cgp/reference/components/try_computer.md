@@ -55,8 +55,8 @@ The parts are these:
   provider of each variant's payload, as [`Handler`](handler.md#dispatching-an-enum-input)
   describes for the whole family.
 
-`TryComputerRef`, with consumer trait `CanTryComputeRef`, is identical except that `try_compute_ref`
-takes `#[dispatch] input: &Input`.
+`TryComputerRef`, with consumer trait `CanTryComputeRef`, is identical except that
+`try_compute_ref` takes `#[dispatch] input: &Input`, whose type may be unsized, such as `str`.
 
 The consumer traits `CanTryCompute` and `CanTryComputeRef`, the provider traits `TryComputer` and
 `TryComputerRef`, the keys `TryComputerComponent` and `TryComputerRefComponent`, and the one-step

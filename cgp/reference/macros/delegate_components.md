@@ -172,7 +172,8 @@ fails with `expected square brackets` at the `<`, because the key parser peeks p
 sees the bracket, and hands the whole key to the list parser. The list is a key form, not an
 operator, so `[A, B] -> SomeTable` and `[A, B] => @somewhere` are as legal as `[A, B]: Provider`.
 The first adopts several of another table's entries at once, and the second points several
-components at one shared slot.
+components at one shared slot. A slice type as a key needs a list of its own, `[[u8]]`, since
+`[u8]` is the list with the one key `u8`. The same holds for a path segment.
 
 **A path key is an `@`-prefixed route** rather than a component name, and it addresses an entry
 behind a redirect: the per-value slots an `open` statement opens, or the prefixed routes a namespace

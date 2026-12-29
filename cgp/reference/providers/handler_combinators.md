@@ -148,11 +148,11 @@ Every `TryPromote` impl, and every impl whose target or source is fallible, requ
 
 `PromoteRef` covers `Computer`, `TryComputer`, `AsyncComputer`, and `Handler`, in both directions.
 The owned-input direction requires `Input: Deref<Target = Target>` and calls the inner `…Ref`
-provider on `input.deref()`, so a provider written for `&T` serves a slot that hands it a `Box<T>`
-or another smart pointer. The by-reference direction requires
-`P: for<'a> Computer<Context, Code, &'a Input>` (or the matching trait) and passes the borrow
-through. A provider written for an owned `u64` does not meet that bound, so it cannot answer
-`compute_ref` through `PromoteRef`.
+provider on `input.deref()`, so a provider that borrows a `T` serves a slot that hands it a
+`Box<T>` or another smart pointer, and one that borrows a `str` serves a slot for `String`. The
+by-reference direction requires `P: for<'a> Computer<Context, Code, &'a Input>` (or the matching
+trait) and passes the borrow through. A provider written for an owned `u64` does not meet that
+bound, so it cannot answer `compute_ref` through `PromoteRef`.
 
 A lift that takes two steps chains the combinators. A plain `Computer` becomes a `Handler` as
 `PromoteAsync<Promote<P>>`: `Promote` makes the `TryComputer`, and `PromoteAsync` makes the
