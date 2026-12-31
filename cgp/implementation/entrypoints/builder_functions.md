@@ -69,11 +69,12 @@ which brings two differences:
 
 - **A type of the module needs another name.** The function's signature has `Self::Report` for it,
   and the step's trait lacks that associated type. `RewriteModuleTypes::in_step_signatures`
-  therefore writes `<Self as Reports>::Report`.
-- **The trait of the module is sometimes a supertrait of the step.** An argument with such a type
-  needs `Self: Reports` in the step's trait (`E0277` without it). So does the marker of a record
-  step, which names the record. A field step's return type does not need it, since the trait has
-  `Self::Output` in that place.
+  therefore writes `<Self as Reports>::Report`, also in the imports and the `#[generics]` bounds
+  that the step repeats.
+- **The trait of the module is sometimes a supertrait of the step.** An argument, an import, or a
+  `#[generics]` bound with such a type needs `Self: Reports` in the step's trait (`E0277` without
+  it). So does the marker of a record step, which names the record. A field step's return type
+  does not need it, since the trait has `Self::Output` in that place.
 
 The step takes the module's `#[generics]` without their defaults, and the `#[cfg]` of its
 function. Why it needs the fields of every function is in
