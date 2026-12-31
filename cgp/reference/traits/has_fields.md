@@ -93,7 +93,10 @@ impl HasFieldsRef for Person {
 
 impl ToFields for Person {
     fn to_fields(self) -> Self::Fields {
-        Cons(self.name.into(), Cons(self.age.into(), Nil))
+        Cons(
+            Field { value: self.name, phantom: PhantomData },
+            Cons(Field { value: self.age, phantom: PhantomData }, Nil),
+        )
     }
 }
 
@@ -111,7 +114,10 @@ impl ToFieldsRef for Person {
     where
         Self: '__a,
     {
-        Cons((&self.name).into(), Cons((&self.age).into(), Nil))
+        Cons(
+            Field { value: &self.name, phantom: PhantomData },
+            Cons(Field { value: &self.age, phantom: PhantomData }, Nil),
+        )
     }
 }
 ```
@@ -237,12 +243,6 @@ sums](../macros/sum.md#walking-a-sum) shows.
 
 ## Known issues
 
-- **A generic parameter with an `Into` bound breaks the derive.** Severity: medium. Confidence:
-  confirmed. `struct User<Name: Into<String>> { name: Name }` fails with an `E0308` on the derive,
-  "expected `Field<…>`, found `String`". The conversions call `into()` on each field, and rustc
-  takes the author's bound for that call. A bound in the `where` clause does the same, and so does
-  a trait with `Into<String>` as a supertrait. Put the bound on the functions that need it. A fix
-  would write `Field { value, phantom }` in the conversions.
 - **A deprecated type warns at its own derive.** Severity: low. Confidence: confirmed. So does a
   deprecated named field of a variant. The impls do not carry `#[allow(deprecated)]`.
 
