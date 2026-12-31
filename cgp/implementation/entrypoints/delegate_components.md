@@ -35,9 +35,10 @@ for a namespace. The guard bounds the `component` of the evaluated key: the key 
 first type of a path. Under `open`, the last segment is an argument of the trait, as `u32` in
 `@Label.u32`. A path without a type has nothing to bound, so the macro refuses it.
 
-**A wrong key that names a parameter passes the guard.** Rust does not check a bound of an impl
-that depends on its parameters, and the impl then never applies. This is [a known
-limitation](../../reference/macros/delegate_components.md#known-limitations).
+**The guard is `TypeKey<Key>: Sized`, and not `Key: IsTypeComponent`.** Rust does not check a
+bound of an impl that depends on its parameters. With the plain bound,
+`type <T> Other<T> = Vec<T>;` would compile with a wrong key, and its impl would never apply. Rust
+does check that each type in a bound is well formed, and `TypeKey<K>` requires the marker of `K`.
 
 **A loop binds its value variable to what the source holds.** `EvaluatedForEntry` keeps the
 variable and the value of the mapping apart. The variable alone stands in the bound, as
@@ -125,9 +126,10 @@ to the whole call. Two more places settle that:
 
 **A `type` statement has two places as well,** beside that of its impls:
 
-- **The guard's own tokens** stand at the empty [place after the
-  key](../spans.md#the-place-after-a-token), so its error marks the key alone, also in a list and
-  in a path.
+- **The guard's own tokens** stand at the empty [places around the
+  key](../spans.md#the-places-around-a-token). rustc reports a wrong key at the path
+  `::core::marker::Sized`, which begins before the key and ends after it. The error therefore
+  marks the key alone, also in a list and in a path.
 - **`UseType` stands on the `=`.** An unsized type is therefore marked there. The span is set when
   the value is built, because a namespace does not read `delegate_span`.
 

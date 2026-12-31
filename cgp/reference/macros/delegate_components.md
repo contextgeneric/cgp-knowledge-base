@@ -158,7 +158,7 @@ The right side is any sized type, and can use the parameters of the table and of
 `` `std::fmt::Error` is not the key of an abstract type ``. In a path, the first type has to
 implement it, as `Label` in `@Label.u32`. [A `type` statement for another
 key](../../errors/wiring/unresolved-wiring-name.md#a-type-statement-for-another-key) shows the
-error. [A wrong key that names a parameter](#known-limitations) is not refused.
+error.
 
 These mistakes are easy to make:
 
@@ -453,7 +453,7 @@ for each:
 | --- | --- | --- |
 | `Key -> Table` | `Key` | `<Table as DelegateComponent<Key>>::Delegate`, with the bound `Table: DelegateComponent<Key>` |
 | `Key => @path` | `Key` | `RedirectLookup<App, Path!(@path)>` |
-| `type Key = T;` | `Key` | `UseType<T>`, with the bound `Key: IsTypeComponent` |
+| `type Key = T;` | `Key` | `UseType<T>`, with the bound `TypeKey<Key>: Sized` |
 | `open FooComponent;` | `FooComponent` | `RedirectLookup<App, Path!(@FooComponent)>`, as for `FooComponent => @FooComponent` |
 | `@FooComponent.u8: P` | `PathCons<FooComponent, PathCons<u8, __Wildcard__>>` | `P` |
 | `@app => @mine` | `PathCons<Symbol!("app"), __Wildcard__>` | `RedirectLookup<App, PathCons<Symbol!("mine"), __Wildcard__>>` |
@@ -463,13 +463,14 @@ rest of the path over in a redirect. [`RedirectLookup`](../providers/redirect_lo
 component's type parameters to the path, and looks it up in the table.
 [`cgp_namespace!`](cgp_namespace.md#expansion) shows the impls of `namespace` and `for`.
 
-The bound of a `type` statement stands on the first impl alone, so that the compiler reports a
-wrong key once:
+The bound of a `type` statement holds for the key of an abstract type alone, as
+[`TypeKey`](../traits/is_type_component.md#behavior) requires the marker of it. It stands on the
+first impl only, so that the compiler reports a wrong key once:
 
 ```rust
 impl DelegateComponent<Error> for App
 where
-    Error: IsTypeComponent,
+    TypeKey<Error>: Sized,
 {
     type Delegate = UseType<anyhow::Error>;
 }
@@ -496,9 +497,3 @@ where
   [What a table cannot do](../../concepts/type-level-tables.md#what-a-table-cannot-do) shows.
   Write an entry for each type, or copy the defaults with a loop from a namespace that lacks the
   exceptions.
-- **A `type` statement does not refuse a wrong key that names a parameter,** as
-  `type <T> Other<T> = Vec<T>;`, or `type Other<T> = u8;` in a table over `T`. Rust does not check
-  a bound of an impl that depends on the impl's parameters. The statement then has no effect, and
-  the error appears where the abstract type is used. A refusal would need another form of the
-  bound in the expansion. [`delegate_and_check_components!`](delegate_and_check_components.md)
-  reports the key, unless its check is skipped.

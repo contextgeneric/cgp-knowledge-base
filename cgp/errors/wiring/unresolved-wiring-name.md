@@ -110,10 +110,9 @@ delegate_components! {
 
 The name resolves, to a type that is no key. The key of another component, as
 `type GreeterComponent = GreetHello;`, fails in the same way, and a trait of that name, such as
-`std::error::Error`, as [a consumer trait](#a-consumer-trait-as-a-key) does. The macro adds a bound
-on [`IsTypeComponent`](../../reference/traits/is_type_component.md), so the mistake is found here
-and not at a use of the abstract type. A wrong key that names a parameter [passes the
-bound](../../reference/macros/delegate_components.md#known-limitations).
+`std::error::Error`, as [a consumer trait](#a-consumer-trait-as-a-key) does. The macro adds a
+bound that requires [`IsTypeComponent`](../../reference/traits/is_type_component.md) of the key,
+so the mistake is found here and not at a use of the abstract type.
 
 ### A provider that is never declared
 
@@ -233,8 +232,8 @@ diagnostic names it. Each shape adds suggestions of its own:
   and a `help:` lists some keys. For a trait, it is the `E0782` above, with the proposal of `dyn`,
   and for a short name that is not in scope the `E0425`. rustc then proposes the import for a key
   of the same crate, and not for one of `cgp`. Later uses of the abstract type fail too, since the
-  context still lacks it. Under `delegate_and_check_components!`, the check adds two errors at the
-  key.
+  context still lacks it. Under `delegate_and_check_components!`, the check adds an unmet
+  `IsProviderFor` at the key.
 - **A type in an `@`-path:** the same `E0425`, reported at each use of the path, so the redirect
   and the key above each report it. The first gets a `help:` to add a type parameter to the entry's
   key (`GreeterComponent<Missing> => …`), which no wiring entry can take, and a similarly named

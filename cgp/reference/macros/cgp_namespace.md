@@ -252,13 +252,13 @@ A path key ends in `__Wildcard__`, so it covers every longer path. A redirect fr
 the rest of it on, and one from a component's marker ends in `Nil`.
 [`RedirectLookup`](../providers/redirect_lookup.md) then looks the path up in the table.
 
-A `type` statement gives one impl as well, with the bound that its key is that of an abstract type.
-For `type Label = String;`, it reads:
+A `type` statement gives one impl as well, with [the bound that its key is that of an abstract
+type](../traits/is_type_component.md#behavior). For `type Label = String;`, it reads:
 
 ```rust
 impl<__Table__> AppNamespace<__Table__> for Label
 where
-    Label: IsTypeComponent,
+    TypeKey<Label>: Sized,
 {
     type Delegate = UseType<String>;
 }

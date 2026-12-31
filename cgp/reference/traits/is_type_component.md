@@ -14,7 +14,8 @@ With it, the compiler refuses the name in the statement.
 
 ## Definition
 
-The trait is empty, and its attribute gives the text of the error:
+The trait is empty, and its attribute gives the text of the error. The type `TypeKey` requires the
+trait of its parameter:
 
 ```rust
 #[diagnostic::on_unimplemented(
@@ -22,9 +23,11 @@ The trait is empty, and its attribute gives the text of the error:
     label = "expected a key that `#[cgp_type]` generates"
 )]
 pub trait IsTypeComponent {}
+
+pub struct TypeKey<K: IsTypeComponent>(pub PhantomData<K>);
 ```
 
-It is not in the prelude, and comes from `cgp::core::component`.
+Both come from `cgp::core::component`, and are not in the prelude.
 
 ## Behavior
 
@@ -37,7 +40,10 @@ meets the bound of the abstract type. Nothing checks the promise. These keys hav
 - **A key that you mark yourself,** as the example below does.
 
 The statement requires the marker by [a bound on its first
-impl](../macros/delegate_components.md#expansion). An entry with `:` does not require it.
+impl](../macros/delegate_components.md#expansion), `TypeKey<K>: Sized`. A plain
+`K: IsTypeComponent` would miss a wrong key that names a parameter of the impl, as `Other<T>` in
+`type <T> Other<T> = Vec<T>;`, since Rust does not check such a bound. An entry with `:` does not
+require the marker.
 
 ## Examples
 
