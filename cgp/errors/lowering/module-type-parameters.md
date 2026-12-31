@@ -129,7 +129,8 @@ pub fn value_of(&self, tagged: Tagged) -> u32 {
 }
 ```
 
-The `E0107` stands on the name in the import. Its text tells the mistakes apart:
+The `E0107` stands on the name in the import, and again on each literal and pattern of the type.
+The one on the import is the one to fix. Its text tells the mistakes apart:
 
 | `E0107` | Mistake | Write |
 | --- | --- | --- |

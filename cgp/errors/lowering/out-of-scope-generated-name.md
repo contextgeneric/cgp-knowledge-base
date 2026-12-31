@@ -98,8 +98,9 @@ Two names resolve in another scope than their place suggests:
   `E0405` when the module's body does not import `HasCurrencyType`. **Import the trait in the
   body,** as `use super::HasCurrencyType;`.
 - **An [open import](../../reference/attributes/use_type_open.md)** names the module's alias at
-  the trait's path. An item that imports the trait and not the alias gets an `E0425` and an
-  `E0422` on the opened name. **Import the alias beside the trait.** rustc suggests two paths, as
-  `crate::ledger::Amount` and `crate::ledger::amounts_types::Amount`. The first is the alias. The
-  second is the struct behind it, which takes no context. With it, a function that builds the type
-  fails, and one that only names it compiles and is missing on every context.
+  the trait's path. An item that imports the trait and not the alias gets an `E0425` on the opened
+  name, and an `E0422` on each literal and pattern of the type. **Import the alias beside the
+  trait.** rustc suggests two paths, as `crate::ledger::Amount` and
+  `crate::ledger::amounts_types::Amount`. The first is the alias. The second is the struct behind
+  it, which takes no context. With it, a function that builds the type fails, and one that only
+  names it compiles and is missing on every context.
