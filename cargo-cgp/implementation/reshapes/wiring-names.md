@@ -277,10 +277,10 @@ also where two lack one import. `cargo fix` then inserts that line once.
 scope, no macro writes the key, and no other entry of the same type has the component's key.
 Beside such an entry, the edit would wire the component twice
 (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_right_key.rs`).
-Elsewhere, a `help` names the component. Whether it is in scope is read from the module alone, and
-an entry for some of the types does not count, so [the edit can
-fail](../../issues/usability.md#names-in-the-wiring) where a declaration hides a glob's name or a
-generic table has such an entry beside it.
+Elsewhere, a `help` names the component. [The edit can still
+fail](../../issues/usability.md#names-in-the-wiring) in two cases. The scope is read from the
+module alone, so a declaration can hide a glob's name. An entry for only some of a generic table's
+types does not count either, and the edit conflicts with it.
 
 ## Entries that one macro writes
 

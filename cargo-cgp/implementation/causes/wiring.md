@@ -96,9 +96,9 @@ in `DefaultNamespace`. From these, `routing_hint` chooses the join
 (`tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`) or the `open`
 statement, and leaves out one that would conflict with the wiring:
 
-- **Beside an entry for every key,** both are left out. The join of any namespace is such an
-  entry, since a context joins one
-  (`tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`), and so is a
+- **Beside an entry for every key,** both are left out. The join of another namespace is such an
+  entry, and a context can join only one
+  (`tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`). So is a
   bare-key `for` loop over `DefaultImpls1<Component>`
   (`tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`).
 - **Beside the key of a registered component,** the join is left out, since `DefaultNamespace`
