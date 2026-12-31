@@ -30,7 +30,8 @@ The macro parses its input into a `NamespaceTable`, in `cgp-macro-core/src/types
 evaluates it into the items. The entries are the `DelegateEntries` of
 [`delegate_components!`](delegate_components.md). Both macros lower them to the same
 `EvaluatedDelegateEntry`, and only the last step differs: `build_namespace_impl` writes the one
-impl above in place of the two of a wiring table.
+impl above in place of the two of a wiring table. It adds [the guard of a `type`
+statement](delegate_components.md#one-flat-entry) to that impl.
 
 These points follow from the shared body, or differ from it:
 

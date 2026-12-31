@@ -45,6 +45,18 @@ Follow these rules for each place that a macro sets:
 - **Carry a place that the tokens have lost.** A path in a table becomes a nest of generated
   types, so its entry has a field `span` with the place of the path.
 
+### The place after a token
+
+**Generated tokens can stand at the empty place right behind a token of the author's.** In
+`Error: IsTypeComponent`, the bound of a `type` statement, the compiler marks from the first token
+to the last. With the generated ones at the end of `Error`, it marks `Error` alone, and the place
+holds no word that an editor could look up. At the place of `Error` itself, go-to-definition on
+the key would offer `IsTypeComponent` too.
+
+`place_after` gives this place. It asks the compiler's own `Span::end`, so `cgp-macro-core` links
+`proc_macro`. Outside a macro, as in the unit tests, the function returns the fallback that its
+caller names.
+
 ### A derived name
 
 **A name made from the author's takes the place of the original,** as `GreeterComponent` takes
@@ -85,6 +97,7 @@ and their docs have the exact contracts:
 | `override_synthesized_span_deep` | each generated token at any depth | the calls in the expansions of `#[handle_error]` and `#[handle_log]`, onto the `.` or the `!` |
 | `override_span` | each token outside a group, the author's included | the context of `check_components!`, onto each component in turn |
 | `respan_token_trees` | the tokens that a function chooses | code with a rule of its own |
+| `place_after` | nothing. It returns the place behind some tokens | the bound of a `type` statement |
 
 A token counts as generated when its source text is that of the call site. For an attribute or a
 call, that is the whole of it, which no token of the author's equals. For a derive it is the

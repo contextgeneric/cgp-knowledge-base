@@ -64,18 +64,22 @@ impl<Context, Tag, Type> TypeProvider<Context, Tag> for UseType<Type> {
 }
 ```
 
-Because the impl ignores the tag, a single `TypeProviderComponent: UseType<T>` entry answers every
-tag with the same `T`. To give different tags different types, dispatch on the tag:
+Because the impl ignores the tag, a single `type TypeProviderComponent = T;` answers every tag
+with the same `T`. To give different tags different types, dispatch on the tag:
 
-- **With `open`**, the recommended form, write `open TypeProviderComponent;` and then one entry per
-  tag, such as `@TypeProviderComponent.ScalarTag: UseType<f64>`.
+- **With `open`**, the recommended form, write `open TypeProviderComponent;` and then one entry
+  per tag, such as `type @TypeProviderComponent.ScalarTag = f64;`.
 - **With a delegation table**, the legacy form, wire `TypeProviderComponent` to
   `UseDelegate<Table>`, whose table maps each tag to a provider such as `UseType<f64>`, or to
   [`UseDelegatedType<Table>`](../providers/use_delegated_type.md), whose table maps each tag
   straight to its type.
 
-The [`#[use_type]`](../attributes/use_type.md) attribute has a similar name and another purpose: it
-imports the type of a named trait, such as `HasScalarType`, into a definition.
+The key has no short name, since `HasType` is no `#[cgp_type]` trait. `cgp-type` marks it as [the
+key of an abstract type](../traits/is_type_component.md) by hand, so that the [`type`
+statement](../macros/delegate_components.md#binding-an-abstract-type-with-type) takes it.
+
+The [`#[use_type]`](../attributes/use_type.md) attribute has a similar name and another purpose:
+it imports the type of a named trait, such as `HasScalarType`, into a definition.
 
 ## Examples
 
@@ -94,8 +98,8 @@ delegate_components! {
     App {
         open TypeProviderComponent;
 
-        @TypeProviderComponent.ScalarTag: UseType<f64>,
-        @TypeProviderComponent.NameTag: UseType<String>,
+        type @TypeProviderComponent.ScalarTag = f64;
+        type @TypeProviderComponent.NameTag = String;
     }
 }
 
@@ -108,9 +112,9 @@ where
 }
 ```
 
-`App` implements `HasType<ScalarTag>` with `Type = f64` and `HasType<NameTag>` with `Type = String`,
-so `zero::<App>()` returns `0.0`. With the single entry `TypeProviderComponent: UseType<f64>`
-instead, both tags would resolve to `f64`.
+`App` implements `HasType<ScalarTag>` with `Type = f64` and `HasType<NameTag>` with
+`Type = String`, so `zero::<App>()` returns `0.0`. With the single statement
+`type TypeProviderComponent = f64;` instead, both tags would resolve to `f64`.
 
 In most code the same need is met by a named abstract type,
 `#[cgp_type] pub trait HasScalarType { type Scalar; }`, which gives the readable `Self::Scalar` and

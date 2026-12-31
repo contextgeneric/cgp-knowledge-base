@@ -37,9 +37,9 @@ delegate_and_check_components! {
 
 Without the field `name`, the entry fails with an error that names the field.
 
-The macro suits basic wiring, and a first context. It
-[checks plain entries alone](#entries-without-a-check). Once a table has `open`, a namespace, or
-paths, use `delegate_components!` with a separate `check_components!`.
+The macro suits basic wiring, and a first context. It [checks plain entries and `type` statements
+alone](#entries-without-a-check). Once a table has `open`, a namespace, or paths, use
+`delegate_components!` with a separate `check_components!`.
 
 Never use it for an
 [aggregate provider](../../concepts/aggregate-providers.md#checking-an-aggregate-as-a-context), a
@@ -73,6 +73,28 @@ Without the attribute, the component is checked at `()`, which is
 declares no generic parameters. It can name those of the key and of the table, and a borrow without
 a named lifetime, as `&Rectangle`.
 
+### Abstract types
+
+**A [`type` statement](delegate_components.md#binding-an-abstract-type-with-type) is checked like
+the entry that it stands for,** so a type that misses the bound of the abstract type fails here.
+The attributes stand in front of `type`:
+
+```rust
+delegate_and_check_components! {
+    App {
+        type Width = u32;
+
+        #[check_params(u8, u16)]
+        type Label = String;
+    }
+}
+```
+
+An abstract type with one type parameter passes the check at `()`, since `UseType` serves every
+argument. Name the parameters where the trait has several of them, or a lifetime.
+
+On a wrong key, the check fails beside the statement's own error, both at the key.
+
 ### Entries without a check
 
 **`#[skip_check]` wires an entry without a check,** for a component that is checked elsewhere:
@@ -99,10 +121,11 @@ check_components! {
 
 - an entry whose key is a path, as `@app.GreeterComponent: GreetHello`
 - a redirect, `=>`
-- the statements `open`, `namespace`, and `for`
+- the statements `open`, `namespace`, and `for`, and a `type` statement whose key is a path
 
-Every other entry is checked, with `:` or with `->`, and with one key or a list of keys. An empty
-`#[check_params()]` also skips the check, so write `#[skip_check]` where that is meant.
+Every other entry is checked, with `:`, with `->`, or as a `type` statement, and with one key or a
+list of keys. An empty `#[check_params()]` also skips the check, so write `#[skip_check]` where
+that is meant.
 
 ### Attributes on lists
 
@@ -148,7 +171,10 @@ DelegateAndCheck -> TableAttr? Generics? `new`? TargetType `{` TableBody `}`
 
 TableAttr        -> `#` `[` `check_trait` `(` IDENTIFIER `)` `]`
 
-TableBody        -> Statement* ( CheckedMapping ( `,` CheckedMapping )* `,`? )?
+TableBody        -> CheckedStatement* ( CheckedMapping ( `,` CheckedMapping )* `,`? )?
+
+CheckedStatement -> EntryAttr? TypeStmt      // the other statements take no attribute
+                  | Statement
 
 CheckedMapping   -> EntryAttr? Mapping       // Mapping and Statement: see delegate_components!
 
@@ -157,7 +183,7 @@ EntryAttr        -> `#` `[` `check_params` `(` ( Type ( `,` Type )* `,`? )? `)` 
 ```
 
 An `EntryAttr` stands on a single key, on a list of keys, or on a key in the list, and only before
-`:` or `->`.
+`:` or `->`. For a `type` statement, it stands in front of `type`, or on a key in its list.
 
 ## Expansion
 
@@ -177,12 +203,12 @@ the trait's name. The generic parameters of the table and of a key stand on the 
 
 ## Known limitations
 
-- **Only plain entries are checked.** The macro cannot tell which segments of a path are
-  parameters of a component, nor which components a namespace or a loop brings. For a redirect
-  whose key is a component, a check would be possible, and the macro has none yet. It does not
-  judge the rest of the table, so a wrong provider behind such an entry shows at its first use.
-  Use `delegate_components!` with a separate [`check_components!`](check_components.md), which
-  names the component and its parameters.
+- **Only plain entries and `type` statements with a plain key are checked.** The macro cannot tell
+  which segments of a path are parameters of a component, nor which components a namespace or a
+  loop brings. For a redirect whose key is a component, a check would be possible, and the macro
+  has none yet. It does not judge the rest of the table, so a wrong provider behind such an entry
+  shows at its first use. Use `delegate_components!` with a separate
+  [`check_components!`](check_components.md), which names the component and its parameters.
 - **An attribute on a key inside a nested table has no effect.** The macro reads the attributes of
   the outer keys alone. So this entry is in the table although its condition is false:
 

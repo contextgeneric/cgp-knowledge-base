@@ -83,7 +83,11 @@ Each construct stands in one group, with the reason to open its document.
   a concrete type.
 - [Open imports](attributes/use_type_open.md): build and read a type of a `#[cgp_module]` outside
   it.
-- [`UseType`](providers/use_type.md): wire an abstract type to a concrete one.
+- [The `type` statement](macros/delegate_components.md#binding-an-abstract-type-with-type): bind
+  an abstract type to a concrete one in a wiring table.
+- [`UseType`](providers/use_type.md): the provider behind it.
+- [`IsTypeComponent`](traits/is_type_component.md): the marker of an abstract type's key, which
+  the statement asks for.
 - [`UseDelegatedType`](providers/use_delegated_type.md): look an abstract type up in a table.
 - [`WithProvider`](providers/with_provider.md): let a general type or field provider serve a named
   component, with the aliases `WithType`, `WithField`, `WithContext`, and `WithDelegatedType`.

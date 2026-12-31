@@ -67,7 +67,10 @@ from the keys:
 - **The attributes of a list and of a key inside it are joined** by `CheckParamsAttribute::merge`.
   It keeps a type that stands at both places twice, and the two impls conflict.
 
-**A path, a redirect, and a statement give no check.** A check names a component and its
+**A `type` statement gives the checks of its key,** before those of the entries, with the
+attributes in front of `type`.
+
+**A path, a redirect, and every other statement give no check.** A check names a component and its
 parameters. The macro does not know which segments of a path are parameters, or which components a
 namespace or a loop brings. The key of a redirect does name its component, as in
 `FooComponent => @app.FooComponent`, but the macro has no support for it yet.

@@ -115,6 +115,67 @@ The target is any type, such as `App`, `App<T>`, or `&'a App`. These rules hold 
   rule](../../errors/wiring/orphan-rule.md). A table for a type of another crate therefore takes
   the crate's own components as keys, and no path.
 
+### Binding an abstract type with `type`
+
+`type` binds the abstract type of a [`#[cgp_type]`](cgp_type.md) trait to a concrete one. The left
+side is the [short name of the key](cgp_type.md#the-key-and-its-short-name), which is called like
+the abstract type and stands in a module after the provider trait:
+
+```rust
+use cgp::core::error::error_type_provider::Error;
+
+delegate_components! {
+    App {
+        type Error = anyhow::Error;
+    }
+}
+```
+
+The statement means the same as the entry `ErrorTypeProviderComponent: UseType<anyhow::Error>`,
+with [`UseType`](../providers/use_type.md) as the provider. Use the entry for any other provider,
+such as one of an error backend, and in the body of a `for` loop.
+
+**The left side is a [key](#keys) of any form,** by its short name, its full name, or a path of its
+module:
+
+| Key | Example |
+| --- | --- |
+| a name, short or full | `type Error = String;`, `type ErrorTypeProviderComponent = String;` |
+| through its module | `type error_type_provider::Error = String;` |
+| with an argument | `type Value<NameTag> = String;` |
+| with a parameter of its own | `type <Tag> Value<Tag> = Vec<Tag>;` |
+| a list | `type [Width, Height] = u32;` |
+| a path of a namespace | `type @cgp.core.error.Error = String;` |
+| the same, through the key's module | `type @app.size.depth_type_provider::Depth = u8;` |
+| a path under `open` | `type @Label.u32 = String;` |
+| a path with a group | `type @app.size.{Width, Height} = u32;` |
+
+The right side is any sized type, and can use the parameters of the table and of the key.
+
+**Any other key is refused.** The compiler asks whether the key implements
+[`IsTypeComponent`](../traits/is_type_component.md), and marks the name when it does not. When
+`std::fmt::Error` is imported in place of the short name, the statement fails with
+`` `std::fmt::Error` is not the key of an abstract type ``. In a path, the first type is asked, as
+`Label` in `@Label.u32`. [A key of the wrong
+kind](../../errors/wiring/unresolved-wiring-name.md#a-type-statement-for-another-key) has the
+error, and [one case](#known-limitations) is not refused.
+
+These mistakes are easy to make:
+
+- **The plain form in a context that joins a namespace.** When the namespace has a route for the
+  key, as `DefaultNamespace` has for the error type, `type Error = String;` conflicts with it
+  (`E0119`). Write the path, `type @cgp.core.error.Error = String;`.
+- **One word on both sides.** `type Label = Label;` binds the abstract type to its own key, and
+  compiles, although a type `Label` of the program's was meant. A module cannot import both
+  (`E0252`), so write one of them with its path: `type label_type_provider::Label = Label;`, or
+  `type Label = model::Label;`.
+- **A list behind the name for a parameter.** `type Value<T> = Vec<T>;` takes `T` for a type that
+  exists (`E0425`). The parameter is declared in front, as `type <T> Value<T> = Vec<T>;`.
+- **A dot in place of `::`.** In a path, a dot separates the segments, and `::` stays inside one.
+  `@app.size.depth_type_provider.Depth` compiles as another path, which nothing reads.
+- **A path that begins with a type,** as `@MyApp.Error`. The compiler asks `MyApp`, and refuses it.
+  Such a path keeps the entry, `@MyApp.Error: UseType<String>`.
+
 ### Dispatching per type with `open`
 
 `open` lets a table choose the provider by a type parameter of the component. The statement names
@@ -187,7 +248,8 @@ to miss in these cases:
 - **A parameter matches every type.** `<T> Wrapper<T>` conflicts with `Wrapper<u64>`, and
   `@ComputerComponent.<Code> Code.u64` with `@ComputerComponent.Eval`.
 - **A statement is an entry too.** `open FooComponent;` conflicts with
-  `FooComponent: FooProvider`.
+  `FooComponent: FooProvider`, and `type Error = String;` with
+  `ErrorTypeProviderComponent: UseType<String>`.
 
 A slice as a key needs a second pair of brackets, `[[u8]]`, since `[u8]` is a list with one
 element. An empty list or group gives no entry and no error, so that a `macro_rules!` can leave
@@ -228,6 +290,7 @@ groups nor parameters.
 
 Statements stand before the first entry, in any order:
 
+- **`type Error = anyhow::Error;`** [binds an abstract type](#binding-an-abstract-type-with-type).
 - **`open FooComponent;`** [dispatches per type](#dispatching-per-type-with-open).
 - **`namespace AppNamespace;`** [joins a namespace](cgp_namespace.md#joining-a-namespace), whose
   entries the table then has too.
@@ -293,6 +356,10 @@ The parser refuses these forms, and its message often names another cause:
 | --- | --- | --- |
 | a statement behind an entry | ``expected `:` `` at the name behind `open`; for a loop, a list that begins with ``expected one of: identifier, `fn` `` | the statement first |
 | `open FooComponent, BarComponent;` | ``expected `;` `` | `open { FooComponent, BarComponent };` |
+| `type Error = String,` | ``expected `;` `` | `type Error = String;` |
+| `type app.Error = String;` | ``expected `=` `` | `type @app.Error = String;` |
+| `type Error: Debug = String;` | ``expected `=` `` | `type Error = String;`, since the trait has the bound |
+| `type @app.core = String;`, a path without a type | ``this path names no component; a `type` statement binds the key of an abstract type`` | the key at the end, as `type @app.core.Error = String;` |
 | `@app.{Foo, Bar}.u8: P` | ``expected `:` `` | `@app.[Foo, Bar].u8: P` |
 | `<T> [FooKey<T>, BarComponent]: P` | `expected square brackets` | `[<T> FooKey<T>, BarComponent]: P` |
 | `<Foo as Trait>::Key: P`, also as a segment | ``expected `,` `` | an alias, `type Key = <Foo as Trait>::Key;` |
@@ -317,7 +384,9 @@ TargetType    -> Type
 
 TableBody     -> Statement* ( Mapping ( `,` Mapping )* `,`? )?
 
-Statement     -> OpenStmt | NamespaceStmt | ForStmt
+Statement     -> TypeStmt | OpenStmt | NamespaceStmt | ForStmt
+
+TypeStmt      -> `type` Key `=` Type `;`
 
 OpenStmt      -> `open` ( `{` ( Type ( `,` Type )* `,`? )? `}` | Type ) `;`
 
@@ -384,6 +453,7 @@ for each:
 | --- | --- | --- |
 | `Key -> Table` | `Key` | `<Table as DelegateComponent<Key>>::Delegate`, with the bound `Table: DelegateComponent<Key>` |
 | `Key => @path` | `Key` | `RedirectLookup<App, Path!(@path)>` |
+| `type Key = T;` | `Key` | `UseType<T>`, with the bound `Key: IsTypeComponent` |
 | `open FooComponent;` | `FooComponent` | `RedirectLookup<App, Path!(@FooComponent)>`, as for `FooComponent => @FooComponent` |
 | `@FooComponent.u8: P` | `PathCons<FooComponent, PathCons<u8, __Wildcard__>>` | `P` |
 | `@app => @mine` | `PathCons<Symbol!("app"), __Wildcard__>` | `RedirectLookup<App, PathCons<Symbol!("mine"), __Wildcard__>>` |
@@ -391,7 +461,24 @@ for each:
 `__Wildcard__` is a parameter of the impl. It makes a path cover every longer one, and carries the
 rest of the path over in a redirect. [`RedirectLookup`](../providers/redirect_lookup.md) adds the
 component's type parameters to the path, and looks it up in the table.
-[`cgp_namespace!`](cgp_namespace.md#expansion) shows the impls of the two other statements.
+[`cgp_namespace!`](cgp_namespace.md#expansion) shows the impls of `namespace` and `for`.
+
+The bound of a `type` statement stands on the first impl alone, so that the compiler reports a
+wrong key once:
+
+```rust
+impl DelegateComponent<Error> for App
+where
+    Error: IsTypeComponent,
+{
+    type Delegate = UseType<anyhow::Error>;
+}
+
+impl<__Context__, __Params__: ?Sized> IsProviderFor<Error, __Context__, __Params__> for App
+where
+    UseType<anyhow::Error>: IsProviderFor<Error, __Context__, __Params__>,
+{}
+```
 
 ## Known issues
 
@@ -409,3 +496,9 @@ component's type parameters to the path, and looks it up in the table.
   [What a table cannot do](../../concepts/type-level-tables.md#what-a-table-cannot-do) shows.
   Write an entry for each type, or copy the defaults with a loop from a namespace that lacks the
   exceptions.
+- **A `type` statement does not refuse a wrong key that names a parameter,** as
+  `type <T> Other<T> = Vec<T>;`, or `type Other<T> = u8;` in a table over `T`. Rust does not check
+  a bound of an impl that depends on the impl's parameters. The statement then has no effect, and
+  the error appears where the abstract type is used. A refusal would need another form of the
+  bound in the expansion. [`delegate_and_check_components!`](delegate_and_check_components.md)
+  reports the key, unless its check is skipped.

@@ -67,6 +67,7 @@ namespace:
 
 | Form | In a namespace |
 | --- | --- |
+| `type Key = T;` | binds an abstract type for every context that joins, as [in a table](delegate_components.md#binding-an-abstract-type-with-type) |
 | `Key -> Table` | binds the key to the provider that `Table` has for it |
 | `open Component;` | the same as `Component => @Component` |
 | `for <K, V> in Other { .. }` | copies the entries of another namespace |
@@ -108,13 +109,13 @@ it, as `App` does here.
 answer for each key that the namespace answers:
 
 ```rust
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider::Error;
 
 delegate_components! {
     App {
         namespace AppNamespace;
 
-        @app.error.ErrorTypeProviderComponent: UseType<String>,
+        type @app.error.Error = String;
     }
 }
 ```
@@ -251,6 +252,18 @@ A path key ends in `__Wildcard__`, so it covers every longer path. A redirect fr
 the rest of it on, and one from a component's marker ends in `Nil`.
 [`RedirectLookup`](../providers/redirect_lookup.md) then looks the path up in the table.
 
+A `type` statement gives one impl as well, with the bound that its key is that of an abstract type.
+For `type Label = String;`, it reads:
+
+```rust
+impl<__Table__> AppNamespace<__Table__> for Label
+where
+    Label: IsTypeComponent,
+{
+    type Delegate = UseType<String>;
+}
+```
+
 `: DefaultNamespace` adds one impl for every key that the parent answers:
 
 ```rust
@@ -268,7 +281,8 @@ own: without it, the compiler rejects each of them beside this impl.
 [The marker struct](../../implementation/entrypoints/cgp_namespace.md#the-marker-struct) gives the
 reason.
 
-The two statements write the same kind of impl for the context. `namespace AppNamespace;` gives:
+The two statements that read a namespace write the same kind of impl for the context.
+`namespace AppNamespace;` gives:
 
 ```rust
 impl<__Key__, __Value__> DelegateComponent<__Key__> for App

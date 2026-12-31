@@ -37,16 +37,18 @@ The parts are these:
 - **`Error`** is the context's abstract error. Its `Debug` bound lets generic code call `.unwrap()`
   and log errors without adding a constraint, and every concrete error wired in must implement
   `Debug`.
-- **`#[cgp_type]`** makes the trait a full abstract-type component. It generates the provider trait
-  `ErrorTypeProvider`, the key `ErrorTypeProviderComponent`, the blanket impls, and a
-  [`UseType`](../providers/use_type.md) impl, all carrying the `Debug` bound.
+- **`#[cgp_type]`** makes the trait a full abstract-type component. It generates the provider
+  trait `ErrorTypeProvider`, the key `ErrorTypeProviderComponent` with its [short
+  name](../macros/cgp_type.md#the-key-and-its-short-name) `error_type_provider::Error`, the
+  blanket impls, and a [`UseType`](../providers/use_type.md) impl, all carrying the `Debug` bound.
 - **[`#[prefix(@cgp.core.error in DefaultNamespace)]`](../attributes/prefix.md)** registers the
   component in `DefaultNamespace` under the path `@cgp.core.error`, so a context that joins that
-  namespace can bind the error type at `@cgp.core.error.ErrorTypeProviderComponent`.
+  namespace binds the error type as `type @cgp.core.error.Error = AppError;`.
 - **`ErrorOf<Context>`** is the short spelling of `<Context as HasErrorType>::Error`.
 
 `HasErrorType` is in the prelude. `ErrorOf`, `ErrorTypeProvider`, and `ErrorTypeProviderComponent`
-are not, and are imported from `cgp::core::error`.
+are not, and are imported from `cgp::core::error`. The short name is imported from
+`cgp::core::error::error_type_provider`.
 
 ## Behavior
 
@@ -54,9 +56,9 @@ A context sets its error type in one of three ways:
 
 - **Implement the trait directly**, as in
   `impl HasErrorType for App { type Error = anyhow::Error; }`.
-- **Wire `UseType<E>`**, as in `ErrorTypeProviderComponent: UseType<anyhow::Error>`, which the
-  generated `UseType` impl supports. A provider of the tag-indexed [`HasType`](has_type.md) serves
-  too, through [`WithProvider`](../providers/with_provider.md).
+- **Bind the type in the table**, as in `type Error = anyhow::Error;`, which wires the key to
+  [`UseType`](../providers/use_type.md). A provider of the tag-indexed [`HasType`](has_type.md)
+  serves too, through [`WithProvider`](../providers/with_provider.md).
 - **Wire a backend provider** from the [error backends](../../../projects/error/README.md).
   `cgp-error-anyhow`, `cgp-error-eyre`, and `cgp-error-std` each provide a provider for this
   component, such as `UseAnyhowErrorType`, that sets `Error` to the backend's type, and an aggregate
@@ -81,7 +83,7 @@ A component imports the abstract error, and a context fixes it to `String`:
 
 ```rust
 use cgp::prelude::*;
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 
 #[cgp_component(Validator)]
 #[use_type(HasErrorType.Error)]
@@ -93,15 +95,16 @@ pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
     }
 }
 ```
 
 [`#[use_type(HasErrorType.Error)]`](../attributes/use_type.md) adds `HasErrorType` as a supertrait
-of `CanValidate` and rewrites the bare `Error` to `<Self as HasErrorType>::Error`. `App` wires the
-error type to `String`, which satisfies the `Debug` bound. The same choice can be written as a
-direct impl:
+of `CanValidate` and rewrites the bare `Error` to `<Self as HasErrorType>::Error`. `App` binds the
+error type to `String`, which satisfies the `Debug` bound. The table names the key through its
+module, since a bare `Error` in this module means the imported abstract type. The same choice can
+be written as a direct impl:
 
 ```rust
 impl HasErrorType for App {

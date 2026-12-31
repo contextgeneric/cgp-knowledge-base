@@ -1,11 +1,12 @@
 # Unresolved wiring name
 
 A `delegate_components!` entry names something that does not exist where the wiring is written (a
-component not in scope, a key guessed from a trait's name or misspelled, a provider never declared,
-a type in an `@`-path never declared) or a consumer trait where a component belongs, or a provider
-header derives a component that is not in scope there, so the compiler reports the name itself
-(`E0425` "cannot find type", or `E0782` "expected a type, found a trait"), with suggestions that do
-not fit wiring.
+component not in scope, a key guessed from a trait's name or misspelled, a provider never
+declared, a type in an `@`-path never declared) or a consumer trait where a component belongs, a
+`type` statement names something else than the key of an abstract type, or a provider header
+derives a component that is not in scope there. The compiler reports the name itself (`E0425`
+"cannot find type", `E0782` "expected a type, found a trait", or `E0277` "is not the key of an
+abstract type"), with suggestions that do not fit wiring.
 
 ## What triggers it
 
@@ -89,6 +90,29 @@ delegate_components! {
     }
 }
 ```
+
+### A `type` statement for another key
+
+A [`type`
+statement](../../reference/macros/delegate_components.md#binding-an-abstract-type-with-type) names
+the key of an abstract type, often by a short name that other types have too:
+
+```rust
+use std::fmt::Error; // should be `cgp::core::error::error_type_provider::Error`
+
+delegate_components! {
+    App {
+        type Error = String;
+    }
+}
+```
+
+The name resolves, to a type that is no key. The key of another component, as
+`type GreeterComponent = GreetHello;`, fails in the same way, and a trait of that name, such as
+`std::error::Error`, as [a consumer trait](#a-consumer-trait-as-a-key) does. The macro adds a bound
+on [`IsTypeComponent`](../../reference/traits/is_type_component.md), so the mistake is found here
+and not at a use of the abstract type. A wrong key that names a parameter [passes the
+bound](../../reference/macros/delegate_components.md#known-limitations).
 
 ### A provider that is never declared
 
@@ -202,6 +226,14 @@ diagnostic names it. Each shape adds suggestions of its own:
 - **A misspelled key:** the same `E0425`, reported twice, whose `help:` offers the edit to the
   similarly named struct when the component is in scope. The first report also has the one to add a
   type parameter.
+- **A `type` statement for another key:** an `E0277`,
+  `` `std::fmt::Error` is not the key of an abstract type ``, once, at the key, with the label
+  "expected a key that `#[cgp_type]` generates". The headline has the full path of the wrong type,
+  and a `help:` lists some keys. For a trait, it is the `E0782` above, with the proposal of `dyn`,
+  and for a short name that is not in scope the `E0425`. rustc then proposes the import for a key
+  of the same crate, and not for one of `cgp`. Later uses of the abstract type fail too, since the
+  context still lacks it. Under `delegate_and_check_components!`, the check adds two errors at the
+  key.
 - **A type in an `@`-path:** the same `E0425`, reported at each use of the path, so the redirect
   and the key above each report it. The first gets a `help:` to add a type parameter to the entry's
   key (`GreeterComponent<Missing> => …`), which no wiring entry can take, and a similarly named
@@ -304,13 +336,15 @@ parameters. A component that the context also wires by another entry keeps its o
 be a cycle of its own. So does one whose name the tool does not find in the entry.
 
 A name reported twice at one span prints once, and so does a type of one name reported at several
-places in `@`-paths, also where two modules lack one import. Some names keep `rustc`'s `E0425` by
+places in `@`-paths, also where two modules lack one import. Some names keep `rustc`'s error by
 design, since its text already leads to the fix:
 
 - **A name declared elsewhere but not imported,** such as a provider that some module of the crate,
   or a public module of a dependency, declares. The fix is `rustc`'s suggestion to import it, when
   it gives one
   ([`names_not_imported`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported.rs)).
+- **A type that is no key, in a `type` statement.** The error marks the name and gives its full
+  path.
 - **A name written by a path,** such as `parts::GreeterComponet`. `rustc` names the module that
   lacks it, and the similar name there.
 - **A component of the program in a private module or in the body of a function.** No import of its
@@ -328,6 +362,10 @@ Name what the position takes, in scope:
 - **A key:** the component marker, `GreeterComponent` for `#[cgp_component(Greeter)]`, imported
   where the table is written when it lives elsewhere, as in
   `use cgp::core::error::ErrorTypeProviderComponent;`.
+- **The key of a `type` statement:** the short name from the module that `#[cgp_type]` writes, as
+  `use cgp::core::error::error_type_provider::Error;`. When another type has the name in that
+  module, name the key by its path, `type error_type_provider::Error = String;`, or by its full
+  name. For a component that is no abstract type, write an entry with `:`.
 - **A value:** a declared provider, written with `#[cgp_impl(new GreetHello)]` or declared as its
   own struct, spelled as declared.
 - **A provider header:** the component's key imported beside its provider trait, the trait named by

@@ -84,9 +84,9 @@ it stale.
   macro is wrong for an aggregate provider.
 - [delegate_components.md](cgp/reference/macros/delegate_components.md) — build a context's wiring
   table, exhaustively: the `new` aggregate form and generic lists, the three operators (`:`, `->`,
-  `=>`), the three key forms with the `[…]`/`{…}` path groups, the two value forms, the three
-  statements (`open`, `namespace`, `for`), `open` keys that dispatch on any of a component's type
-  parameters, and how they all combine in one block.
+  `=>`), the three key forms with the `[…]`/`{…}` path groups, the two value forms, the four
+  statements (`type`, `open`, `namespace`, `for`), `open` keys that dispatch on any of a
+  component's type parameters, and how they all combine in one block.
 - [enum.md](cgp/reference/macros/enum.md) — `Enum!`, an enum's `HasFields` shape written as the body
   of an enum declaration.
 - [path.md](cgp/reference/macros/path.md) — the type-level path macro behind namespaces and
@@ -255,6 +255,8 @@ it stale.
   `DisplayImplKind` and their `IsImplemented`/`IsUnimplemented` markers.
 - [is_provider_for.md](cgp/reference/traits/is_provider_for.md) — the marker supertrait that surfaces
   a provider's missing dependency by name.
+- [is_type_component.md](cgp/reference/traits/is_type_component.md) — the marker of an abstract
+  type's key, which a `type` statement in a wiring table asks for.
 - [log_value.md](cgp/reference/traits/log_value.md) — `LogValue`, the trait of every log field
   value, with `LogPrimitive`, `LogAny`, and the `LogDisplay`, `LogDebug`, and `LogOption` wrappers.
 - [map_type.md](cgp/reference/traits/map_type.md) — the present/absent/void type-mapping markers and

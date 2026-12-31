@@ -19,6 +19,7 @@ errors:
 | `NormalDelegateMapping` | `:` | the value as written |
 | `DirectDelegateMapping` | `->` | a projection from the other table, and a bound that it has the entry |
 | `RedirectDelegateMapping` | `=>` | a `RedirectLookup`, whose path [ends](../asts/path.md#the-end-of-a-path) as the key does |
+| `TypeDelegateStatement` | `type Key = T;` | the value `UseType<T>`, and a guard on the key |
 | `OpenDelegateStatement` | `open` | the same as `=>` to the component's own name |
 | `NamespaceDelegateStatement`, `ForDelegateStatement` | `namespace`, `for` | an entry with a bound on a lookup trait, through `EvaluatedForEntry` |
 | `DelegateValueWithInnerTable` | `UseDelegate<new Inner { .. }>` | the wrapper with the name of the inner table |
@@ -26,6 +27,17 @@ errors:
 **Two renderers read the list.** A table writes `build_delegate_component_impl` and
 `build_is_provider_for_impl` for each entry, and a namespace writes `build_namespace_impl`. So a
 new form of entry works in both, once it lowers to the flat entry.
+
+**The guard of a `type` statement is a field of the entry,** and not a bound in its generics,
+since those go onto both impls of a table. With the bound on both, the compiler reports a wrong
+key twice. `merge_guarded_generics` adds it to the impl that holds the `Delegate`, for a table and
+for a namespace. The guard asks the `component` of the evaluated key: the key itself, or the first
+type of a path. Under `open`, the last segment is an argument of the trait, as `u32` in
+`@Label.u32`. A path without a type leaves nothing to ask, so the macro refuses it.
+
+**A wrong key that names a parameter passes the guard.** Rust does not check a bound of an impl
+that depends on its parameters, and the impl then never applies. This is [a known
+limitation](../../reference/macros/delegate_components.md#known-limitations).
 
 **A loop binds its value variable to what the source holds.** `EvaluatedForEntry` keeps the
 variable and the value of the mapping apart. The variable alone stands in the bound, as
@@ -70,7 +82,9 @@ evaluation. These decisions explain the messages in the reference's table of
 [refused forms](../../reference/macros/delegate_components.md#refused-forms):
 
 - **Statements are read until the first token that begins none.** From there on, `open` is read as
-  the type of a key.
+  the type of a key. `type` alone can have attributes in front, so `peek_statement` looks for it
+  behind them on a fork. The statement adds them to the attributes of its key, and the later code
+  reads one list.
 - **A `<` in front of a key opens a list of parameters.** The parser skips the list to find a `@`
   or a bracket behind it. So it takes the beginning of `<Foo as Trait>::Key` for a list too.
 - **A nested table is tried on a fork,** and its error is dropped when the attempt fails. The
@@ -108,6 +122,16 @@ to the whole call. Two more places settle that:
   bound beside a parameter counts as one. At the place of the whole call, `?Sized` would claim the
   error. At the full arrow, it would claim the copy of the bound in the second impl. The `-`
   contains neither.
+
+**A `type` statement has two places as well,** beside that of its impls:
+
+- **The guard's own tokens** stand at the empty [place after the
+  key](../spans.md#the-place-after-a-token), so its error marks the key alone, also in a list and
+  in a path.
+- **`UseType` stands on the `=`.** An unsized type is therefore marked there. The span is set when
+  the value is built, because a namespace does not read `delegate_span`.
+
+No fixture holds these two places yet.
 
 The fixtures of `cargo-cgp` hold the line and column of each error, so a change of a place shows
 there: `duplicate_key_same_block`, `delegate_duplicate_path_key`, and `duplicate_open_key` under

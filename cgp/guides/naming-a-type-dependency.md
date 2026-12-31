@@ -177,14 +177,20 @@ pub struct App {
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
-        DbTypeProviderComponent: UseType<Postgres>,
-        TransactionTypeProviderComponent: UseType<Tx<Postgres>>,
+        type error_type_provider::Error = String;
+        type db_type_provider::Db = Postgres;
+        type transaction_type_provider::Transaction = Tx<Postgres>;
+
         TransactionStarterComponent: BeginPooledTransaction,
         TransactionCommitterComponent: CommitPooledTransaction,
     }
 }
 ```
+
+Each `type` statement names the [short name of a
+key](../reference/macros/cgp_type.md#the-key-and-its-short-name) through its module, because the
+snippets of this guide share one module. A context in a module of its own imports the names, and
+writes `type Db = Postgres;`.
 
 The wiring is also where the inferred form's last piece of slack disappears. Because the provider's
 implicit argument is typed `&Pool<Db>`, the field it requires is one holding a pool for the
@@ -214,11 +220,17 @@ every dependency of the module's functions.
 These details are easy to get wrong.
 
 **The wiring key comes from the associated type, not the trait.** `#[cgp_type]` keys the generated
-names off the associated type, so `type Db` yields `DbTypeProviderComponent` and `type Transaction`
-yields `TransactionTypeProviderComponent`, not `HasDbTypeComponent`.
+names off the associated type, so `type Db` yields `DbTypeProviderComponent` and
+`type Transaction` yields `TransactionTypeProviderComponent`, not `HasDbTypeComponent`. The short
+names are `db_type_provider::Db` and `transaction_type_provider::Transaction`.
 
-**`ErrorTypeProviderComponent` is not in the prelude.** Import it from `cgp::core::error`, along
-with any [error provider](../reference/providers/error_providers.md) the context wires.
+**One word on both sides binds the key.** With the short name in scope,
+`type Transaction = Transaction;` binds the abstract type to its own key, although a struct of
+that name was meant. Name the struct by its path, as `type Transaction = model::Transaction;`.
+
+**The key of the error type is not in the prelude.** Import `error_type_provider::Error` or
+`ErrorTypeProviderComponent` from `cgp::core::error`, along with any [error
+provider](../reference/providers/error_providers.md) the context wires.
 
 **An alias standing alone as an expression is not the abstract type.** `#[use_type]` substitutes the
 alias in every type position (signatures, `where` predicates, `let` annotations) and as the

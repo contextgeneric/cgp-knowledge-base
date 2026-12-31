@@ -200,7 +200,8 @@ macros then treat these cases alike:
 
 - **A raw name** loses its `r#`, so `fn r#type` gives the trait `Type`.
 - **A name without a form in PascalCase,** as `_2d`, gives an error that asks for a name in the
-  attribute.
+  attribute. A provider trait whose snake case is a keyword, as `Move`, gives [the module of a
+  key](entrypoints/cgp_type.md#the-module-of-the-key) no name, and an error too.
 - **The place** is that of the original name, for the reason that
   [the document on spans](spans.md#a-derived-name) gives.
 
@@ -219,9 +220,9 @@ these ways:
   forwarding impls, and the dyn-compatible trait have the text of the consumer trait. The method
   of a `#[cgp_fn]` has that of the function, and the associated type and the alias of a module
   have that of the type.
-- **A line names the source** of any other item, such as a key, the struct of a provider, the
-  trait of a `#[cgp_fn]` or a module, a step, a table, or the companion of a data type. A function
-  without a doc gets such a line too.
+- **A line names the source** of any other item, such as a key, its module and its short name, the
+  struct of a provider, the trait of a `#[cgp_fn]` or a module, a step, a table, or the companion
+  of a data type. A function without a doc gets such a line too.
 - **A paragraph follows the copied text** on the provider trait and on the dyn-compatible one. It
   names the key, which an editor then shows on the trait.
 - **`#[doc(hidden)]`** stands on the traits of a dispatch walk and on the inner module of a

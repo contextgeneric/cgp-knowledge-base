@@ -16,11 +16,12 @@ type is a trait with one associated type, such as
 would take a bespoke provider whose only content is `type Scalar = f64;`, repeated for every
 abstract type and every choice.
 
-`UseType<T>` captures that shape once. Wiring a context's type component to `UseType<f64>` sets the
-abstract type to `f64` with no custom impl. It plays the role for types that
-[`UseField`](use_field.md) plays for getters: a general provider parameterized by exactly what the
-context wants to supply. Like every provider it holds no runtime data and exists only to be named in
-a delegation table.
+`UseType<T>` captures that shape once. Wiring a context's type component to `UseType<f64>` sets
+the abstract type to `f64` with no custom impl. A table writes this wiring as
+[`type Scalar = f64;`](../macros/delegate_components.md#binding-an-abstract-type-with-type), and
+seldom names the provider itself. It plays the role for types that [`UseField`](use_field.md)
+plays for getters: a general provider parameterized by exactly what the context wants to supply.
+Like every provider it holds no runtime data and exists only to be named in a delegation table.
 
 ## Definition
 
@@ -55,13 +56,14 @@ impl<Context, Tag, Type> TypeProvider<Context, Tag> for UseType<Type> {
 
 The first impl ignores the tag, so a single `TypeProviderComponent: UseType<f64>` entry resolves
 `HasType<Tag>` to `f64` for every `Tag`. The second makes
-`ScalarTypeProviderComponent: UseType<f64>` set `Scalar = f64`.
+`ScalarTypeProviderComponent: UseType<f64>` set `Scalar = f64`. The statement `type Scalar = f64;`
+expands to that entry, with [a bound on the key](../macros/delegate_components.md#expansion).
 
 A bound on the associated type, such as `type Scalar: Copy`, is copied into the generated impl's
-`where` clause. Wiring is lazy, so an unsatisfied bound is not reported where the entry is written:
-`ScalarTypeProviderComponent: UseType<String>` compiles until something requires the context's
-`HasScalarType`, or until a [`check_components!`](../macros/check_components.md) block checks the component, which reports
-``error[E0277]: the trait bound `String: Copy` is not satisfied`` with the note
+`where` clause. Wiring is lazy, so an unsatisfied bound is not reported where the entry is
+written: `type Scalar = String;` compiles until something requires the context's `HasScalarType`,
+or until a [`check_components!`](../macros/check_components.md) block checks the component, which
+reports ``error[E0277]: the trait bound `String: Copy` is not satisfied`` with the note
 ``required for `cgp::prelude::UseType<String>` to implement `IsProviderFor<ScalarTypeProviderComponent, App>` ``.
 
 [`UseDelegatedType`](use_delegated_type.md) looks the type up in a table instead, which serves
@@ -71,8 +73,9 @@ component's key, and `UseType<T>` is one through its built-in impl.
 
 ## Examples
 
-The [examples of `#[cgp_type]`](../macros/cgp_type.md#examples) wire `UseType<f64>` and check it.
-The alias gives the same binding, after `use cgp::core::types::WithType;`:
+The [examples of `#[cgp_type]`](../macros/cgp_type.md#examples) bind a type with a `type`
+statement and check it. The alias `WithType` gives the same binding in an entry, after
+`use cgp::core::types::WithType;`:
 
 ```rust
 #[cgp_type]

@@ -54,47 +54,63 @@ pub trait HasScalarType {
 ```
 
 The default provider name is keyed off the *associated type* name, not the trait name, so `Scalar`
-yields `ScalarTypeProvider` and the component `ScalarTypeProviderComponent`. A bound on the
-associated type, such as `Copy` above, is carried everywhere the type appears in the expansion and
-enforced on the concrete type a context chooses, once the component is used or checked. The macro
-also generates a blanket impl for `UseType`, described next, which lets a context pick a concrete
-type without a provider of its own. A second impl connects the component to
+yields `ScalarTypeProvider` and the component `ScalarTypeProviderComponent`. That key also has a
+short name, `Scalar`, in a module of its own, `scalar_type_provider`. A bound on the associated
+type, such as `Copy` above, is carried everywhere the type appears in the expansion and enforced
+on the concrete type a context chooses, once the component is used or checked. The macro also
+generates a blanket impl for `UseType`, described next, which lets a context pick a concrete type
+without a provider of its own. A second impl connects the component to
 [`HasType`](../reference/components/has_type.md), CGP's built-in abstract type that is keyed by a
 tag.
 
-## Wiring a concrete type with `UseType`
+## Binding a concrete type with `type`
 
-A context binds an abstract type to a concrete one by wiring its provider component to
-[`UseType<T>`](../reference/providers/use_type.md). Because every abstract-type provider has the
-same trivial shape, "the associated type *is* this concrete type", `#[cgp_type]` generates that
-shape once as a blanket impl of the provider trait for `UseType<__Type__>`, setting the associated
-type to the generic parameter. A context then names the concrete type directly in its [delegation
-table](../reference/macros/delegate_components.md):
+A context binds an abstract type to a concrete one with a [`type`
+statement](../reference/macros/delegate_components.md#binding-an-abstract-type-with-type) in its
+wiring table. The left side is the short name of the key, imported from the key's module:
 
 ```rust
-use cgp::prelude::*;
+pub mod types {
+    use cgp::prelude::*;
 
-#[cgp_type]
-pub trait HasScalarType {
-    type Scalar: Copy;
+    #[cgp_type]
+    pub trait HasScalarType {
+        type Scalar: Copy;
+    }
 }
 
-pub struct App;
+pub mod app {
+    use cgp::prelude::*;
 
-delegate_components! {
-    App {
-        ScalarTypeProviderComponent: UseType<f64>,
+    use super::types::scalar_type_provider::Scalar;
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            type Scalar = f64;
+        }
     }
 }
 ```
 
-Wiring `ScalarTypeProviderComponent` to `UseType<f64>` makes `App` implement `HasScalarType` with
-`Scalar = f64`, with no bespoke provider. The `Copy` bound is checked when something requires
+The statement makes `App` implement `HasScalarType` with `Scalar = f64`, with no bespoke provider.
+It means the same as the entry `ScalarTypeProviderComponent: UseType<f64>`. Because every
+abstract-type provider has the same trivial shape, "the associated type *is* this concrete type",
+`#[cgp_type]` generates that shape once as a blanket impl of the provider trait for
+[`UseType<__Type__>`](../reference/providers/use_type.md), setting the associated type to the
+generic parameter. The `Copy` bound is checked when something requires
 `App: HasScalarType`, or at a [`check_components!`](../reference/macros/check_components.md) block
 for the component, not at the entry itself, because wiring is lazy. This is the type-level mirror of
 how `UseField` supplies a value-level getter. The
 [`#[use_type]`](../reference/attributes/use_type.md) attribute has a similar name and another
 purpose: it imports an abstract type into a definition, which can then write the bare name.
+
+**The same word therefore names two things.** Under `#[use_type]`, `Scalar` is the abstract type
+in a signature. Imported from `scalar_type_provider`, it is the key in a wiring table. Import the
+short name only where a context is wired. In a module that has both, name the key by its path, as
+`type scalar_type_provider::Scalar = f64;`. [The key and its short
+name](../reference/macros/cgp_type.md#the-key-and-its-short-name) shows what goes wrong otherwise.
 
 ## Sharing a type across contexts
 
@@ -120,9 +136,9 @@ pub trait CanCalculateAreaOfShape<Shape> {
 ```
 
 Here `Rectangle` and `Circle` carry no scalar type of their own; the context that calculates their
-areas does, via its `HasScalarType` wiring, and switching the context's `UseType<f32>` to
-`UseType<f64>` changes the scalar for every shape at once. The same arrangement is how CGP shares an
-error type across an entire application, which is the canonical example.
+areas does, via its `HasScalarType` wiring, and switching the context's `type Scalar = f32;` to
+`f64` changes the scalar for every shape at once. The same arrangement is how CGP shares an error
+type across an entire application, which is the canonical example.
 
 ## A shared error type
 
@@ -137,11 +153,11 @@ pub trait HasErrorType {
 }
 ```
 
-A context wires `ErrorTypeProviderComponent` to `UseType<anyhow::Error>` (or any concrete error),
-and from then on every fallible provider in that context refers to the same `Self::Error`, so errors
-compose without each component declaring its own error type or converting between several. The
-`Debug` bound lets that abstract error be unwrapped and logged. `HasErrorType` shows the pattern at
-its most useful: a single associated type, supplied once by the context through `UseType`, shared by
+A context binds it with `type Error = anyhow::Error;` (or any concrete error), and from then on
+every fallible provider in that context refers to the same `Self::Error`, so errors compose
+without each component declaring its own error type or converting between several. The `Debug`
+bound lets that abstract error be unwrapped and logged. `HasErrorType` shows the pattern at its
+most useful: a single associated type, supplied once by the context in its table, shared by
 arbitrarily much generic code, and built on by the further error machinery (`CanRaiseError`,
 `CanWrapError`) that constrains `Self: HasErrorType` and works against the abstract `Error`
 throughout.
@@ -162,8 +178,8 @@ pub struct App {
 
 delegate_components! {
     App {
-        CurrencyTypeProviderComponent: UseType<String>,
-        QuantityTypeProviderComponent: UseType<u64>,
+        type currency_type_provider::Currency = String;
+        type quantity_type_provider::Quantity = u64;
     }
 }
 ```
@@ -194,8 +210,8 @@ pub struct AppTypes;
 
 delegate_components! {
     AppTypes {
-        CurrencyTypeProviderComponent: UseType<String>,
-        QuantityTypeProviderComponent: UseType<u64>,
+        type currency_type_provider::Currency = String;
+        type quantity_type_provider::Quantity = u64;
     }
 }
 

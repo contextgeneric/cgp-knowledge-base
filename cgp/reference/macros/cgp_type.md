@@ -17,15 +17,15 @@ want to plug in. `#[cgp_type]` removes that friction.
 **The macro's value is the extra constructs it layers on top of the component expansion.** Every
 abstract-type provider follows the same trivial shape ("the associated type *is* this concrete
 type"), so `#[cgp_type]` can generate that shape once and for all as a
-[`UseType`](../providers/use_type.md) blanket impl. A context then names the concrete type directly
-in its wiring (`UseType<String>`) instead of defining a bespoke provider. This is the same convenience
-relationship that `#[cgp_getter]` has to `UseField`: a general-purpose provider parameterized by the
-thing the context wants to supply.
+[`UseType`](../providers/use_type.md) blanket impl. A context then names the concrete type
+directly in its wiring, as `type Scalar = f64;`, instead of defining a bespoke provider. This is
+the same convenience relationship that `#[cgp_getter]` has to `UseField`: a general-purpose
+provider parameterized by the thing the context wants to supply.
 
-Direct implementation remains available and is often the clearest choice. An abstract type can always
-be implemented straight on a concrete context through its consumer trait, which is barely more verbose
-than wiring `UseType`, and is the most transparent way to show that a CGP abstract type is nothing
-more than a vanilla Rust trait with an associated type.
+Direct implementation remains available and is often the clearest choice. An abstract type can
+always be implemented straight on a concrete context through its consumer trait, which is barely
+more verbose than wiring the type, and is the most transparent way to show that a CGP abstract
+type is nothing more than a vanilla Rust trait with an associated type.
 
 **Choose an abstract type deliberately.** A type that only flows through a field a provider reads
 is better inferred with [`#[impl_generics]`](../attributes/impl_generics.md) on a `#[cgp_fn]`, which
@@ -67,16 +67,64 @@ pub trait HasScalarType {
 `ScalarTypeProviderComponent`, not `HasScalarTypeComponent`, so an entry naming the latter fails
 with ``E0425: cannot find type `HasScalarTypeComponent` in this scope``.
 
+### The key and its short name
+
+**The key has a short name, which is the name of the associated type.** A wiring table binds the
+type by it, in a
+[`type` statement](delegate_components.md#binding-an-abstract-type-with-type):
+
+```rust
+use scalar_type_provider::Scalar;
+
+delegate_components! {
+    App {
+        type Scalar = f64;
+    }
+}
+```
+
+The macro writes a public module beside the trait, and the short name stands in it alone. The full
+key, `ScalarTypeProviderComponent`, can be named from the module and from beside the trait. The
+module is called like the provider trait, in snake case:
+
+| Provider trait | Module |
+| --- | --- |
+| `ScalarTypeProvider` | `scalar_type_provider` |
+| `ProvideScalar`, from `#[cgp_type(ProvideScalar)]` | `provide_scalar` |
+| `HTTPTypeProvider` | `http_type_provider` |
+| `Http2TypeProvider` | `http2_type_provider` |
+
+**Import the short name only in the module that wires the context.** Elsewhere, a bare `Scalar`
+means the abstract type, which [`#[use_type]`](../attributes/use_type.md) imports. Where the short
+name is in scope and the attribute is forgotten, `Scalar` is the key, and the signature compiles.
+The error then comes where a value of the type is needed, as "expected
+`ScalarTypeProviderComponent`". For an unknown `Scalar` in ordinary code, rust-analyzer's Quick
+Fix offers to import the short name too, and rustc does for one of the same crate. The path that
+they show has the module, as `scalar_type_provider::Scalar`.
+
+A table in the trait's own module, or beside a type of the same name, needs no import. It names the
+key through the module, as `type scalar_type_provider::Scalar = f64;`.
+
+These names clash with the module or the short name:
+
+| Input | Error |
+| --- | --- |
+| a module or a type beside the trait that is called like the module | `E0428`, or `E0255` for an import |
+| two provider traits whose names give one module, as `FooBar` and `Foo_Bar` | `E0428` |
+| a key that `name:` calls like the type, as `name: Scalar` for `type Scalar` | `E0428` |
+| a provider trait whose module would be a keyword, as `Move` | `` `Move` gives no module name; give the provider trait another name `` |
+| the provider trait `Gen`, since `gen` is a keyword of the 2024 edition | an error of rustc at the name. Its help, to write `r#Gen`, does not work |
+
 **The trait may carry generic parameters**, handled exactly as `#[cgp_component]` handles them:
 they follow the context in the provider trait, join the parameters of `IsProviderFor`, and extend
 the `RedirectLookup` path, so a context chooses the type per parameter value through `open` or
 [`#[derive_delegate]`](../attributes/derive_delegate.md).
-`pub trait HasLabelType<Kind> { type Label; }` lets a context that declares
-`open LabelTypeProviderComponent;` wire `@LabelTypeProviderComponent.u32: UseType<String>`. A
-`?Sized` parameter is accepted and threaded through every item, and `open` takes an unsized type
-such as `str` as its key. The companion attributes of `#[cgp_component]` apply unchanged, so
-[`#[prefix(...)]`](../attributes/prefix.md) registers the abstract type into a namespace, as CGP's
-own [`HasErrorType`](../components/has_error_type.md) does.
+`pub trait HasLabelType<Kind> { type Label; }` lets a context that declares `open Label;` bind
+`type @Label.u32 = String;`. A `?Sized` parameter is accepted and threaded through every item, and
+`open` takes an unsized type such as `str` as its key. The companion attributes of
+`#[cgp_component]` apply unchanged, so [`#[prefix(...)]`](../attributes/prefix.md) registers the
+abstract type into a namespace, as CGP's own [`HasErrorType`](../components/has_error_type.md)
+does.
 
 **A bound on the associated type is preserved everywhere the type appears in the expansion.** For
 example, `type Scalar: Copy;` carries the `Copy` bound onto the generated provider trait and into the
@@ -120,7 +168,7 @@ would produce for an associated-type trait:
 
 - the consumer trait and the provider trait;
 - the consumer and provider blanket impls;
-- the `ScalarTypeProviderComponent` marker;
+- the `ScalarTypeProviderComponent` marker, in [a module of its own](#the-module-of-the-key);
 - the standard `UseContext` and `RedirectLookup` provider impls;
 - one impl per [`#[derive_delegate]`](../attributes/derive_delegate.md) or
   [`#[prefix]`](../attributes/prefix.md) attribute, since the trait's companion attributes are
@@ -135,6 +183,36 @@ trait without methods:
 
 The difference from a behavioral component is that every blanket impl forwards the *associated type*
 rather than a method; see [`#[cgp_component]`](cgp_component.md) for that core shape.
+
+### The module of the key
+
+The key stands in a module with its short name, and is exported beside the trait. For
+`HasScalarType`, the macro writes these items in place of the marker struct:
+
+```rust
+/// The key of [`HasScalarType`], and its short name for a `type` statement.
+pub mod scalar_type_provider {
+    /// Component marker for [`HasScalarType`](super::HasScalarType).
+    pub struct ScalarTypeProviderComponent;
+
+    /// The short name of [`ScalarTypeProviderComponent`], for a `type` statement.
+    pub type Scalar = ScalarTypeProviderComponent;
+}
+pub use scalar_type_provider::ScalarTypeProviderComponent;
+
+impl IsTypeComponent for scalar_type_provider::Scalar {}
+```
+
+The short name is an alias, so both names are one type and serve in every place that takes a key.
+[`IsTypeComponent`](../traits/is_type_component.md) marks the key as that of an abstract type,
+which a `type` statement asks for. A key with parameters gives them to the alias and to the
+marker, as `pub type Value<Tag> = ValueTypeAtProviderComponent<Tag>;`.
+
+The module is public whatever the visibility of the trait. A module that lists its exports, as
+`pub use traits::{HasScalarType, ScalarTypeProviderComponent};`, has to list
+`scalar_type_provider` too, so that users can import the short name.
+
+### The provider impls
 
 **The first extra construct is the [`UseType`](../providers/use_type.md) blanket impl, which is the
 heart of `#[cgp_type]`.** It implements the provider trait for `UseType<__Type__>` by setting the
@@ -155,12 +233,12 @@ impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__
 }
 ```
 
-This says that `UseType<T>` is a provider that supplies `T` as the abstract type. Wiring a context's
-`ScalarTypeProviderComponent` to `UseType<f64>` therefore implements `HasScalarType` for that context
-with `Scalar = f64`, with no bespoke provider needed. If the associated type carries a bound, that
-bound is copied into the impl's `where` clause, so the concrete type must satisfy it. There,
-`Self::Scalar` becomes `__Type__` and any other `Self` the context, so
-`type Scalar: Mul<Output = Self::Scalar>` gives `__Type__: Mul<Output = __Type__>`.
+This says that `UseType<T>` is a provider that supplies `T` as the abstract type. The statement
+`type Scalar = f64;` in a context's table wires the key to `UseType<f64>`. It therefore implements
+`HasScalarType` for that context with `Scalar = f64`, with no bespoke provider needed. If the
+associated type carries a bound, that bound is copied into the impl's `where` clause, so the
+concrete type must satisfy it. There, `Self::Scalar` becomes `__Type__` and any other `Self` the
+context, so `type Scalar: Mul<Output = Self::Scalar>` gives `__Type__: Mul<Output = __Type__>`.
 
 **The second extra construct is a `WithProvider` impl**, which adapts the foundational
 [`HasType`/`TypeProvider`](../components/has_type.md) machinery into this component. It implements the
@@ -191,11 +269,11 @@ impl carrying the same bounds, and the desugarings above are the exact shape the
 
 ## Examples
 
-A complete use defines the abstract type, wires a concrete type through `UseType` in
+A complete use defines the abstract type, binds a concrete type with a `type` statement in
 [`delegate_components!`](delegate_components.md), checks it with
 [`check_components!`](check_components.md), and names the type in generic code. A CGP definition
-imports it as a bare `Scalar` with [`#[use_type]`](../attributes/use_type.md) instead of a bound by
-hand:
+imports it as a bare `Scalar` with [`#[use_type]`](../attributes/use_type.md) instead of a bound
+by hand:
 
 ```rust
 use cgp::prelude::*;
@@ -209,7 +287,7 @@ pub struct App;
 
 delegate_components! {
     App {
-        ScalarTypeProviderComponent: UseType<f64>,
+        type scalar_type_provider::Scalar = f64;
     }
 }
 
@@ -228,12 +306,14 @@ where
 }
 ```
 
-`App` wires `ScalarTypeProviderComponent` to `UseType<f64>`, so the generated `UseType` blanket impl
-makes `App` implement `HasScalarType` with `Scalar = f64`. The `Copy` bound on the associated type
-sits in the `UseType` impl's `where` clause, so it is enforced wherever `App: HasScalarType` is
-required, and the `check_components!` block requires it at the wiring. Without the check, wiring
-`UseType<String>` would compile until the first use, because wiring is lazy; with it, the mistake is
-reported as `String: Copy` not being satisfied.
+`App` binds `Scalar` to `f64`. The table stands in the module of the trait here, so it names the
+key through the key's own module. The statement means the same as the entry
+`ScalarTypeProviderComponent: UseType<f64>`, and the generated `UseType` blanket impl makes `App`
+implement `HasScalarType` with `Scalar = f64`. The `Copy` bound on the associated type sits in the
+`UseType` impl's `where` clause, so it is enforced wherever `App: HasScalarType` is required, and
+the `check_components!` block requires it at the wiring. Without the check,
+`type scalar_type_provider::Scalar = String;` would compile until the first use, because wiring is
+lazy; with it, the mistake is reported as `String: Copy` not being satisfied.
 
 The abstract type can equally be implemented directly on a concrete context, bypassing both
 `delegate_components!` and `UseType`:

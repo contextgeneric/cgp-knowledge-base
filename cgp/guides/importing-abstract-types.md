@@ -48,6 +48,29 @@ by separating the trait paths with commas, as in
 stacking one attribute per trait; the combined form reads as a single import list. Several types
 from one trait use a braced list (`#[use_type(HasFooType.{Foo, Bar})]`).
 
+## Leave the short name of a key to the wiring
+
+Never import the abstract type from the module of its key. `#[cgp_type]` writes a module such as
+`error_type_provider`, which holds [a short name for the
+key](../reference/macros/cgp_type.md#the-key-and-its-short-name). That name exists for the `type`
+statement of a wiring table, and a signature takes it for a type as well:
+
+```rust
+use cgp::core::error::error_type_provider::Error; // the key, and not the abstract type
+
+#[cgp_component(Loader)]
+pub trait CanLoad {
+    fn load(&self, path: &str) -> Result<String, Error>;
+}
+```
+
+This trait compiles. Its method returns `ErrorTypeProviderComponent` as the error, so a provider
+with the right import then fails with an `E0053`, "expected `ErrorTypeProviderComponent`, found
+associated type". rust-analyzer's Quick Fix offers this import for an unknown `Error`, beside the
+types of the standard library, and rustc offers the short name of a key from the same crate. The
+module's name in the path tells it apart. Add `#[use_type(HasErrorType.Error)]` instead, and
+import the short name only in the module that wires the context.
+
 ## Import a foreign abstract type with `in Context`
 
 Prefer `#[use_type]` even when the abstract type lives on *another* type rather than on `Self`, such

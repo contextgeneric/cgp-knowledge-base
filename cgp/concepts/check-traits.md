@@ -87,11 +87,11 @@ build is the passing assertion, and the check leaves nothing at runtime. For a c
 generic parameters, the parameters to test follow a colon, since the check has to name them.
 
 For basic wiring, and especially while getting started with CGP,
-[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md) wires each
-entry and derives a check for it, so a newcomer cannot forget the check. It checks plain keys alone.
-An `@`-path key, an `open`, `namespace`, or `for` statement, and a `=>` mapping are wired without a
-check. Larger codebases therefore keep `delegate_components!` and a standalone `check_components!`,
-which can check those cases.
+[`delegate_and_check_components!`](../reference/macros/delegate_and_check_components.md) wires
+each entry and derives a check for it, so a newcomer cannot forget the check. It checks plain keys
+alone, those of `type` statements included. An `@`-path key, an `open`, `namespace`, or `for`
+statement, and a `=>` mapping are wired without a check. Larger codebases therefore keep
+`delegate_components!` and a standalone `check_components!`, which can check those cases.
 
 An [aggregate provider](aggregate-providers.md#checking-an-aggregate-as-a-context) is never checked
 as a context, since the answer says nothing about its use. Check a real context that delegates to
