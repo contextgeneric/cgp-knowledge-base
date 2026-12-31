@@ -51,9 +51,9 @@ return types and limits. [`#[cgp_impl]`](cgp_impl.md) writes a provider of your 
 
 **The provider trait** has the trait's name with `Getter` in place of a leading `Has`: `HasName`
 gives `NameGetter` and the key `NameGetterComponent`. An argument names it, as
-`#[cgp_getter(GetName)]`. `Has` counts only as a word, so a name that goes on with a lowercase
-letter, as `Hashes`, does not begin with it. A trait whose name does not begin with `Has` needs
-the argument, or fails with ``the `provider` key must be given``.
+`#[cgp_getter(GetName)]`. A trait whose name does not begin with the word `Has` needs the
+argument, or fails with ``the `provider` key must be given``. `Hashes` is such a name, since a
+lowercase letter follows `Has`.
 
 **The companion attributes** are those of a component, such as
 [`#[prefix]`](../attributes/prefix.md). The macro refuses

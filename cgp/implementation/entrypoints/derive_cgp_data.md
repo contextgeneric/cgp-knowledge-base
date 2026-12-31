@@ -38,9 +38,9 @@ The parameters `key`, `tag`, and `_tag` of other generated methods are not reser
 constant breaks [`HasField`](../../reference/traits/has_field.md#known-issues) and [the
 derives with a tag](../../reference/derives/derive_cgp_data.md#known-issues).
 
-**The conversions write each `Field` as a literal,** through `entry_expr` in the encoder. They do
-not call `into()`, although `Field` implements `From`: rustc prefers an `Into` bound of the author's
-for such a call, and the derive then fails with an `E0308`.
+**The conversions write each `Field` as a literal,** through `entry_expr` in the encoder. `Field`
+implements `From`, but a call of `into()` would be wrong here. rustc prefers an `Into` bound of the
+author's for such a call, and the derive then fails with an `E0308`.
 
 ## The companion is a clone
 
