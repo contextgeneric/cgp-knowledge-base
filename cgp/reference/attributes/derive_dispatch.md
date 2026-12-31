@@ -475,13 +475,12 @@ delegate_components! {
   concrete `&str` works, and so does an owned `Text`. A fix would start from a bound
   `__Text__: '__a__` on the walk, which the `UseDispatch` impl then has to prove for every
   `'__a__`.
-- **A bound on a lifetime is lost where a parameter list has it.** Severity: medium. Confidence:
-  confirmed. `trait CanJoin<'a, 'b: 'a>` fails with `E0478`, "lifetime bound not satisfied", and
-  `fn pick<'a: 'b, 'b>(#[dispatch] &'a self, other: &'b str) -> &'b str` with "lifetime may not
-  live long enough". The macro drops a lifetime's bound in the trait's parameter list, and that of
-  the lifetime on a marked borrow in the method's. Write the bound in a `where` clause of the
-  trait or the method, as `where 'b: 'a`, which the walk keeps. A fix would move both bounds as it
-  moves those of types.
+- **A bound on the lifetime of a marked borrow is lost in a method's parameter list.** Severity:
+  medium. Confidence: confirmed.
+  `fn pick<'a: 'b, 'b>(#[dispatch] &'a self, other: &'b str) -> &'b str` fails with "lifetime may
+  not live long enough". Write the bound in a `where` clause of the method, as `where 'a: 'b`,
+  which the walk keeps. A fix would move the bound there, as the macro does for the parameters of
+  the trait.
 - **A returned future loses its further bounds.** Severity: medium. Confidence: confirmed. The
   walk of a method that returns `impl Future<Output = T> + Send` returns
   `impl Future<Output = T>`, so the generated impl fails with `E0277`, "cannot be sent between

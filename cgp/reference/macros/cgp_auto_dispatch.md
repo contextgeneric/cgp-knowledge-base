@@ -39,9 +39,8 @@ pub trait HasArea {
 The trait declares at least one method, and may carry these items and shapes:
 
 - **Generics and bounds:** generic parameters, lifetimes and consts included, with or without
-  defaults (a bound on a lifetime of the trait goes into the [`where` clause](#known-issues)),
-  supertraits, and a `where` clause that bounds `Self`, such as `where Self: Clone`, or a
-  supertrait's type, such as `where Self::Error: Debug`.
+  defaults or bounds, supertraits, and a `where` clause that bounds `Self`, such as
+  `where Self: Clone`, or a supertrait's type, such as `where Self::Error: Debug`.
 - **Receivers:** each method takes `self` by value, by shared reference, or by mutable reference.
 - **Method shapes:** each method may take further arguments by value or by reference, name or elide
   lifetimes in its signature, have its own type and const parameters, have a default body, carry
@@ -305,10 +304,9 @@ with a fix for the impl's type.
 
 ## Known issues
 
-- **A bound on a lifetime is lost where a parameter list has it.** Severity: medium. Confidence:
-  confirmed. `trait CanJoin<'a, 'b: 'a>` fails with an `E0478`, and
-  `fn pick<'a: 'b, 'b>(&'a self, other: &'b str) -> &'b str` with "lifetime may not live long
-  enough". Write the bound in a `where` clause of the trait or the method.
+- **A bound on the receiver's lifetime is lost in a method's parameter list.** Severity: medium.
+  Confidence: confirmed. `fn pick<'a: 'b, 'b>(&'a self, other: &'b str) -> &'b str` fails with
+  "lifetime may not live long enough". Write the bound in a `where` clause of the method.
   [`#[derive_dispatch]`](../attributes/derive_dispatch.md#known-issues) has the same issue, with
   the place of a fix.
 - **A returned future loses its further bounds.** Severity: medium. Confidence: confirmed.
