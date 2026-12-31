@@ -138,8 +138,10 @@ where
 ```
 
 In the impl, the macro replaces `Self::FooBar` by the parameter everywhere, also in the default
-bodies. The parameter has a reserved name, so a type may be named like the trait or a type in its
-bound, as `type Error: Error`.
+bodies.
+
+**An associated type may be named like the trait or a type in its bound,** as `type Error: Error`,
+because the parameter has a reserved name.
 
 ## Known issues
 

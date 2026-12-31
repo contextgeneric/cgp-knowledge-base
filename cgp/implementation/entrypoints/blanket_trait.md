@@ -17,9 +17,9 @@ supertrait fixes the type. The impl has the parameter `__FooBarType__` with
 `HasFooTypeAt<Bar, Foo = __FooBarType__>`, fixes it. When no supertrait does, rustc reports the
 parameter (`E0207`).
 
-**`assoc_type_param_ident` gives each type a reserved name of its own,** since the trait may have
-several. The name hides no trait or type that a bound uses. Its ending keeps a type called
-`Context` apart from the parameter `__Context__`.
+**`assoc_type_param_ident` gives each parameter a reserved name that holds the type's own,** since
+a trait may declare several types. A reserved name hides no trait or type that a bound uses. The
+ending `Type__` keeps the parameter of a type called `Context` apart from `__Context__`.
 
 `AssocTypeParamsVisitor` first replaces each `Self::FooBar` in the whole trait, so that the
 supertraits, the bounds, the signatures, and the default bodies agree. It knows only this
