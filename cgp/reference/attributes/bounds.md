@@ -49,7 +49,7 @@ pub mod wallets {
   refused by the compiler. Several attributes on one type add their bounds.
 - **A bound may name an import or a type of the module,** as `#[bounds(PartialEq<Currency>)]` or
   `#[bounds(PartialEq<Quote>)]`. A definition that imports both types plainly can then compare
-  them. A private type of the module is refused by the compiler there (`E0446`).
+  them. The compiler refuses a private type of the module there (`E0446`).
 - **On a function or a private type,** the attribute is refused, since neither has an associated
   type.
 - **A type with parameters of its own** has to meet the bound for every argument. So the parameter

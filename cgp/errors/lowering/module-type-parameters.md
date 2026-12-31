@@ -130,7 +130,7 @@ pub fn value_of(&self, tagged: Tagged) -> u32 {
 ```
 
 The `E0107` stands on the name in the import, and again on each literal and pattern of the type.
-The one on the import is the one to fix. Its text tells the mistakes apart:
+Fix the one on the import, whose text tells the mistakes apart:
 
 | `E0107` | Mistake | Write |
 | --- | --- | --- |
@@ -139,9 +139,9 @@ The one on the import is the one to fix. Its text tells the mistakes apart:
 | "missing generics for associated type" | no argument for a type with parameters of its own | the argument on the name, as `open Tagged<u32>` |
 | "associated type takes 0 lifetime arguments", or "0 generic arguments" | an argument that the type does not take | the name without it |
 
-rustc's `help:` for the omitted default is wrong on each of its errors. On the import it adds the
-argument to the name, as `Tagged<u32, V>`, where it fails again, and on a pattern it leaves out the
-comma too, as `Tagged<u32V>`.
+rustc's `help:` for the omitted default is wrong on each of the errors. On the import, it adds the
+argument to the name, as `Tagged<u32, V>`, which fails again. On a pattern, it also leaves out the
+comma, as `Tagged<u32V>`.
 [The import's limitations](../../reference/attributes/use_type_open.md#known-limitations) say why
 the default does not count.
 

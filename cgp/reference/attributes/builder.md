@@ -173,14 +173,15 @@ The other forms change one part each:
   the companion attributes, the step's trait and impl take the imports of `#[use_type]`, with the
   one that `#[handle_error]` adds, and the predicates of [`#[extend_where]`](extend_where.md). The
   others reach the step through the bound on the function's trait.
-- **A predicate of `#[extend_where]`** has to be stated again by code that is generic over the
-  step, which fails with an `E0277` without it. A [`#[cgp_builder]`](../macros/cgp_builder.md)
-  composite writes it in its `where` clause, as `where T: Into<u32>`. For a type of a module, it
-  names the record before the step, as `S: Into<<WithConfig as Amounts<S>>::Amount>`.
 
 The body names the builder traits by their paths, so a program that only calls steps does not
 import them. `App::builder()` and `.finalize_build()` need `HasBuilder` and `FinalizeBuild` in
 scope.
+
+Code that is generic over the step states a predicate of `#[extend_where]` itself, and fails with an
+`E0277` without it. A [`#[cgp_builder]`](../macros/cgp_builder.md) composite writes the predicate in
+its `where` clause, as `where T: Into<u32>`. A predicate over a type of a module names the record
+before the step, as `S: Into<<WithConfig as Amounts<S>>::Amount>`.
 
 ## Examples
 
@@ -272,8 +273,8 @@ step through its trait, as `BuildDatabase::build_database(App::builder())`. The 
 - **A step does not know a type that a supertrait declares.** Severity: low. Confidence:
   confirmed. Under `#[extend(HasUnitType)]`, a function may name `Self::Unit` in its signature or in
   `#[extend_where]`. Its step fails there with an `E0220`, "associated type `Unit` not found for
-  `Self`". Import the type with `#[use_type(HasUnitType.Unit)]` in place of `#[extend]`, which the
-  step repeats. A fix passes the bounds of `#[extend]` to `BuilderStepSource`, in
+  `Self`". Import the type with `#[use_type(HasUnitType.Unit)]` in place of `#[extend]`, since a
+  step repeats its imports. A fix passes the bounds of `#[extend]` to `BuilderStepSource`, in
   `builder_items.rs`.
 - **A `Result` in parentheses, or from a `$t:ty` fragment of `macro_rules!`,** is taken for a
   plain value. Severity: medium. Confidence: confirmed. The step then inserts the whole `Result`,

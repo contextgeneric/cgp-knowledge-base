@@ -72,22 +72,23 @@ the argument's rewritten type, so it has the projection and has to be turned bac
 `complete_attributes` in `item.rs` rewrites the types in all attributes of the module. It runs
 twice, once with the projection for the traits and once with the alias for the impls:
 
-- **It runs before anything else reads an attribute,** apart from the checks and the names of the
-  imports. The functions turn the errors of `#[handle_error]` into bounds, and the aliases of the
-  module types resolve the imports, both from the form for the impls.
+- **It runs before the types and the functions are lowered.** Only the checks and the search for
+  the imported names read the attributes earlier. The bounds of `#[handle_error]` and the imports
+  in the aliases of the module types come from the form for the impls.
 - **A bound on the traits has to hold for a consumer that sees only `Self::Amount`.** This decides
   the form of `#[extend]`, `#[extend_where]`, `#[generics]`, and `#[use_type]`, whose import adds a
   bound to the traits.
 
-Three places outside the module's own attributes take the same two forms:
+Other code rewrites the types that stand outside the module's own attributes:
 
 - **`#[bounds]`, and the parameters of a type.** `assoc_type` writes the projection into the
   associated type. The predicate that `#[bounds]` adds to the impls has the alias, and `to_impl`
   turns the parameters back. A bound over the alias, as `type Tagged<V: Into<Amount<Self>>>`,
   would fail on the signature of a function with `V: Into<Amount>` (`E0277`).
 - **The getter of `#[implicit]`,** which stands in the tokens of an attribute until the arguments
-  are parsed. `LoweredFunctions::lower` rewrites it after that.
+  are parsed. `LoweredFunctions::lower` then writes the alias.
 - **A builder step,** which repeats the imports, the parameters, and the predicates of the traits.
+  `to_builder_step_items` qualifies the projections in them.
 
 ## The parameters of a type
 
