@@ -89,8 +89,9 @@ matter. It replaces a name in two kinds of position:
 - **A type** that is the name alone: one segment, without arguments, a qualifier, or a leading `::`.
 - **The first segment of an expression's path with two or more segments.**
   `Transaction::begin(pool)` becomes `<<Self as HasTransactionType>::Transaction>::begin(pool)`,
-  since `<Self as Trait>::Assoc::method` is not valid syntax. A name alone in an expression is a
-  value, such as a unit struct, and stays. The new path keeps the attributes of the old one.
+  since `<Self as Trait>::Assoc::method` is not valid syntax. The new path keeps the
+  attributes of the old one. A name alone in an expression is a value, such as a unit struct, and
+  stays.
 
 These positions stay as they are written:
 
@@ -114,10 +115,10 @@ The module is another item, so the visitor cannot look up what a name is. It tak
 pattern of one segment for a tuple struct, and a longer path for a variant. For the same reason, it
 leaves a pattern with a `..` before another element, `Pair(.., b)`, as it is.
 
-A call of a tuple struct becomes a struct expression, which keeps the attributes of the call. An
-attribute on one argument then stands on a field's value, where Rust refuses it with an `E0658`.
+The struct expression that replaces a call of a tuple struct keeps the attributes of the call. An
+attribute on one argument ends up on the value of a field, where Rust refuses it with an `E0658`.
 
-It runs on impls alone. The trait hosts that can have a default body reject an open import.
+The visitor runs on impls alone. The trait hosts that can have a default body reject an open import.
 
 ## Gaps in the tests
 

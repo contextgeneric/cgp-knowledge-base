@@ -30,12 +30,13 @@ expressions and statements, and these positions need a rule of their own:
 - **A nested item:** it has a `Self` and a `self` of its own, so neither visitor enters it.
 - **A path:** `log::info!` and `crate::raise_error!` name other macros, and stay as written.
 
-**The new expression takes the attributes of the old one.** Rust then judges each attribute as on
-a plain call, and the macro needs no rule for a `#[cfg]`. The rewrite sets them once the spans are
-in place, so they keep the author's places. It builds the `syn` type that it writes, an
-`ExprMatch`, an `ExprCall`, or an `ExprBlock`, since `Expr` itself has no accessor for its
-attributes. The bound of a call under a `#[cfg]`
-[stays](../../../reference/attributes/handle_error.md#known-limitations).
+**The new expression takes the attributes of the old one.** Rust then treats each attribute as on a
+plain call, so the macro does not need a rule for `#[cfg]`. The bound of a call under a `#[cfg]`
+[stays](../../../reference/attributes/handle_error.md#known-limitations), though.
+
+Each rewrite builds the `syn` type that it writes: an `ExprMatch`, an `ExprCall`, or an `ExprBlock`.
+These types have a field for the attributes, and `Expr` itself lacks an accessor for them. The
+rewrite sets the attributes after the spans, so they keep the author's spans.
 
 ### Refused calls
 

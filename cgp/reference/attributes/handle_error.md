@@ -62,8 +62,9 @@ pub fn load_level(&self, path: &str) -> Result<u32, Error> {
 }
 ```
 
-A magic method gives a `Result` with the abstract error, so any method of `Result` can follow it
-in a chain, and so can another magic method. `raise_error!` gives the error itself:
+**Other methods can follow a magic method in a chain.** A magic method gives a `Result` with the
+abstract error, so any method of `Result` can come next, or another magic method. `raise_error!`
+gives the error itself. This function turns a failure into `None`:
 
 ```rust
 #[cgp_fn]
@@ -73,10 +74,11 @@ pub fn load_text(&self, path: &str) -> Option<String> {
 }
 ```
 
-An attribute on a magic method acts as on any other call. `#[cfg(feature = "strict")]` on a
-statement removes the call without the feature, though [its bound stays](#known-limitations).
+**An attribute has the same effect on a magic method as on any other call.** For example,
+`#[cfg(feature = "strict")]` on a statement removes the call when the feature is off. The
+[bound of the call stays](#known-limitations), though.
 
-The attribute has these effects:
+`#[handle_error]` has these effects:
 
 - **The error type:** it imports the context's abstract error as the bare `Error`, as
   `#[use_type(HasErrorType.Error)]` does, so the signature and body name it without `Self::`. The
@@ -395,14 +397,14 @@ error.
   ``E0502 cannot borrow `self` as immutable because it is also borrowed as mutable``. The same call
   compiles when a `?` follows and the method uses the value itself. Otherwise call the plain trait
   as above, or stop returning the borrow.
-- **The bound of a removed call stays.** The macro reads the body before the compiler decides a
-  `#[cfg]`, and a `where` predicate takes no attribute on stable Rust. So the source type has to
-  exist in every configuration, and the context needs its raiser:
+- **The bound of a call stays when a `#[cfg]` removes the call.** The source type therefore has to
+  exist in every configuration, and the context needs a raiser for it. The macro adds the bound
+  before the compiler evaluates the `#[cfg]`, and stable Rust does not accept an attribute on a
+  `where` predicate:
 
   ```rust
   #[cfg(feature = "strict")]
-  self.verify().raise_error::<VerifyError>()?; // removed without the feature, but its bound stays
+  self.verify().raise_error::<VerifyError>()?; // the bound for `VerifyError` stays
   ```
 
-  To leave out both the code and the bound, move the code into a provider that only some contexts
-  wire.
+  To leave out the bound as well, move the code into a provider that only some contexts wire.

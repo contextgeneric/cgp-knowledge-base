@@ -47,8 +47,9 @@ pub fn serve(&self, #[implicit] name: &str, port: u16) {
 }
 ```
 
-An attribute on a magic macro acts as on any other call. `#[cfg(debug_assertions)] log_debug!("…");`
-logs in a debug build alone, though [its bounds stay](#known-limitations).
+**An attribute has the same effect on a magic macro as on any other call.** For example,
+`#[cfg(debug_assertions)] log_debug!("…");` leaves the call out of a release build. The
+[bounds of the call stay](#known-limitations), though.
 
 Each part of a call has these rules:
 
@@ -329,6 +330,6 @@ whose document gives the reasons:
   `log_info!("next {}", self.advance_id())` fails with `E0502`. The fields run before the context is
   borrowed, so `log_info!(id = self.advance_id(); "next")` works, and so does a `let` before the
   call.
-- **The bounds of a removed call stay.** A `#[cfg]` removes the call and not its bounds, so the
-  context still wires the filter and the logger for its level. To leave out a level, wire its filter
-  to [`IgnoreLog`](../providers/log_providers.md) in place of a `#[cfg]`.
+- **The bounds of a call stay when a `#[cfg]` removes the call.** The context therefore still has to
+  wire the filter and the logger for its level. To leave out a whole level, wire its filter to
+  [`IgnoreLog`](../providers/log_providers.md) instead of using a `#[cfg]`.
