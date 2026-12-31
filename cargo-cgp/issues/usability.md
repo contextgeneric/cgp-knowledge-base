@@ -383,6 +383,10 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). It is also
   offered where a struct of the module hides the component behind a glob, or where only the body
   of a function declares it. No fixture shows these two.
+- **A key guessed from a consumer trait, beside the right key:** in
+  `GreeterComponent: GreetHello, CanGreetComponent: GreetHello`, the `help` on the second key says
+  to name `GreeterComponent` instead, which wires the component twice and gives a `[CGP-E010]`. The
+  second entry has to go. No fixture shows it.
 - **A component that only an indirect dependency exports:** a segment of an `@`-path that names it
   gets a `[CGP-E044]`, which says that the type is not declared. A key and a header keep rustc's
   `E0425`. Nothing says which crate has the component. No fixture shows it.
