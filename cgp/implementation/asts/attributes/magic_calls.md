@@ -30,12 +30,12 @@ expressions and statements, and these positions need a rule of their own:
 - **A nested item:** it has a `Self` and a `self` of its own, so neither visitor enters it.
 - **A path:** `log::info!` and `crate::raise_error!` name other macros, and stay as written.
 
-**The new expression takes the attributes of the old one,** through `replace_expr`, after its
-spans are set. Rust then judges each attribute as on a plain call, and the macro needs no rule for
-a `#[cfg]`. `syn` has no accessor for the attributes of every form, so the function lists the
-forms that the visitors read and write. A form that is missing there panics on each use, also
-without an attribute, so a new visitor cannot lose the attributes in silence. The bound of a call
-under a `#[cfg]` [stays](../../../reference/attributes/handle_error.md#known-limitations).
+**The new expression takes the attributes of the old one.** Rust then judges each attribute as on
+a plain call, and the macro needs no rule for a `#[cfg]`. The rewrite sets them once the spans are
+in place, so they keep the author's places. It builds the `syn` type that it writes, an
+`ExprMatch`, an `ExprCall`, or an `ExprBlock`, since `Expr` itself has no accessor for its
+attributes. The bound of a call under a `#[cfg]`
+[stays](../../../reference/attributes/handle_error.md#known-limitations).
 
 ### Refused calls
 
