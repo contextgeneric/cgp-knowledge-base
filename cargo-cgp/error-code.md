@@ -474,7 +474,8 @@ block takes no new code.
 - **Message:** `` [CGP-E042] the wiring key `<Key>` names no component ``.
 - **Means:** the key was guessed from the consumer trait, as `HasScalarTypeComponent` for
   `ScalarTypeProviderComponent`, or it misspells a component.
-- **Fix:** write the component that the `help` names. A component is named after its provider trait.
+- **Fix:** write the component that the `help` names, or remove the entry when the table already
+  has one for that component. A component is named after its provider trait.
 - **More:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md), and
   [the wiring names](implementation/reshapes/wiring-names.md) for how the tool decides.
 

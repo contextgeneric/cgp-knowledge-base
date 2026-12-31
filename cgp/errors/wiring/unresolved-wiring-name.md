@@ -278,8 +278,8 @@ catalog](../../../cargo-cgp/error-code.md):
   ``the wiring key `HasScalarTypeComponent` names no component``, and
   ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. A
   misspelled key has the same message, with `help: a component with a similar name exists` and the
-  edit that writes the name, or the name in the `help` where the component is not in scope or a
-  macro of the program writes the key.
+  edit that writes the name, or the name in the `help` where the component is not in scope, a
+  macro of the program writes the key, or the same table has the right key already.
 - **`[CGP-E043]`** for an undeclared provider in a value:
   ``the provider `GreetHi` wired for `GreeterComponent` is not declared``, with a `help` only when a
   provider of that component has a similar name, and rustc's suggestion of a trait dropped. The key

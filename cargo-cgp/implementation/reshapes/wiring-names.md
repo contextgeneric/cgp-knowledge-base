@@ -274,10 +274,13 @@ counted through the crate's visible modules and the dependencies' public ones
 also where two lack one import. `cargo fix` then inserts that line once.
 
 **A misspelled key gets an edit where the edit repairs it,** which is where the component is in
-scope and no macro writes the key. Elsewhere, a `help` names the component. Whether it is in scope
-is read from the module alone, so
-[the edit can fail](../../issues/usability.md#names-in-the-wiring) where a declaration hides a
-glob's name.
+scope, no macro writes the key, and no other entry of the same type has the component's key.
+Beside such an entry, the edit would wire the component twice
+(`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_right_key.rs`).
+Elsewhere, a `help` names the component. Whether it is in scope is read from the module alone, and
+an entry for some of the types does not count, so [the edit can
+fail](../../issues/usability.md#names-in-the-wiring) where a declaration hides a glob's name or a
+generic table has such an entry beside it.
 
 ## Entries that one macro writes
 

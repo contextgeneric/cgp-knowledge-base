@@ -158,15 +158,19 @@ These premises hold in every domain:
   that needs an import names the `use`, because the data traits are outside the prelude and the
   compiler's own suggestion names a crate path that does not compile.
 - **A near miss** comes before its cause's fix, also when that fix merges into a `help` an earlier
-  cause opened (`tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs`). Its
-  candidates are only the struct's own fields, the enum's own variants, or the context's own wiring,
-  so a slip that a context of another type wires is never named
-  (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs`). A name is similar
-  when it matches ignoring case, or when its edit distance is at most `(len / 3).clamp(1, 2)` for a
-  target of length `len`. A key is similar when one of its segments differs in its case alone
-  (`tests/ui/checks/check-trait-failure/missing-wiring/near_miss_component_key.rs`), when one symbol
-  segment is similar as a name is, or when it has one prefix segment more or fewer. Two type
-  segments that differ otherwise name two types, so they never count.
+  cause opened (`tests/ui/checks/unregistered-namespace-path/near_miss_after_merged_wiring.rs`).
+  Its candidates are only the struct's own fields, the enum's own variants, or the context's own
+  wiring, so a slip that a context of another type wires is never named
+  (`tests/ui/checks/unregistered-namespace-path/near_miss_in_another_context.rs`). A name is
+  similar when it matches ignoring case, or when its edit distance is at most
+  `(len / 3).clamp(1, 2)` for a target of length `len`. A target of one or two characters is
+  similar only to a name with the same letters, in another case or in the reverse order, since one
+  edit makes any short name out of another
+  (`tests/ui/checks/check-trait-failure/fields/missing_field_beside_short_names.rs`). A key is
+  similar when one of its segments differs in its case alone
+  (`tests/ui/checks/check-trait-failure/missing-wiring/near_miss_component_key.rs`), when one
+  symbol segment is similar as a name is, or when it has one prefix segment more or fewer. Two
+  type segments that differ otherwise name two types, so they never count.
 - **The wiring of a context is that of its own instance.** A fix for `Store<u8>` reads the entries
   of `<T> Store<T>`, and none of `Store<u16>`, as
   [the reader of the entries](../typed-resolution/recognizers.md#the-entries-of-a-table) lists them.

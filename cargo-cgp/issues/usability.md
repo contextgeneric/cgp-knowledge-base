@@ -130,10 +130,6 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   `<T> Pair<T, T>` as one of `Pair<u8, u16>`, since it compares each argument alone. The `help` for
   the second can then name a near miss that its wiring does not have
   (`tests/ui/checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs`).
-- **A near miss among short names:** a name counts as near another within one edit, however short
-  both are. So a `Point` with `x` and `y` that lacks `z` gets "a similar field exists on `Point`:
-  `x`" ahead of the right `help`. The same rule serves variants, providers, components, and types.
-  No fixture shows it.
 - **An `#[implicit(in server)]` argument whose source has a concrete type:** the bound names no
   parameter, so rustc reports it at the definition. For a missing field, its first error names the
   field, and two `E0308`s follow. For an owned field that is not `Copy`, the `E0277` on
@@ -372,9 +368,9 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   `open GreeterComponet; @GreeterComponet.u8: Hello`, the first name gets a `[CGP-E042]`, and the
   second a `[CGP-E044]` on an undeclared type. No fixture shows it.
 - **An edit of a misspelled key that does not help:** the edit from `GreeterComponet` to
-  `GreeterComponent` is offered beside an entry that wires `GreeterComponent` already, and then
-  gives a `[CGP-E010]`
-  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). It is also
+  `GreeterComponent` on `Shop<T>` is offered beside an entry of `Shop<u32>` that wires
+  `GreeterComponent` already, and then gives a `[CGP-E010]`
+  (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). It is also
   offered where a struct of the module hides the component behind a glob, or where only the body
   of a function declares it. No fixture shows these two.
 - **A component that only an indirect dependency exports:** a segment of an `@`-path that names it
