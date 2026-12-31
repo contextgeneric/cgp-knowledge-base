@@ -134,8 +134,8 @@ serve the error components with a context through the context's own raisers and 
 does each raiser and wrapper of `cgp::extra::error` and of an error backend. `LogWithoutContext`
 serves a logger with a context, and `EnableLog` or `IgnoreLog` serves a level's filter. Entries
 that the context wires where no lookup reaches them get a help first that adds the missing
-statement: `namespace DefaultNamespace;`, the inheritance of `DefaultNamespace` for the namespace
-the context joins, or the component's `open` statement.
+statement, `namespace DefaultNamespace;` or the component's `open` statement, unless it would
+conflict with the wiring.
 
 These calls stay as rustc wrote them:
 

@@ -122,10 +122,15 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   (`tests/ui/checks/check-trait-failure/use-site/as_dyn_conversion_unsatisfied_provider.rs`). The
   attribute's [known issues](../../cgp/reference/attributes/derive_dyn.md#known-issues) record the
   limit.
-- **Path entries beside another blanket entry:** `@cgp.core.log` entries on a context that joins no
-  namespace, beside a bare-key `for` loop over `DefaultImpls1<Component>`, read as unwired without
-  the namespace help, since a namespace join would overlap the loop's blanket entry
-  (`tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`).
+- **Path entries that no lookup reaches, where the context cannot join `DefaultNamespace`:** the
+  component reads as unwired, and nothing says that its entry at the path is out of reach. The
+  help to join the namespace is left out because the join would conflict. This holds beside a
+  bare-key `for` loop over `DefaultImpls1<Component>`
+  (`tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`), beside the
+  join of a namespace that does not inherit it
+  (`tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs`), and beside
+  the key of a registered component
+  (`tests/ui/checks/unregistered-namespace-path/path_entry_beside_registered_key.rs`).
 - **An entry for one type at two places of a generic context:** the tool counts an entry of
   `<T> Pair<T, T>` as one of `Pair<u8, u16>`, since it compares each argument alone. The `help` for
   the second can then name a near miss that its wiring does not have

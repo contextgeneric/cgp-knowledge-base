@@ -53,8 +53,8 @@ and one in a table does not meet the bound, so the walk leaves it as an ordinary
 **The causes are named without the compiler.** `cargo-cgp-wiring` builds each cause of this
 document. It asks its context for what it needs to know of the program, as [the compiler's
 context](../architecture.md#the-compilers-context) describes. Its own questions are how a path is
-spelled, how two segments of a key compare, which namespace an entry joins, which path a component
-registers, and which key a bound looks up in a namespace or in a table.
+spelled, how two segments of a key compare, which path a component registers, and which key a
+bound looks up in a namespace or in a table.
 
 ## Leads
 
@@ -90,21 +90,26 @@ without the solver, so that it never leaves out an entry of the instance. It sti
 (`tests/ui/checks/unregistered-namespace-path/near_miss_in_a_table_of_one_argument.rs`).
 
 A context may wire entries for a component that no lookup reaches. The missing-wiring leaf then
-carries, for its `help`, the statement that the context's wiring lacks. The decision `missing_route`
-reads the context's path entries, the namespace it joins, and the path the component registers in
-`DefaultNamespace`. From these, `routing_hint` chooses the join, the inheritance, or the `open`
-statement. A join is a blanket entry bounded by a namespace over the context alone. Any other
-blanket entry, such as a bare-key `for` loop over `DefaultImpls1<Component>`, leaves out every
-routing hint, since a join beside it would overlap it
-(`tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`,
-`tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`).
+carries, for its `help`, the statement that the context's wiring lacks. The decision
+`missing_route` reads the keys of the context's entries and the path that the component registers
+in `DefaultNamespace`. From these, `routing_hint` chooses the join
+(`tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`) or the `open`
+statement, and leaves out one that would conflict with the wiring:
+
+- **Beside an entry for every key,** both are left out. The join of any namespace is such an
+  entry, since a context joins one
+  (`tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`), and so is a
+  bare-key `for` loop over `DefaultImpls1<Component>`
+  (`tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`).
+- **Beside the key of a registered component,** the join is left out, since `DefaultNamespace`
+  redirects that key too. The component can be wired by its key or opened
+  (`tests/ui/checks/unregistered-namespace-path/path_entry_beside_registered_key.rs`,
+  `tests/ui/checks/unregistered-namespace-path/path_entry_beside_opened_component.rs`).
 
 The `help` that adds the statement comes before the wiring one, and stays only when every route
 names the same statement:
 
 - **The join:** `` add `namespace DefaultNamespace;` to the wiring of `App` ``.
-- **The inheritance:**
-  `` make `AppNamespace` inherit `DefaultNamespace`, as `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }` ``.
 - **The `open` statement:**
   `` add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries ``.
 
