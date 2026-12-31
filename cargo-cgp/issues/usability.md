@@ -131,6 +131,11 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   (`tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs`), and beside
   the key of a registered component
   (`tests/ui/checks/unregistered-namespace-path/path_entry_beside_registered_key.rs`).
+- **The join of `DefaultNamespace` beside a component with a default provider:** the `help` to add
+  `namespace DefaultNamespace;` looks among the keys of the context for a component with a path, and
+  passes over one with a provider in the namespace, as
+  `#[default_impl(GreeterComponent in DefaultNamespace)]` gives. Where the context wires such a
+  component by its key, the join gives a `[CGP-E011]`. No fixture shows it.
 - **An entry for one type at two places of a generic context:** the tool counts an entry of
   `<T> Pair<T, T>` as one of `Pair<u8, u16>`, since it compares each argument alone. The `help` for
   the second can then name a near miss that its wiring does not have
