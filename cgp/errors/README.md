@@ -191,7 +191,7 @@ unknown name gets.
 | `E0309` | an associated type "may not live long enough", on `#[cgp_module]` | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0369` | `==` on the result of an extraction, whose type names `__PartialShape<…>` | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
 | `E0392` | a parameter in `#[generics(...)]` "is never used" | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
-| `E0404` | "expected trait, found type parameter", in a getter trait | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
+| `E0404` | "expected trait, found type parameter", in a `#[blanket_trait]` | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
 | `E0405`, `E0422` | a trait in an attribute of a `#[cgp_module]`, or an opened type, is not in scope | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
 | `E0423`, `E0532` | ``found type alias `Fee` ``, on a tuple struct of a module | `found type alias` | [Module type use](lowering/module-type-uses.md) |
 | `E0425` | a bare `Error` or another abstract type | ``type `Error` `` for that type | [Undeclared dependency](lowering/undeclared-dependency.md) |

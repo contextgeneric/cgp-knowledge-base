@@ -115,6 +115,10 @@ pub trait HasName {
 }
 ```
 
+The bound may name the context as `Self`, a supertrait's type as `Self::Error`, a type that
+[`#[use_type]`](../attributes/use_type.md) imports, and a trait or a type with the name of the
+associated type, as `type Error: Error`.
+
 The method returns the type as `&Self::Name`, `&mut Self::Name`, `MRef<'_, Self::Name>`, or alone
 when it is `Copy`. To choose the type by the wiring, take [`#[cgp_type]`](cgp_type.md).
 
@@ -148,15 +152,15 @@ where
 The read is a call by path, so a method `get_field` of the context's own cannot take its place.
 The supertraits of the trait stand as a predicate before the fields.
 
-An associated type becomes a parameter of the impl, which the field fixes:
+An associated type becomes the parameter `__Type__` of the impl, which the field fixes:
 
 ```rust
-impl<__Context__, Name> HasName for __Context__
+impl<__Context__, __Type__> HasName for __Context__
 where
-    Name: Display,
-    __Context__: HasField<Symbol!("name"), Value = Name>,
+    __Type__: Display,
+    __Context__: HasField<Symbol!("name"), Value = __Type__>,
 {
-    type Name = Name;
+    type Name = __Type__;
 
     fn name(&self) -> &Self::Name {
         HasField::get_field(self, PhantomData::<Symbol!("name")>)
@@ -174,10 +178,6 @@ These hold for [`#[cgp_getter]`](cgp_getter.md) too, which shares the parser:
   as a `&[u8]` one reads every type with `AsRef<[u8]>`. Return `&Box<str>`, or implement the trait
   by hand. The macro also writes the name `String` as it is, so a `no_std` crate has to import
   `alloc::string::String`, or it gets an `E0425`. `parse_field_type_with` chooses the type.
-- **An associated type cannot have the name of the trait that bounds it.** Severity: medium.
-  Confidence: confirmed. With `std::error::Error` imported, `type Error: Error;` fails with an
-  `E0404`, since the impl has a parameter of that name. Write the bound by its path, as
-  `type Error: std::error::Error`.
 - **A `&mut self` getter cannot return a shared `Option`.** Severity: low. Confidence: confirmed.
   `fn port(&mut self) -> Option<&u16>` fails with an `E0308`, "types differ in mutability", while
   the other shared returns work. Take `&self`, or return `Option<&mut u16>`.

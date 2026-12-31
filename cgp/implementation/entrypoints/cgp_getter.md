@@ -63,8 +63,8 @@ The receiver's type is the context for `&self`, and the written type for a gette
 The bound and the read both use it, so such a getter needs no further rule.
 
 **A change to one impl usually belongs in all four.** The functions share `derive_getter_method`
-and `HasFieldBound`, and repeat the rest: the receiver's type, the associated type with its
-bounds, and the predicate.
+and `HasFieldBound`, and `AssocTypeParam` for an associated type. They repeat the rest: the
+receiver's type and the predicate.
 
 **A lent slice bounds the tag or the provider by `'static`.** The compiler knows the field's type
 there only by the context and a parameter of the impl, and refuses to lend from it without the
@@ -74,16 +74,21 @@ whose field holds a borrow, with an error at the caller (`E0597`).
 
 ## The associated type
 
-**The type becomes a parameter of each impl, with its own name.** The field's bound fixes the
-parameter, and the impl has `type Name = Name;`. So the impl learns the type from the context,
-without a rule on what it is.
+**The type becomes the parameter `__Type__` of each impl.** The field's bound fixes the parameter,
+and the impl has `type Name = __Type__;`. So the impl learns the type from the context, without a
+rule on what it is. `AssocTypeParam` builds the parameter with its bound, as [for
+`#[cgp_type]`](cgp_type.md#the-two-extra-impls), and its reserved name hides no name that the bound
+uses.
+
+**The trait that the bound is read from has to fit the impl.** The impls of `#[cgp_getter]` are on
+providers, so the bound comes from the provider trait, which has the context in the place of
+`Self`. The impl of `#[cgp_auto_getter]` is on the context itself, so the bound comes from the
+trait as the user wrote it.
 
 Two limits follow from how little is rewritten:
 
-- **Only `Self::Name` in the type's own bounds becomes the parameter.** Any other `Self` stays,
-  and means the provider in the impls of a component, which is
-  [an issue](../../reference/macros/cgp_getter.md#known-issues). The `where` clause and the
-  supertraits of the trait are not rewritten at all.
+- **Only `Self::Name` in the type's own bounds becomes the parameter.** The `where` clause and the
+  supertraits of the trait are not rewritten, so one that names the type overflows (`E0275`).
 - **The check of the return type looks at the field's type, and not at the type as written.** For
   a slice, that is the element. `&[Self::Item]` therefore passes and fails with an `E0207`, while
   `Option<&Self::Item>` is refused with a message.

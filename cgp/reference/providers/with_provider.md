@@ -44,11 +44,12 @@ the component's marker:
 - **A type component** gets an impl that takes its associated type from the inner `TypeProvider`:
 
 ```rust
-impl<__Provider__, Name, __Context__> NameTypeProvider<__Context__> for WithProvider<__Provider__>
+impl<__Provider__, __Type__, __Context__> NameTypeProvider<__Context__>
+    for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {
-    type Name = Name;
+    type Name = __Type__;
 }
 ```
 

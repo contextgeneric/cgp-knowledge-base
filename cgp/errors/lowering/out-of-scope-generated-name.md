@@ -8,7 +8,7 @@ and nothing says that a macro moved it. `cargo-cgp` leaves these errors as they 
 | Error on stable Rust | Mistake |
 | --- | --- |
 | `E0433` on `Db::Row`, or `E0425` on a bare `Db` | [a parameter of the impl in a signature](#a-parameter-of-the-impl-in-a-signature) |
-| `E0404`, "expected trait, found type parameter" | [a getter's type named like its bound](#a-getters-type-named-like-its-bound) |
+| `E0404`, "expected trait, found type parameter" | [a type named like its bound](#a-type-named-like-its-bound) |
 | `E0433`, "use of undeclared type `Box`" | [`Box` in a `no_std` crate](#box-in-a-no_std-crate) |
 | `E0425` in the turbofish of a magic method | [a turbofish type that a body declares](#a-turbofish-type-declared-in-a-handle_error-body) |
 | `E0405` in an attribute of a module, or `E0425` with `E0422` in an open import | [a trait or an alias that is not imported](#a-cgp_modules-attribute-trait-or-an-open-imports-alias) |
@@ -42,20 +42,23 @@ scope"
 signature can name it. Or keep the type out of the signature.
 [Naming a type dependency](../../guides/naming-a-type-dependency.md) helps to choose.
 
-## A getter's type named like its bound
+## A type named like its bound
 
-The impls that [`#[cgp_auto_getter]`](../../reference/macros/cgp_auto_getter.md) and
-[`#[cgp_getter]`](../../reference/macros/cgp_getter.md) write have a parameter with the name of
-the trait's associated type. It hides a trait of that name in the bound:
+The impl that [`#[blanket_trait]`](../../reference/macros/blanket_trait.md) writes has a parameter
+with the name of the trait's associated type. It hides a trait of that name in the bound:
 
 ```rust
 use std::error::Error;
 
-#[cgp_auto_getter]
-pub trait HasLastError {
-    type Error: Error; // in the generated impl, the bound names the impl's parameter
+use cgp::core::macros::blanket_trait;
 
-    fn last_error(&self) -> &Self::Error;
+pub trait HasCauseType {
+    type Cause;
+}
+
+#[blanket_trait]
+pub trait HasError: HasCauseType<Cause = Self::Error> {
+    type Error: Error; // in the generated impl, the bound names the impl's parameter
 }
 ```
 
@@ -63,7 +66,8 @@ The `E0404` reads "expected trait, found type parameter `Error`", although the p
 type parameter, and the trait alone would compile.
 
 **Write the bound by its path,** as `type Error: std::error::Error`, or name the two apart.
-`#[cgp_type]` accepts such a type, since its impls name their parameter `__Type__`.
+`#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]` accept such a type, since their impls name
+the parameter `__Type__`.
 
 ## `Box` in a `no_std` crate
 

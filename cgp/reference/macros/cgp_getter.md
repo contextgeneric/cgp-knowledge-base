@@ -125,14 +125,8 @@ tag or the provider by `'static`, which every `Symbol!` meets. Generic code that
 [the limitations](cgp_auto_getter.md#known-limitations) of `#[cgp_auto_getter]` hold here too.
 These belong to `#[cgp_getter]` alone:
 
-- **The bound of an associated type cannot name `Self`, a supertrait's type, or an import.**
-  Severity: high. Confidence: confirmed. In `type Name: Into<Self::Error>`, on a trait with the
-  supertrait `HasErrorType`, the impls of the providers copy the bound, where `Self` is the
-  provider. It fails with an `E0220`, and an imported type with errors on `UseFields`.
-  `#[cgp_auto_getter]` and `#[cgp_component]` accept such a trait, so declare the getter with one
-  of them.
 - **A tag argument cannot name `Self`.** Severity: low. Confidence: confirmed. `PhantomData<Self>`
-  fails with an `E0053` and `PhantomData<Self::Foo>` with an `E0220`, for the same reason.
-  `parse_getter_method` replaces `Self` in the other types alone.
+  fails with an `E0053` and `PhantomData<Self::Foo>` with an `E0220`, since `Self` is the provider
+  in the impls. `parse_getter_method` replaces `Self` in the other types alone.
 - **`Has` is cut off inside a word.** Severity: low. Confidence: confirmed. `trait Hashes` gives
   the provider trait `hesGetter`. Name it in the attribute.

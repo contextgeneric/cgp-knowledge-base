@@ -147,6 +147,11 @@ bodies.
   must be trailing". `#[deprecated]` on the trait warns at the impl, and `#[must_use]` on the
   trait or on a method warns that it cannot stand there. Leave the default and the attribute out,
   or write the impl by hand. `ItemBlanketTrait::to_item_impl` copies both.
+- **An associated type cannot have the name of the trait that bounds it.** Severity: medium.
+  Confidence: confirmed. With `std::error::Error` imported, `type Error: Error;` fails with an
+  `E0404`, since the impl has a parameter of that name. Write the bound by its path, as
+  `type Error: std::error::Error`. A fix would give the parameter a reserved name, as
+  `AssocTypeParam` does for the getters.
 - **Two forms of an associated type give an `E0207`.** Severity: low. Confidence: confirmed. The
   macro takes `type Out<T>;`, which has parameters, and `<Self as Go>::X` in place of `Self::X`,
   and then writes an impl whose parameter nothing fixes. It should refuse the first, and rewrite
