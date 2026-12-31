@@ -43,9 +43,11 @@ simple](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#
 Only a name that is no identifier, as `move`, is an error of the macro. `syn` takes `gen` for an
 identifier, so rustc reports that one.
 
-**The places:** the module stands on the provider's name, where a clash is then reported. The short
-name takes the place of the associated type. The path in the marker's impl keeps the macro's place,
-since an editor would otherwise find it at the author's word.
+**The places:** the module stands on the provider's name, where a clash is then reported. Its
+tokens still count as the macro's, by `located_at`. With the author's own place, `unreachable_pub`
+would report the module of a trait in a private module, and offer to replace the author's word.
+The short name takes the place of the associated type. The path in the marker's impl keeps the
+macro's place, since an editor would otherwise find it at the author's word.
 
 ## The two extra impls
 
