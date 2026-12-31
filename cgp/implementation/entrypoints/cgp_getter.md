@@ -63,8 +63,8 @@ The receiver's type is the context for `&self`, and the written type for a gette
 The bound and the read both use it, so such a getter needs no further rule.
 
 **A change to one impl usually belongs in all four.** The functions share `derive_getter_method`
-and `HasFieldBound`, and `AssocTypeParam` for an associated type. They repeat the rest: the
-receiver's type and the predicate.
+and `HasFieldBound`, and `AssocTypeParam` for an associated type. The functions repeat the
+rest: the receiver's type and the predicate.
 
 **A lent slice bounds the tag or the provider by `'static`.** The compiler knows the field's type
 there only by the context and a parameter of the impl, and refuses to lend from it without the
@@ -77,13 +77,13 @@ whose field holds a borrow, with an error at the caller (`E0597`).
 **The type becomes the parameter `__Type__` of each impl.** The field's bound fixes the parameter,
 and the impl has `type Name = __Type__;`. So the impl learns the type from the context, without a
 rule on what it is. `AssocTypeParam` builds the parameter with its bound, as [for
-`#[cgp_type]`](cgp_type.md#the-two-extra-impls), and its reserved name hides no name that the bound
-uses.
+`#[cgp_type]`](cgp_type.md#the-two-extra-impls). The name is reserved, so it hides no name that the
+bound uses.
 
-**The trait that the bound is read from has to fit the impl.** The impls of `#[cgp_getter]` are on
-providers, so the bound comes from the provider trait, which has the context in the place of
-`Self`. The impl of `#[cgp_auto_getter]` is on the context itself, so the bound comes from the
-trait as the user wrote it.
+**Each macro reads the bound from the trait whose `Self` fits its impls.** The impls of
+`#[cgp_getter]` are on providers, so the bound comes from the provider trait, which has the context
+in the place of `Self`. The impl of `#[cgp_auto_getter]` is on the context itself, so the bound
+comes from the trait as the user wrote it.
 
 Two limits follow from how little is rewritten:
 

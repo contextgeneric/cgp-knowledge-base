@@ -106,8 +106,8 @@ Each operation has a trait of its own:
 **`MissingField` names the first unset field,** in the order of the declaration, in its field
 `name`. It prints as `missing field: port`, and implements `core::error::Error`. A context can wire
 a raiser for it alone, as `@ErrorRaiserComponent.MissingField: DisplayError`. The type is
-`#[non_exhaustive]`, so that it can gain a field: build one with `MissingField::new("port")`, as a
-test may do, and match it as `MissingField { name, .. }`.
+`#[non_exhaustive]`, so a later release can add a field. Outside `cgp`, build one with
+`MissingField::new("port")`, and match it as `MissingField { name, .. }`.
 
 **`finalize_with_default` needs `Default` only of what may be unset.** On a strict builder, these
 are the types of the unset fields. On an optional builder, it is

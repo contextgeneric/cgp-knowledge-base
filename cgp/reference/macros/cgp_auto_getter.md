@@ -115,9 +115,12 @@ pub trait HasName {
 }
 ```
 
-The bound may name the context as `Self`, a supertrait's type as `Self::Error`, a type that
-[`#[use_type]`](../attributes/use_type.md) imports, and a trait or a type with the name of the
-associated type, as `type Error: Error`.
+The bound of the type means the same in the impl as in the trait. It may name any of these:
+
+- the context, as `Self`
+- a supertrait's type, as `Self::Error`
+- a type that [`#[use_type]`](../attributes/use_type.md) imports
+- a trait or a type with the name of the associated type, as `type Error: Error`
 
 The method returns the type as `&Self::Name`, `&mut Self::Name`, `MRef<'_, Self::Name>`, or alone
 when it is `Copy`. To choose the type by the wiring, take [`#[cgp_type]`](cgp_type.md).
