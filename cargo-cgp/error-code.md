@@ -118,9 +118,9 @@ block takes no new code.
   wires `ErrorTypeProviderComponent` to `UseType<String>`, while a provider pins
   `#[use_type(HasErrorType.{Error = AppError})]`. A field whose tag is a type of your own comes here
   too, as ``associated type `Value` of `HasField<Volume>` on `App` ``.
-- **Fix:** wire the type's component to `UseType` of the required type, or change the provider to
-  work with the type that the owner gives. For the associated type of an ordinary trait, change the
-  impl that sets it.
+- **Fix:** wire the type's component to `UseType` of the required type, in the entry that wires it
+  now, or change the provider to work with the type that the owner gives. For the associated type
+  of an ordinary trait, change the impl that sets it.
 - **More:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md), and
   [the unmet bounds](implementation/causes/bounds.md) for how the tool decides.
 
@@ -738,9 +738,11 @@ entry has the fix.
 - **Means:** the context wires no provider for the component, or its entries stand where the lookup
   does not reach them.
 - **Fix:** wire the key to a provider. When the context has entries for the component already,
-  compare their paths with the key in the message: they need the `open` statement, the namespace, or
-  the segment that the `help` names. A path that ends in `Nil` belongs to a variant without fields,
-  and `Nil` is in `cgp::core::field::types`.
+  compare their paths with the key in the message: they need the `open` statement or the namespace
+  that the `help` names, or lack the segment of one parameter. Write that segment as a type, or as
+  a generic one, as in `@ComputerComponent.<Code> Code.Shape`, where no other entry overlaps it. A
+  path that ends in `Nil` belongs to a variant without fields, and `Nil` is in
+  `cgp::core::field::types`.
 - **Providers for `cgp`'s own calls:** these components are easy to miss, since a macro makes the
   call:
   - **`ErrorRaiserWithContextComponent` and `ErrorWrapperWithContextComponent`:**

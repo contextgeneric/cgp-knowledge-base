@@ -53,8 +53,8 @@ and one in a table does not meet the bound, so the walk leaves it as an ordinary
 **The causes are named without the compiler.** `cargo-cgp-wiring` builds each cause of this
 document. It asks its context for what it needs to know of the program, as [the compiler's
 context](../architecture.md#the-compilers-context) describes. Its own questions are how a path is
-spelled, how two segments of a key compare, which path a component registers, and which key a
-bound looks up in a namespace or in a table.
+spelled, which path a component registers, and which key a bound looks up in a namespace or in a
+table.
 
 ## Leads
 
@@ -120,14 +120,10 @@ These keys take another `help`, or none:
 - **A key holding a reference or a lifetime** gets no `help`, since the compiler erased the lifetime
   and the entry cannot be pasted as written
   (`tests/ui/checks/check-trait-failure/resolution/higher_ranked_descent.rs`).
-- **A near miss that lacks the segment of one of its component's parameters,** as
-  `@ComputerComponent.Shape` for a missing `@ComputerComponent.Area.Shape`, names the parameter and
-  the generic key in place of the near miss:
-  `` the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape` ``.
-  `key_segment_fix` leaves it out when the context keys the input under a concrete value at that
-  position, which the generic key would overlap. `concrete_position` finds such a position for each
-  wired key (`tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment.rs`,
-  `tests/ui/wiring/conflicting-wiring/dispatch_handler_key_without_code_segment_beside_concrete_code.rs`).
+- **A key without the segment of one of its component's parameters,** as
+  `@ComputerComponent.Shape` for a missing `@ComputerComponent.Area.Shape`, is named as an ordinary
+  near miss. No `help` writes the key with a generic segment, since that key can overlap another
+  entry (`tests/ui/checks/check-trait-failure/missing-wiring/short_key_beside_key_of_one_style.rs`).
 - **A fieldless variant's missing `Nil` entry** (`CGP-E113`) gets
   ``the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports``,
   before the wiring `help`.

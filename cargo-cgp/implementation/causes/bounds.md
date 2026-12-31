@@ -18,11 +18,11 @@ what an obligation on `UseDyn` holds, whether `#[derive_dyn]` generated a trait,
 associated type of a dispatched variant.
 
 **An associated type other than a field's `Value` is read by normalizing the projection,** so one
-query covers a `UseType<T>` wiring and a hand-written impl alike. The `abstract type` wording needs
-all three things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates, because it
-offers `UseType<T>` as the fix. The `Delegate` of an entry can mismatch in any table, the context's
-or a provider's own. The walk reports a mismatch only where the trait of the associated type holds.
-The entry is then there, and the lookup is no [dead-end](providers.md#leaves)
+query covers a `UseType<T>` wiring and a hand-written impl alike. The `abstract type` wording
+needs all three things [`#[cgp_type]`](../../../cgp/reference/macros/cgp_type.md) generates. The
+`Delegate` of an entry can mismatch in any table, the context's or a provider's own. The walk
+reports a mismatch only where the trait of the associated type holds. The entry is then there, and
+the lookup is no [dead-end](providers.md#leaves)
 (`tests/ui/checks/check-trait-failure/types/delegate_type_mismatch.rs`,
 `tests/ui/checks/check-trait-failure/types/provider_table_type_mismatch.rs`). An associated type
 that does not normalize reads as `_`. A required type that itself names an associated type keeps
@@ -54,17 +54,19 @@ The leads read as follows:
 | Ordinary bound | `CGP-E117` | `` the trait bound `f64: Eq` is not satisfied `` |
 | Unbounded type parameter | `CGP-E129` | `` the type parameter `Context` of `run` is not bounded by `CanGreet` `` |
 
-An associated type outside CGP reads `associated type` and carries no `help`, since no wiring entry
-fixes it (`tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.rs`).
+An associated type outside CGP reads `associated type`
+(`tests/ui/checks/check-trait-failure/types/plain_assoc_type_mismatch.rs`).
 
 ## Helps
 
-A mismatch of a CGP abstract type names both ways to reconcile the two sides, and a type parameter
-the bound to add. Of the ordinary bounds, only a `UseDyn` field's value has a `help`:
+A mismatch of an abstract type has no `help`, since its sentence states both types, and an entry
+by the component's key would conflict with a namespace that redirects the key
+(`tests/ui/checks/check-trait-failure/types/abstract_type_mismatch_wired_by_path.rs`). A type
+parameter's `help` names the bound to add. Of the ordinary bounds, only a `UseDyn` field's value
+has a `help`:
 
 | Case | `help` |
 | --- | --- |
-| Abstract-type mismatch (`CGP-E116`) | `` wire `ScalarTypeProviderComponent` to `UseType<f64>` in the wiring for `Rectangle`, or change the provider to work with `u32` `` |
 | `UseDyn` field's value (`CGP-E117`) | `` the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet` `` |
 | The same on a partial context | `` dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set `` |
 | Unbounded type parameter (`CGP-E129`) | `` add the bound `Context: CanGreet` to `run` `` |

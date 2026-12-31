@@ -103,8 +103,9 @@ carets. The code says which kind of conflict it is:
   `` `DefaultImpls1<ShowImplComponent>` wires type `String` twice ``.
 - **Two tables that overlap,** as `Wrapper<u64>` and `<T> Wrapper<T>`, read as one key that the
   later table wires twice, although each table has it once.
-- **For a path that lacks a segment,** the error at the check says which parameter is missing, and
-  how to write the key.
+- **For a path that lacks a segment,** the error at the check names the path that the lookup
+  reads, and the short key as a similar one. Comparing the two shows the parameter whose segment
+  is missing.
 
 These conflicts keep rustc's error:
 
