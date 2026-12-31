@@ -173,6 +173,10 @@ The other forms change one part each:
   the companion attributes, the step's trait and impl take the imports of `#[use_type]`, with the
   one that `#[handle_error]` adds, and the predicates of [`#[extend_where]`](extend_where.md). The
   others reach the step through the bound on the function's trait.
+- **A predicate of `#[extend_where]`** has to be stated again by code that is generic over the
+  step, which fails with an `E0277` without it. A [`#[cgp_builder]`](../macros/cgp_builder.md)
+  composite writes it in its `where` clause, as `where T: Into<u32>`. For a type of a module, it
+  names the record before the step, as `S: Into<<WithConfig as Amounts<S>>::Amount>`.
 
 The body names the builder traits by their paths, so a program that only calls steps does not
 import them. `App::builder()` and `.finalize_build()` need `HasBuilder` and `FinalizeBuild` in
