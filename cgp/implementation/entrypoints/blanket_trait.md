@@ -12,11 +12,16 @@ builder does not reach this macro. The two also differ in the order of the param
 context stands after those of the trait.
 
 **An associated type becomes a parameter of the impl,** because the macro cannot tell which
-supertrait fixes the type. The impl has the parameter `FooBar` with `type FooBar = FooBar;`, and
-the bound of the supertrait, such as `HasFooTypeAt<Bar, Foo = FooBar>`, fixes it. When no
-supertrait does, rustc reports the parameter (`E0207`).
+supertrait fixes the type. The impl has the parameter `__FooBarType__` with
+`type FooBar = __FooBarType__;`, and the bound of the supertrait, such as
+`HasFooTypeAt<Bar, Foo = __FooBarType__>`, fixes it. When no supertrait does, rustc reports the
+parameter (`E0207`).
 
-`RemoveSelfPathVisitor` first replaces each `Self::FooBar` in the whole trait, so that the
+**`assoc_type_param_ident` gives each type a reserved name of its own,** since the trait may have
+several. The name hides no trait or type that a bound uses. Its ending keeps a type called
+`Context` apart from the parameter `__Context__`.
+
+`AssocTypeParamsVisitor` first replaces each `Self::FooBar` in the whole trait, so that the
 supertraits, the bounds, the signatures, and the default bodies agree. It knows only this
 spelling, which is
 [an issue in the reference](../../reference/macros/blanket_trait.md#known-issues).

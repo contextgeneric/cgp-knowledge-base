@@ -2,13 +2,12 @@
 
 A macro moves a name that the program wrote to a place where the name means nothing, or something
 else. The compiler rejects it before it checks any bound, with "cannot find type" (`E0425` or
-`E0433`), "cannot find trait" (`E0405`), or "expected trait" (`E0404`). The caret is on the name,
-and nothing says that a macro moved it. `cargo-cgp` leaves these errors as they are.
+`E0433`) or "cannot find trait" (`E0405`). The caret is on the name, and nothing says that a macro
+moved it. `cargo-cgp` leaves these errors as they are.
 
 | Error on stable Rust | Mistake |
 | --- | --- |
 | `E0433` on `Db::Row`, or `E0425` on a bare `Db` | [a parameter of the impl in a signature](#a-parameter-of-the-impl-in-a-signature) |
-| `E0404`, "expected trait, found type parameter" | [a type named like its bound](#a-type-named-like-its-bound) |
 | `E0433`, "use of undeclared type `Box`" | [`Box` in a `no_std` crate](#box-in-a-no_std-crate) |
 | `E0425` in the turbofish of a magic method | [a turbofish type that a body declares](#a-turbofish-type-declared-in-a-handle_error-body) |
 | `E0405` in an attribute of a module, or `E0425` with `E0422` in an open import | [a trait or an alias that is not imported](#a-cgp_modules-attribute-trait-or-an-open-imports-alias) |
@@ -41,33 +40,6 @@ scope"
 [`#[use_type]`](../../reference/attributes/use_type.md). The context then fixes it, and every
 signature can name it. Or keep the type out of the signature.
 [Naming a type dependency](../../guides/naming-a-type-dependency.md) helps to choose.
-
-## A type named like its bound
-
-The impl that [`#[blanket_trait]`](../../reference/macros/blanket_trait.md) writes has a parameter
-with the name of the trait's associated type. It hides a trait of that name in the bound:
-
-```rust
-use std::error::Error;
-
-use cgp::core::macros::blanket_trait;
-
-pub trait HasCauseType {
-    type Cause;
-}
-
-#[blanket_trait]
-pub trait HasError: HasCauseType<Cause = Self::Error> {
-    type Error: Error; // in the generated impl, the bound names the impl's parameter
-}
-```
-
-The `E0404` reads "expected trait, found type parameter `Error`", although the program wrote no
-type parameter, and the trait alone would compile.
-
-**Write the bound by its path,** as `type Error: std::error::Error`, or name the two apart.
-`#[cgp_type]`, `#[cgp_getter]`, and `#[cgp_auto_getter]` accept such a type, since their impls name
-the parameter `__Type__`.
 
 ## `Box` in a `no_std` crate
 
