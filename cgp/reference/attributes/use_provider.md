@@ -18,8 +18,7 @@ wires, which is usually the outer one.
 
 The attribute stands below [`#[cgp_impl]`](../macros/cgp_impl.md),
 [`#[cgp_fn]`](../macros/cgp_fn.md), or [`#[cgp_module]`](../macros/cgp_module.md). On a module, it
-holds for every function, and its bound [cannot name a type of the
-module](../macros/cgp_module.md#known-issues):
+holds for every function:
 
 ```rust
 #[cgp_impl(new ScaledArea<Inner>)]

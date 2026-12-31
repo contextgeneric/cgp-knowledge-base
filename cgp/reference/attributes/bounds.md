@@ -47,8 +47,9 @@ pub mod wallets {
   implements nothing.
 - **A bound is a trait or a lifetime.** A `+` is refused with ``expected `,` ``, and `?Sized` is
   refused by the compiler. Several attributes on one type add their bounds.
-- **A bound may name an import,** as `#[bounds(PartialEq<Currency>)]`. A type of the module needs
-  [its context](../macros/cgp_module.md#known-issues), as `#[bounds(PartialEq<Other<Self>>)]`.
+- **A bound may name an import or a type of the module,** as `#[bounds(PartialEq<Currency>)]` or
+  `#[bounds(PartialEq<Quote>)]`. A definition that imports both types plainly can then compare
+  them. A private type of the module is refused by the compiler there (`E0446`).
 - **On a function or a private type,** the attribute is refused, since neither has an associated
   type.
 - **A type with parameters of its own** has to meet the bound for every argument. So the parameter
@@ -68,9 +69,10 @@ empty list declares nothing.
 
 ## Expansion
 
-The bounds go to the associated type, as `type Wallet: Clone;`. The impls of the module get a
-predicate on the type, as `Wallet<Self>: Clone`. For a type with parameters of its own, the impls
-get no predicate, since the parameter does not exist there.
+The bounds go to the associated type, as `type Wallet: Clone;`. A type of the module in a bound
+becomes its associated type, as `PartialEq<Self::Quote>`. The impls of the module get a predicate
+on the type, as `Wallet<Self>: Clone`. For a type with parameters of its own, the impls get no
+predicate, since the parameter does not exist there.
 
 ## Examples
 

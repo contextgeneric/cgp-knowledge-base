@@ -256,15 +256,19 @@ The macro adds no field and no bound to a type. The author writes these where a 
   [`#[generics]`](../attributes/generics.md#outlives-bounds) describes.
 - **`where Self: Sized`** on a function whose signature names a private type that has `Self` in
   it. Without the bound, the function fails with an `E0277`, "the size for values of type `Self`
-  cannot be known". A body that builds or reads the type needs no bound.
+  cannot be known". A body that builds or reads the type needs no bound. The same error comes when
+  such a type is the argument of an import, as `HasOut<Marker>.Out`, or stands in a bound of
+  `#[generics]`. Write `#[extend(Sized)]` on the module there.
 - **A derived trait on the context itself,** when the type holds a `PhantomData<Self>`. A derive
   asks every parameter for the trait, and the context is one there, so `#[derive(Clone)]` clones
   the type only for a context that has `Clone`.
 
 ### The name of a type in the module
 
-A bare name is enough in signatures, bodies, patterns, and other types of the module. In the
-places of the table, the macro does not see the name, and the compiler reads it as the alias
+A bare name is enough in signatures, bodies, patterns, the other types of the module, and the
+attributes of the module and its items, as in `#[handle_error(TransferError)]`. The macro adds the
+context there, so an attribute with `TransferError<Self>` has one argument too many (`E0107`). In
+the places of the table, the macro does not see the name, and the compiler reads it as the alias
 without its context. The errors are an `E0284`, "cannot infer type for type parameter `Context`",
 an `E0423`, or an `E0432`:
 
@@ -385,15 +389,6 @@ rename:
 
 ## Known issues
 
-- **A type of the module is unknown to some attributes.** Severity: medium. Confidence: confirmed.
-  `#[handle_error(TransferError)]`, a pin as `HasErrorType.{Error = TransferError}`, an argument
-  as `HasOut<Amount>.Out`, `#[use_provider(Inner: Calc<Amount>)]`, `#[impl_generics]`,
-  `#[generics]`, and `#[bounds(PartialEq<Other>)]` fail with an `E0107`, "missing generics for
-  type alias". Write the context there, as `TransferError<Self>`. `#[uses]`, `#[extend]`, and
-  `#[extend_where]` take the bare name. A bound on a type's own parameter, as
-  `struct Tagged<V: Into<Amount>>`, fails with both forms, so state it on the functions.
-  `trait_attributes` and `impl_attributes` in the macro's `item.rs` rewrite three attributes
-  alone.
 - **An unsized abstract type or parameter cannot stand in a type of the module.** Severity:
   medium. Confidence: confirmed. `pub struct Page { pub text: Box<Text> }` fails with an `E0277`
   for `type Text: ?Sized`, and so does `Box<T>` under `#[generics(T: ?Sized)]`, since the inner

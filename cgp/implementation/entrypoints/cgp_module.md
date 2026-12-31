@@ -39,19 +39,19 @@ The place decides between them, because the other names fail there:
 | an expression or a pattern | the inner item | the alias alone leaves its context open (`E0284`). A tuple struct has a constructor only under this name (`E0423` for the alias, `E0599` for the projection), and a private type has no projection |
 | a signature | the projection | a consumer that imports the type plainly holds the projection, and an alias in the signature does not match it (`E0308`) |
 | a private type in a signature | the alias | the trait has no such associated type (`E0220`) |
-| a bound on the traits | the projection | as for a signature. The bare name lacks its argument (`E0107`) |
+| a bound or an import on the traits | the projection | as for a signature. A consumer with a plain import cannot prove a bound over the alias (`E0277`) |
 | a predicate of an impl | the alias | the projection makes the impl depend on itself (`E0275`) |
-| the signature of a builder step | `<Self as Transfers>::Amount` | the step's trait lacks the associated type (`E0220`) |
+| the signature, imports, and parameters of a builder step | `<Self as Transfers>::Amount` | the step's trait lacks the associated type (`E0220`) |
 
 `RewriteModuleTypes` is one visitor for all of them, with a constructor for each place:
 
 | Constructor | Used on | Reads | Writes |
 | --- | --- | --- | --- |
 | `in_type_body` | the inner items, the types without parameters, and the aliases | `Amount` | the inner item |
-| `in_functions` | the functions, and the bounds on the traits | `Amount` | the projection, or the alias for a private type; the inner item in an expression or a pattern |
-| `in_impl_bounds` | the bounds that the author writes for the impls | `Amount` | the alias |
-| `in_lowered_impl_bounds` | the `where` clause of each finished impl | `Self::Amount` | the alias |
-| `in_step_signatures` | the signature of a builder step | `Self::Amount` | the qualified projection |
+| `in_functions` | the functions, and the attributes on the traits | `Amount` | the projection, or the alias for a private type; the inner item in an expression or a pattern |
+| `in_impl_bounds` | the attributes on the impls | `Amount` | the alias |
+| `in_lowered_impl_bounds` | the `where` clause of each finished impl, and the parameters of its associated types | `Self::Amount` | the alias |
+| `in_step_signatures` | the signature, imports, and parameters of a builder step | `Self::Amount` | the qualified projection |
 
 A type in a function's body is written as in a signature. There, the compiler knows that the
 projection and the alias are one type.
@@ -69,17 +69,25 @@ the argument's rewritten type, so it has the projection and has to be turned bac
 
 ### The attributes
 
-`trait_attributes` and `impl_attributes` in `item.rs` rewrite the types in the attributes of the
-module, and only in these:
+`complete_attributes` in `item.rs` rewrites the types in all attributes of the module. It runs
+twice, once with the projection for the traits and once with the alias for the impls:
 
-| Attribute | On the traits | On the impls |
-| --- | --- | --- |
-| `#[extend]`, `#[extend_where]` | the projection | the alias |
-| `#[uses]` | – | the alias |
+- **It runs before anything else reads an attribute,** apart from the checks and the names of the
+  imports. The functions turn the errors of `#[handle_error]` into bounds, and the aliases of the
+  module types resolve the imports, both from the form for the impls.
+- **A bound on the traits has to hold for a consumer that sees only `Self::Amount`.** This decides
+  the form of `#[extend]`, `#[extend_where]`, `#[generics]`, and `#[use_type]`, whose import adds a
+  bound to the traits.
 
-In every other attribute, a bare name stays as written and fails, which is
-[an issue in the reference](../../reference/macros/cgp_module.md#known-issues). A fix belongs in
-these two functions, and for `#[bounds]` in `assoc_type`.
+Three places outside the module's own attributes take the same two forms:
+
+- **`#[bounds]`, and the parameters of a type.** `assoc_type` writes the projection into the
+  associated type. The predicate that `#[bounds]` adds to the impls has the alias, and `to_impl`
+  turns the parameters back. A bound over the alias, as `type Tagged<V: Into<Amount<Self>>>`,
+  would fail on the signature of a function with `V: Into<Amount>` (`E0277`).
+- **The getter of `#[implicit]`,** which stands in the tokens of an attribute until the arguments
+  are parsed. `LoweredFunctions::lower` rewrites it after that.
+- **A builder step,** which repeats the imports and the parameters of the traits.
 
 ## The parameters of a type
 
@@ -160,6 +168,3 @@ there.
 ## What no test covers
 
 - **A module inside a function.** It works, and the form of the re-export depends on it.
-- **A module with `#[extend]`, `#[extend_where]`, `#[impl_generics]`, or `#[use_provider]` that
-  compiles.** A unit test has the rewrite of a predicate for the impls. The column on the traits
-  in the table of the attributes has none, and was tried by hand.
