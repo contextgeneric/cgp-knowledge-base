@@ -122,9 +122,11 @@ a `help` names the entry to write,
 `` wire `@app.GreeterComponent` to a provider in the wiring of `App` ``. When the context wires a
 likely slip of the key, such as a recased symbol or a doubled prefix segment, a near miss comes
 first: `` a similar key exists in the wiring of `App`: `@App.GreeterComponent` ``. When the joined
-namespace lacks the parent that routes the component, the message names the component, and the
-entry at the path where its key is a likely slip. It says nothing of the parent. The [cargo-cgp
-error-code catalog](../../../cargo-cgp/error-code.md) defines the codes.
+namespace does not inherit the one that routes the component, the message has the bare name, as
+`` missing wiring for `GreeterComponent` on `App` ``. It names the context's entry at the path
+only as a similar key, and only where the two differ by one segment. Nothing says that the
+namespace lacks a parent. The [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md)
+defines the codes.
 
 A provider can also ask a namespace for an entry by a bound of its own, as in
 `where Path!(@app.Label): AppNamespace<Self>`. Wiring the path on the context does not meet that

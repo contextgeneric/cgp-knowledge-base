@@ -94,7 +94,7 @@ carries, for its `help`, the statement that the context's wiring lacks. The deci
 `missing_route` reads the keys of the context's entries and the path that the component registers
 in `DefaultNamespace`. From these, `routing_hint` chooses the join
 (`tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`) or the `open`
-statement, and leaves out one that would conflict with the wiring:
+statement, and leaves out one that these facts show to conflict with the wiring:
 
 - **Beside an entry for every key,** both are left out. The join of another namespace is such an
   entry, and a context can join only one
@@ -105,6 +105,9 @@ statement, and leaves out one that would conflict with the wiring:
   redirects that key too. The component can be wired by its key or opened
   (`tests/ui/checks/unregistered-namespace-path/path_entry_beside_registered_key.rs`,
   `tests/ui/checks/unregistered-namespace-path/path_entry_beside_opened_component.rs`).
+
+The facts leave out the default providers of `DefaultNamespace`, so [one join that
+conflicts](../../issues/usability.md#wired-providers) is still offered.
 
 The `help` that adds the statement comes before the wiring one, and stays only when every route
 names the same statement:

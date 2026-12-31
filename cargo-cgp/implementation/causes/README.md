@@ -169,8 +169,8 @@ These premises hold in every domain:
   (`tests/ui/checks/check-trait-failure/fields/missing_field_beside_short_names.rs`). A key is
   similar when one of its segments differs in its case alone
   (`tests/ui/checks/check-trait-failure/missing-wiring/near_miss_component_key.rs`), when one
-  symbol segment is similar as a name is, or when it has one prefix segment more or fewer. Two
-  type segments that differ otherwise name two types, so they never count.
+  symbol segment is similar as a name is, or when it has one segment more or fewer, other than the
+  last. Two type segments that differ otherwise name two types, so they never count.
 - **The wiring of a context is that of its own instance.** A fix for `Store<u8>` reads the entries
   of `<T> Store<T>`, and none of `Store<u16>`, as [the reader of the
   entries](../typed-resolution/recognizers.md#the-entries-of-a-table) lists them. This holds for a
