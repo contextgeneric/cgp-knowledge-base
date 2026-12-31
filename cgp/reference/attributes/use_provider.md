@@ -18,7 +18,7 @@ wires, which is usually the outer one.
 
 The attribute stands below [`#[cgp_impl]`](../macros/cgp_impl.md),
 [`#[cgp_fn]`](../macros/cgp_fn.md), or [`#[cgp_module]`](../macros/cgp_module.md). On a module, it
-holds for every function:
+holds for every function. Here it stands on a provider:
 
 ```rust
 #[cgp_impl(new ScaledArea<Inner>)]

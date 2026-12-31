@@ -163,8 +163,9 @@ have one name. These reasons decide its form:
   CGP module called like the inner one. It would also break every CGP module inside a function
   (`E0432`), since `self::` starts at the module around the function.
 
-A path to an inner item takes the span of the name that the author wrote, so that an error stands
-there.
+In a path to an inner item, the added module name and its `::` take the span of the name that the
+author wrote. The nightly that `cargo-cgp` pins joins the spans of all these tokens, so an error
+on the path, such as a missing field, would otherwise stand on the macro.
 
 ## What no test covers
 
