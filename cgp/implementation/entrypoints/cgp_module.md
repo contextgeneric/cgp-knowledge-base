@@ -41,7 +41,7 @@ The place decides between them, because the other names fail there:
 | a private type in a signature | the alias | the trait has no such associated type (`E0220`) |
 | a bound or an import on the traits | the projection | as for a signature. A consumer with a plain import cannot prove a bound over the alias (`E0277`) |
 | a predicate of an impl | the alias | the projection makes the impl depend on itself (`E0275`) |
-| the signature, imports, and parameters of a builder step | `<Self as Transfers>::Amount` | the step's trait lacks the associated type (`E0220`) |
+| the signature, imports, parameters, and predicates of a builder step | `<Self as Transfers>::Amount` | the step's trait lacks the associated type (`E0220`) |
 
 `RewriteModuleTypes` is one visitor for all of them, with a constructor for each place:
 
@@ -51,7 +51,7 @@ The place decides between them, because the other names fail there:
 | `in_functions` | the functions, and the attributes on the traits | `Amount` | the projection, or the alias for a private type; the inner item in an expression or a pattern |
 | `in_impl_bounds` | the attributes on the impls | `Amount` | the alias |
 | `in_lowered_impl_bounds` | the `where` clause of each finished impl, and the parameters of its associated types | `Self::Amount` | the alias |
-| `in_step_signatures` | the signature, imports, and parameters of a builder step | `Self::Amount` | the qualified projection |
+| `in_step_signatures` | the signature, imports, parameters, and predicates of a builder step | `Self::Amount` | the qualified projection |
 
 A type in a function's body is written as in a signature. There, the compiler knows that the
 projection and the alias are one type.
@@ -87,7 +87,7 @@ Three places outside the module's own attributes take the same two forms:
   would fail on the signature of a function with `V: Into<Amount>` (`E0277`).
 - **The getter of `#[implicit]`,** which stands in the tokens of an attribute until the arguments
   are parsed. `LoweredFunctions::lower` rewrites it after that.
-- **A builder step,** which repeats the imports and the parameters of the traits.
+- **A builder step,** which repeats the imports, the parameters, and the predicates of the traits.
 
 ## The parameters of a type
 

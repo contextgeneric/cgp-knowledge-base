@@ -170,9 +170,9 @@ The other forms change one part each:
 - **The parameters of a generic function** go on both traits, so a step of `make_label<T>` is
   `BuildLabel<T>`. A parameter of `#[impl_generics]` stays with the function.
 - **Attributes such as `#[async_trait]`, `#[cfg]`, and `#[allow]`** go on the step's items too. Of
-  the companion attributes, the step's trait takes the imports of `#[use_type]` alone, with the
-  one that `#[handle_error]` adds. The others reach the step through the bound on the function's
-  trait.
+  the companion attributes, the step's trait and impl take the imports of `#[use_type]`, with the
+  one that `#[handle_error]` adds, and the predicates of [`#[extend_where]`](extend_where.md). The
+  others reach the step through the bound on the function's trait.
 
 The body names the builder traits by their paths, so a program that only calls steps does not
 import them. `App::builder()` and `.finalize_build()` need `HasBuilder` and `FinalizeBuild` in
@@ -265,13 +265,12 @@ step through its trait, as `BuildDatabase::build_database(App::builder())`. The 
   holds, and not `HasFieldMut`, so the error asks for `DerefMut` on the partial record. A fix
   would add that impl to `#[derive(BuildField)]`. Until then, let the step return its value, and
   change the field on the finished struct.
-- **`#[extend_where]` fails beside a step,** unless its predicate is on `Self`. Severity: medium.
-  Confidence: confirmed. The step's trait lacks the predicate, so `#[extend_where(T: Clone)]`
-  gives an `E0277` that asks for `T: Clone` on the predicate itself. Write the bound on a
-  parameter in the function's `where` clause, or, for a parameter of a module, in
-  `#[generics(T: Clone)]`. Write one on an imported type as
-  `#[extend(HasDatabaseType<Database: Clone>)]`. A fix gives `BuilderStepSource` the predicates,
-  in `builder_items.rs`.
+- **A step does not know a type that a supertrait declares.** Severity: low. Confidence:
+  confirmed. Under `#[extend(HasUnitType)]`, a function may name `Self::Unit` in its signature or in
+  `#[extend_where]`. Its step fails there with an `E0220`, "associated type `Unit` not found for
+  `Self`". Import the type with `#[use_type(HasUnitType.Unit)]` in place of `#[extend]`, which the
+  step repeats. A fix passes the bounds of `#[extend]` to `BuilderStepSource`, in
+  `builder_items.rs`.
 - **A `Result` in parentheses, or from a `$t:ty` fragment of `macro_rules!`,** is taken for a
   plain value. Severity: medium. Confidence: confirmed. The step then inserts the whole `Result`,
   and every call fails with an `E0599`. Write `Result<$t, String>` with the fragment inside. A fix

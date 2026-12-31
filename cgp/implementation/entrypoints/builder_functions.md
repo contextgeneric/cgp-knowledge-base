@@ -39,10 +39,11 @@ The receiver of the function decides how the step calls it and where the value g
 - **The value's type stands in a bound of the step's impl.** It can name only what the impl has in
   scope, which excludes an elided lifetime, and in a module also a parameter of the function
   itself.
-- **The step's trait takes the `#[use_type]` imports of the function and no other bound.**
-  `BuilderStepSource` has no place for the predicates of `#[extend_where]`, which is an [issue in
-  the reference](../../reference/attributes/builder.md#known-issues). A predicate on `Self` works,
-  since Rust takes it for a supertrait.
+- **The step repeats what the function's trait asks of its user.** The bound on the function's trait
+  implies only what that trait asks of `Self`. The step's trait and impl therefore take the
+  `#[use_type]` imports and the predicates of `#[extend_where]`. They leave out the bounds of
+  `#[extend]`, so a step does not know
+  [the types that a supertrait declares](../../reference/attributes/builder.md#known-issues).
 - **A marker is a supertrait of each generated trait,** such as `IsFieldBuilderStep<Tag>`. It
   holds for every type and adds no requirement. `cargo-cgp` recognizes a step by it, and learns
   the field, without a convention for names.
@@ -69,12 +70,12 @@ which brings two differences:
 
 - **A type of the module needs another name.** The function's signature has `Self::Report` for it,
   and the step's trait lacks that associated type. `RewriteModuleTypes::in_step_signatures`
-  therefore writes `<Self as Reports>::Report`, also in the imports and the `#[generics]` bounds
-  that the step repeats.
-- **The trait of the module is sometimes a supertrait of the step.** An argument, an import, or a
-  `#[generics]` bound with such a type needs `Self: Reports` in the step's trait (`E0277` without
-  it). So does the marker of a record step, which names the record. A field step's return type
-  does not need it, since the trait has `Self::Output` in that place.
+  therefore writes `<Self as Reports>::Report`, also in the imports, the `#[generics]` bounds, and
+  the predicates that the step repeats.
+- **The trait of the module is sometimes a supertrait of the step.** An argument, an import, a
+  `#[generics]` bound, or a predicate with such a type needs `Self: Reports` in the step's trait
+  (`E0277` without it). So does the marker of a record step, which names the record. A field
+  step's return type does not need it, since the trait has `Self::Output` in that place.
 
 The step takes the module's `#[generics]` without their defaults, and the `#[cfg]` of its
 function. Why it needs the fields of every function is in

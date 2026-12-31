@@ -356,9 +356,6 @@ from the one `where` clause:
   abstract types and parameters of `#[generics]` always works, as `pub report: Report<Ledger>`,
   since the partial record has the abstract types of its target.
 
-`#[extend_where]` on the module makes a step fail unless its predicate is on `Self`, which is [an
-issue of the step](../attributes/builder.md#known-issues).
-
 ## Rejected modules
 
 The macro refuses these with a message on the item:

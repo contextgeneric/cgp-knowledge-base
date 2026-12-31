@@ -45,8 +45,7 @@ subject, so it can bound a parameter, an associated type, or a borrow, as
 on the context alone.
 
 On a `#[cgp_module]`, the predicates go on both traits and both impls. Beside
-[`#[builder]`](builder.md), a predicate on anything but `Self` makes the step fail, which is
-[an issue of the step](builder.md#known-issues).
+[`#[builder]`](builder.md), they go on the trait and the impl of the step too.
 
 No other macro takes the attribute. A [`#[cgp_component]`](../macros/cgp_component.md) trait has a
 `where` clause of its own, which is part of the trait, and a
