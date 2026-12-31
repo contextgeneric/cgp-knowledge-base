@@ -28,7 +28,8 @@ do not and got the expected results.
 - **`BinarySubExpression` could be two implicit arguments**: only `BinaryOpToLisp` uses the getter
   trait, to read `left` and `right` from its `expr` argument, the case the [reading-context-fields
   guide](../../../cgp/guides/reading-context-fields.md#read-an-arguments-fields-with-a-source) gives
-  to `#[implicit(in expr)]`. The form needs `cgp` 0.9.0, and the crate depends on 0.8.0.
+  to `#[implicit(in expr)]`. The form needs `cgp` 0.9.0, which the
+  repository's `v0.9.0` branch takes by Git.
 - **The wrappers could use `UseDispatch`**: `DispatchEval` and `DispatchToLisp` call a matcher,
   and `UseDispatch` of `cgp` 0.9.0 would serve them in its place, with one name for owned and
   borrowed input. The wrapper itself has to stay, since the cycle remains.

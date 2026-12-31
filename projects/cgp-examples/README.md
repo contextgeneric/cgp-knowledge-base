@@ -11,8 +11,8 @@ describe them.
 - **Branch documented**: `main`
 - **Crates**: each is named after its directory, such as `cgp-example-transfer`, and all are at
   0.1.0 and unpublished
-- **Tracks**: `cgp` 0.8.0 from crates.io in the five subprojects, and `cgp`'s `v0.9.0` branch by Git
-  in the crates of the worked examples
+- **Tracks**: `cgp`'s `v0.9.0` branch by Git, on the repository's `v0.9.0` branch; `main` takes
+  `cgp` 0.8.0 from crates.io
 - **Status**: Demonstrations rather than libraries; see [Workspace gaps](#workspace-gaps)
 
 ## What it is
@@ -58,12 +58,11 @@ repository, taught as the [profile picture](../../examples/profile-picture.md) w
 
 ## Building
 
-The five subprojects take `cgp` and `cgp-error-anyhow` 0.8.0 from crates.io. The crates of the
-worked examples take `cgp` from its `v0.9.0` branch by Git, and `payment-import` takes its
-[error](../error/README.md) and [logging](../log/README.md) backends from `cgp-crates` in the same
-way. The lockfile pins each commit. The repository's
-[README](https://github.com/contextgeneric/cgp-examples/blob/main/README.md#building) has the
-patch for building the five against a local change to `cgp`.
+The workspace takes `cgp` from its `v0.9.0` branch by Git, and its [error](../error/README.md) and
+[logging](../log/README.md) backends from `cgp-crates` in the same way. The lockfile pins each
+commit. The repository's
+[README](https://github.com/contextgeneric/cgp-examples/blob/main/README.md#building) has the patch
+for building against a local change to `cgp`.
 
 The workspace needs stable Rust 1.90 or later, uses the 2024 edition, and pins 1.90 in
 `rust-toolchain.toml`, the same version as the workspace's `rust-version`. `cargo test --workspace`
