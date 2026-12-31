@@ -139,8 +139,9 @@ The one on the import is the one to fix. Its text tells the mistakes apart:
 | "missing generics for associated type" | no argument for a type with parameters of its own | the argument on the name, as `open Tagged<u32>` |
 | "associated type takes 0 lifetime arguments", or "0 generic arguments" | an argument that the type does not take | the name without it |
 
-rustc's `help:` for the omitted default adds the argument to the name, as `Tagged<u32, V>`, where
-it fails again.
+rustc's `help:` for the omitted default is wrong on each of its errors. On the import it adds the
+argument to the name, as `Tagged<u32, V>`, where it fails again, and on a pattern it leaves out the
+comma too, as `Tagged<u32V>`.
 [The import's limitations](../../reference/attributes/use_type_open.md#known-limitations) say why
 the default does not count.
 
