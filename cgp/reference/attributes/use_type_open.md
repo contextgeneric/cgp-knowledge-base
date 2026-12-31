@@ -169,3 +169,6 @@ that the import adds.
   the argument, as `Tags<u8>.{open Tagged<V>}`. `Tags.{open Tag}` works.
 - **A tuple pattern cannot skip its first fields.** `Pair(.., b)` fails with an `E0532`, since the
   number of fields is in the module. Write `Pair(_, b)`.
+- **An argument of an opened tuple struct takes no attribute.** `Pair(a, #[allow(unused)] b)` fails
+  with an `E0658`, since the argument becomes the value of a field. An attribute on the whole call
+  works.
