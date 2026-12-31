@@ -205,7 +205,7 @@ impl IsTypeComponent for scalar_type_provider::Scalar {}
 
 The short name is an alias, so both names are one type and serve in every place that takes a key.
 [`IsTypeComponent`](../traits/is_type_component.md) marks the key as that of an abstract type,
-which a `type` statement asks for. A key with parameters gives them to the alias and to the
+which a `type` statement requires. A key with parameters gives them to the alias and to the
 marker, as `pub type Value<Tag> = ValueTypeAtProviderComponent<Tag>;`.
 
 The module is public whatever the visibility of the trait. A module that lists its exports, as

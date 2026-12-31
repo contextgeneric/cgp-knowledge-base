@@ -93,7 +93,7 @@ delegate_and_check_components! {
 An abstract type with one type parameter passes the check at `()`, since `UseType` serves every
 argument. Name the parameters where the trait has several of them, or a lifetime.
 
-On a wrong key, the check fails beside the statement's own error, both at the key.
+A wrong key fails the check as well, so the key gets more errors than the statement's own.
 
 ### Entries without a check
 

@@ -14,7 +14,7 @@ With it, the compiler refuses the name in the statement.
 
 ## Definition
 
-The trait is empty, and its attribute words the error:
+The trait is empty, and its attribute gives the text of the error:
 
 ```rust
 #[diagnostic::on_unimplemented(
@@ -36,8 +36,8 @@ meets the bound of the abstract type. Nothing checks the promise. These keys hav
   `cgp-type` writes it by hand.
 - **A key that you mark yourself,** as the example below does.
 
-The statement asks for the marker in [a bound on its first
-impl](../macros/delegate_components.md#expansion). An entry with `:` does not ask for it.
+The statement requires the marker by [a bound on its first
+impl](../macros/delegate_components.md#expansion). An entry with `:` does not require it.
 
 ## Examples
 

@@ -31,9 +31,9 @@ new form of entry works in both, once it lowers to the flat entry.
 **The guard of a `type` statement is a field of the entry,** and not a bound in its generics,
 since those go onto both impls of a table. With the bound on both, the compiler reports a wrong
 key twice. `merge_guarded_generics` adds it to the impl that holds the `Delegate`, for a table and
-for a namespace. The guard asks the `component` of the evaluated key: the key itself, or the first
-type of a path. Under `open`, the last segment is an argument of the trait, as `u32` in
-`@Label.u32`. A path without a type leaves nothing to ask, so the macro refuses it.
+for a namespace. The guard bounds the `component` of the evaluated key: the key itself, or the
+first type of a path. Under `open`, the last segment is an argument of the trait, as `u32` in
+`@Label.u32`. A path without a type has nothing to bound, so the macro refuses it.
 
 **A wrong key that names a parameter passes the guard.** Rust does not check a bound of an impl
 that depends on its parameters, and the impl then never applies. This is [a known

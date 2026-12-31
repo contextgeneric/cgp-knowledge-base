@@ -155,10 +155,10 @@ The right side is any sized type, and can use the parameters of the table and of
 **Any other key is refused.** The compiler asks whether the key implements
 [`IsTypeComponent`](../traits/is_type_component.md), and marks the name when it does not. When
 `std::fmt::Error` is imported in place of the short name, the statement fails with
-`` `std::fmt::Error` is not the key of an abstract type ``. In a path, the first type is asked, as
-`Label` in `@Label.u32`. [A key of the wrong
-kind](../../errors/wiring/unresolved-wiring-name.md#a-type-statement-for-another-key) has the
-error, and [one case](#known-limitations) is not refused.
+`` `std::fmt::Error` is not the key of an abstract type ``. In a path, the first type has to
+implement it, as `Label` in `@Label.u32`. [A `type` statement for another
+key](../../errors/wiring/unresolved-wiring-name.md#a-type-statement-for-another-key) shows the
+error. [A wrong key that names a parameter](#known-limitations) is not refused.
 
 These mistakes are easy to make:
 
@@ -173,8 +173,8 @@ These mistakes are easy to make:
   exists (`E0425`). The parameter is declared in front, as `type <T> Value<T> = Vec<T>;`.
 - **A dot in place of `::`.** In a path, a dot separates the segments, and `::` stays inside one.
   `@app.size.depth_type_provider.Depth` compiles as another path, which nothing reads.
-- **A path that begins with a type,** as `@MyApp.Error`. The compiler asks `MyApp`, and refuses it.
-  Such a path keeps the entry, `@MyApp.Error: UseType<String>`.
+- **A path that begins with a type,** as `@MyApp.Error`. The first type is then `MyApp`, which is
+  not the key of an abstract type. Such a path keeps the entry, `@MyApp.Error: UseType<String>`.
 
 ### Dispatching per type with `open`
 

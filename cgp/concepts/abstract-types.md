@@ -106,9 +106,9 @@ how `UseField` supplies a value-level getter. The
 [`#[use_type]`](../reference/attributes/use_type.md) attribute has a similar name and another
 purpose: it imports an abstract type into a definition, which can then write the bare name.
 
-**The same word therefore names two things.** Under `#[use_type]`, `Scalar` is the abstract type
-in a signature. Imported from `scalar_type_provider`, it is the key in a wiring table. Import the
-short name only where a context is wired. In a module that has both, name the key by its path, as
+**The same word names two things.** Under `#[use_type]`, `Scalar` is the abstract type in a
+signature. Imported from `scalar_type_provider`, it is the key in a wiring table. Import the short
+name only where a context is wired. In a module that has both, name the key by its path, as
 `type scalar_type_provider::Scalar = f64;`. [The key and its short
 name](../reference/macros/cgp_type.md#the-key-and-its-short-name) shows what goes wrong otherwise.
 

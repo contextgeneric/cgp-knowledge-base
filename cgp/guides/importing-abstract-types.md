@@ -68,8 +68,8 @@ This trait compiles. Its method returns `ErrorTypeProviderComponent` as the erro
 with the right import then fails with an `E0053`, "expected `ErrorTypeProviderComponent`, found
 associated type". rust-analyzer's Quick Fix offers this import for an unknown `Error`, beside the
 types of the standard library, and rustc offers the short name of a key from the same crate. The
-module's name in the path tells it apart. Add `#[use_type(HasErrorType.Error)]` instead, and
-import the short name only in the module that wires the context.
+path shows the module's name, which identifies the key. Add `#[use_type(HasErrorType.Error)]`
+instead, and import the short name only in the module that wires the context.
 
 ## Import a foreign abstract type with `in Context`
 

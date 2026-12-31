@@ -1,12 +1,13 @@
 # Unresolved wiring name
 
-A `delegate_components!` entry names something that does not exist where the wiring is written (a
-component not in scope, a key guessed from a trait's name or misspelled, a provider never
-declared, a type in an `@`-path never declared) or a consumer trait where a component belongs, a
-`type` statement names something else than the key of an abstract type, or a provider header
-derives a component that is not in scope there. The compiler reports the name itself (`E0425`
-"cannot find type", `E0782` "expected a type, found a trait", or `E0277` "is not the key of an
-abstract type"), with suggestions that do not fit wiring.
+A name in the wiring is not what its position takes. A `delegate_components!` entry names
+something that does not exist where the wiring is written (a component not in scope, a key guessed
+from a trait's name or misspelled, a provider never declared, a type in an `@`-path never
+declared), or a consumer trait where a component belongs. A `type` statement names something else
+than the key of an abstract type. A provider header derives a component that is not in scope
+there. The compiler reports the name itself (`E0425` "cannot find type", `E0782` "expected a type,
+found a trait", or `E0277` "is not the key of an abstract type"), with suggestions that do not fit
+wiring.
 
 ## What triggers it
 

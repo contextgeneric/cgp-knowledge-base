@@ -256,7 +256,7 @@ it stale.
 - [is_provider_for.md](cgp/reference/traits/is_provider_for.md) — the marker supertrait that surfaces
   a provider's missing dependency by name.
 - [is_type_component.md](cgp/reference/traits/is_type_component.md) — the marker of an abstract
-  type's key, which a `type` statement in a wiring table asks for.
+  type's key, which a `type` statement in a wiring table requires.
 - [log_value.md](cgp/reference/traits/log_value.md) — `LogValue`, the trait of every log field
   value, with `LogPrimitive`, `LogAny`, and the `LogDisplay`, `LogDebug`, and `LogOption` wrappers.
 - [map_type.md](cgp/reference/traits/map_type.md) — the present/absent/void type-mapping markers and

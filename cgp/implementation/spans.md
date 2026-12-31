@@ -53,7 +53,7 @@ to the last. With the generated ones at the end of `Error`, it marks `Error` alo
 holds no word that an editor could look up. At the place of `Error` itself, go-to-definition on
 the key would offer `IsTypeComponent` too.
 
-`place_after` gives this place. It asks the compiler's own `Span::end`, so `cgp-macro-core` links
+`place_after` gives this place. It calls the compiler's own `Span::end`, so `cgp-macro-core` links
 `proc_macro`. Outside a macro, as in the unit tests, the function returns the fallback that its
 caller names.
 
