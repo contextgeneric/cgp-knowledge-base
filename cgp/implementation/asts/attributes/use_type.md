@@ -119,12 +119,15 @@ leaves a pattern with a `..` before another element, `Pair(.., b)`, as it is.
 path. It joins the places of the path's names, of each `::`, and of the `<` and the `>`. One token
 with the macro's place moves the error to the macro, and one from the attribute moves it to the
 attribute. `place_at` therefore sets the place of all these tokens, and keeps the scope of each
-name. The arguments keep their own places. The braces that replace a tuple struct's parentheses
-get the place of the parentheses, since an error on the whole expression needs it. The index of
-each field, as the `0` of `{ 0: a }`, gets the place of its argument or pattern, so an error on a
-surplus one (`E0560`, `E0026`) stands there. A wrong import is reported at each literal and
-pattern too, since the alias's name stands there. No test checks the places, because `proc-macro2`
-cannot read them outside a macro.
+name. The arguments keep their own places. A wrong import is reported at each literal and pattern
+too, since the alias's name stands there.
+
+The form that replaces a tuple struct takes further places from the author. Its braces get the
+place of the parentheses, since an error on the whole expression needs it. The index of each
+field, as the `0` of `{ 0: a }`, gets the place of its argument or pattern, so an error on a
+surplus one (`E0560`, `E0026`) stands there.
+
+No test checks the places, because `proc-macro2` cannot read them outside a macro.
 
 The struct expression that replaces a call of a tuple struct keeps the attributes of the call. An
 attribute on one argument ends up on the value of a field, where Rust refuses it with an `E0658`.
