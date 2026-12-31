@@ -30,8 +30,12 @@ expressions and statements, and these positions need a rule of their own:
 - **A nested item:** it has a `Self` and a `self` of its own, so neither visitor enters it.
 - **A path:** `log::info!` and `crate::raise_error!` name other macros, and stay as written.
 
-**The new expression has none of the attributes of the old one.** A `#[cfg]` on a call therefore
-[has no effect](../../../reference/attributes/handle_error.md#known-limitations).
+**The new expression takes the attributes of the old one,** through `replace_expr`, after its spans
+are set. Rust then judges each attribute as on a plain call, and the macro needs no rule for a
+`#[cfg]`. `syn` has no accessor for the attributes of every form, so the function lists the forms
+that the visitors read and write. A visitor that writes another form has to add it there, or the
+attributes are lost without an error. The bound of a call under a `#[cfg]`
+[stays](../../../reference/attributes/handle_error.md#known-limitations).
 
 ### Refused calls
 
