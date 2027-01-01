@@ -133,7 +133,8 @@ class](../../errors/data/extensible-data.md#the-raw-diagnostic) has the messages
   `UpdateField::<Symbol!("port"), IsOptional>::update_field(builder, PhantomData, None)`. With
   `IsNothing` and `()` in place of `IsOptional` and `None`, the field is unset as in a strict
   builder, and `build_field` takes it. In this way, an optional builder can become a strict one, one
-  field at a time.
+  field at a time. A [`TransformMap`](map_type.md#the-transforms) of your own does it for all fields
+  at once.
 - **A complete record** becomes an optional builder with `record.into_builder().to_optional()`.
 
 A conversion that neither end has, such as one that takes defaults from elsewhere, is a
