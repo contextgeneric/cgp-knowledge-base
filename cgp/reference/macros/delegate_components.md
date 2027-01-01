@@ -135,23 +135,10 @@ The statement means the same as the entry `ErrorTypeProviderComponent: UseType<a
 with [`UseType`](../providers/use_type.md) as the provider. Use the entry for any other provider,
 such as one of an error backend, and in the body of a `for` loop.
 
-Several contexts can share their types through an [aggregate
-provider](../../concepts/aggregate-providers.md) that holds the statements:
-
-```rust
-delegate_components! {
-    new AppTypes {
-        type Width = u32;
-        type Height = u32;
-    }
-}
-
-delegate_components! {
-    App {
-        [Width, Height]: AppTypes,
-    }
-}
-```
+To share types between contexts, put the statements into a bundle and forward [a prefix of the
+types](../../guides/namespaces-and-prefixes.md#sharing-abstract-types-under-a-prefix) to it, as
+`@app.types: AppTypes`. For types without a prefix, the context names the keys in a list, as
+`[Width, Height]: AppTypes`.
 
 **The left side is a [key](#keys) of any form,** by its short name, its full name, or a path of its
 module:

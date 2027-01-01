@@ -73,6 +73,10 @@ delegate_components! {
 }
 ```
 
+Where the types have [a common
+prefix](namespaces-and-prefixes.md#sharing-abstract-types-under-a-prefix), one entry for the prefix
+takes the place of the list, as `@app.types: AppTypes`.
+
 `Amount<AppTypes>` and `Amount<App>` are one type here, so a function that reads `balance` as the
 context's own `Amount` accepts the field. A module type that mentions `Self`, as one with a field
 `fn(&Self) -> bool`, holds the context itself. The two then differ, and a function that expects the

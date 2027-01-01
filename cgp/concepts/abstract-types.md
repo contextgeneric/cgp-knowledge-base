@@ -97,6 +97,11 @@ trait imports the same `Error`, so errors pass between components without a conv
 binds it once, as `type Error = anyhow::Error;`, and [modular error
 handling](modular-error-handling.md) builds on it.
 
+Contexts that make the same choices share them too. The types are registered under a common prefix,
+and each context [forwards the
+prefix](../guides/namespaces-and-prefixes.md#sharing-abstract-types-under-a-prefix) to one bundle
+that binds them.
+
 A context can also [name its own abstract type in a field](../guides/abstract-types-in-fields.md),
 where two cases overflow in the compiler.
 

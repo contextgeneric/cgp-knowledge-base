@@ -7,6 +7,7 @@ the application needs:
 | Situation | Step |
 | --- | --- |
 | A table has so many components that a reader needs groups | [path prefixes](#path-prefixes) |
+| Contexts share their abstract types | [a prefix for the types](#sharing-abstract-types-under-a-prefix) |
 | Contexts combine whole groups of providers, such as one core with production or test extras | [bundles behind a path](#forwarding-a-path-to-a-bundle) |
 | Two or more contexts share most of their wiring | [a namespace](#a-namespace-for-shared-wiring) |
 | A provider should carry its own wiring, in an application of one crate | [`#[default_impl]`](#registering-a-provider-with-default_impl) |
@@ -131,6 +132,49 @@ A bundle whose keys are paths needs the `namespace` line, as `PostgresCoreCompon
 whose keys are component names, such as `PostgresUserComponents`, does not.
 [Aggregate providers behind namespace paths](../concepts/aggregate-providers.md#aggregate-providers-behind-namespace-paths)
 has the reason, and the error without the line.
+
+### Sharing abstract types under a prefix
+
+Contexts that choose the same types share them in the same way. Register the abstract types under a
+common prefix, bind them in one bundle, and forward the prefix to it:
+
+```rust
+#[cgp_type]
+#[prefix(@app.types in DefaultNamespace)]
+pub trait HasUserIdType {
+    type UserId;
+}
+
+#[cgp_type]
+#[prefix(@app.types in DefaultNamespace)]
+pub trait HasQuantityType {
+    type Quantity;
+}
+
+delegate_components! {
+    new AppTypes {
+        type user_id_type_provider::UserId = String;
+        type quantity_type_provider::Quantity = u64;
+    }
+}
+
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @app.types: AppTypes,
+    }
+}
+```
+
+A further type under the prefix needs a statement in `AppTypes`, and no change to any context. The
+entry covers longer prefixes too, such as `@app.types.finance`. The bundle is keyed by the short
+names, so it needs no `namespace` line.
+
+**A context that forwards the prefix takes every type from the bundle.** A statement of its own for
+one of them, as `type @app.types.Quantity = u32;`, conflicts with the entry (`E0119`). Give types
+that contexts choose apart a prefix of their own, as `@app.types.finance`, and forward each of the
+longer prefixes in place of `@app.types`.
 
 ## A namespace for shared wiring
 
