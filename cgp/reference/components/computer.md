@@ -288,7 +288,8 @@ The futures need an executor to run, which CGP leaves to the application.
 - **A call by path is ambiguous where both traits are imported.** A context that wires
   `ComputerComponent` implements `Computer` as well as `CanCompute`, so
   `App::compute(&App, PhantomData::<()>, 21)` fails with
-  [`E0034`](../macros/cgp_component.md#calls-by-path) in a module that imports both. The same
-  holds for every member of the family, and for a call on a provider, as `Double::compute(…)`.
-  Write `App.compute(…)` or `<App as CanCompute<(), u64>>::compute(…)`, or import only one of the
-  traits. Another name for each provider's method would avoid it.
+  [`E0034`](../macros/cgp_component.md#calls-by-path) in a module that imports both. The same holds
+  for every member of the family. A call on a provider fails too, as `Double::compute(…)`, when the
+  provider would also serve itself as the context. One that reads a field, for example, does not,
+  and the call compiles. Write `App.compute(…)` or `<App as CanCompute<(), u64>>::compute(…)`, or
+  import only one of the traits. Another name for each provider's method would avoid it.

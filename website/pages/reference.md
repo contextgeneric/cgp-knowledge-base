@@ -42,10 +42,12 @@ when a page is added or split.
 - **The sidebar's order** is the order of the table.
 - **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
   `checking/`, `runtime-choice/`, `enum-dispatch/`, `namespaces/`, `error-handling/`, `logging/`,
-  `extensible-data/`, and `type-level/` have the form of the guide.** They are the examples for
-  `handlers/`. The code of a group page is in `tests/reference/`, in a file with the name of the
-  group, such as `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`,
-  because the addresses of an earlier order have a directory `components/` there.
+  `extensible-data/`, and `type-level/` have the form of the guide, and so have the group page of
+  `handlers/` and its `components/`.** They are the examples for the rest of `handlers/`. The code
+  of a group page is in `tests/reference/`, in a file with the name of the group, such as
+  `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`, because the
+  addresses of an earlier order have a directory `components/` there. That of
+  `handlers/components/` is in `handler_components.rs`.
 - **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
   `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
   one has a fixture `cgp_component_errors_*` that fails when the macro starts to accept it.
@@ -97,6 +99,14 @@ when a page is added or split.
   page of `CanDowncastFields` has the downcast of a borrowed enum.
 - **`Trim` is the example of `extensible-data/maps/`,** which trims every field of a `Contact`. Its
   page has the table of the four markers, which the pages of `MapType` and `TransformMap` link.
+- **The reading of a weather station is the example of `handlers/`.** The group page chains three
+  functions, `parse_celsius`, `to_fahrenheit`, and `show_degrees`, and owns the choice between a
+  handler and a component of one's own. In `handlers/components/`, the group page has the provider
+  `Calibrate` of a `Station`, which reads a field. It owns the table of the components with their
+  calls, the promotion for each kind of provider, and the codes that name several computations. The
+  page of `#[cgp_computer]` owns the components that a function serves, and that of `ComputerRef`
+  the limits of a borrowed input. The runners share the task `CleanCache`, and the page of
+  `HasRuntime` has a clock.
 - **The pages of `UseDelegate` and `#[derive_delegate]` are for existing code.** The first shows how
   to replace a nested table with `open`, and the second the keys and the wrappers.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
@@ -184,14 +194,15 @@ moves.
 
 ## What is owed
 
-- **The pages have the form of v0.8.0,** apart from those in the directories that [have the form of
-  the guide](#the-directories). Each of the others explains its construct in six sections, often
-  with a long overview before the code, and repeats what its neighbours say. The guide asks for 15
-  [group pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
-  pages](../writing-guides/reference.md#the-construct-page). Each other group has only a first page
-  that lists its constructs, apart from `handlers/monads/`, which has the earlier overview of the
-  monad providers. The earlier overviews are in the website's history, below `docs/reference/` at
-  the commit before the move, for the facts that a group page needs.
+- **The pages have the form of v0.8.0,** apart from those in the directories that
+  [have the form of the guide](#the-directories). Each of the others explains its construct in six
+  sections, often with a long overview before the code, and repeats what its neighbours say. The
+  guide asks for 15 [group pages](../writing-guides/reference.md#the-group-page) and about 210 short
+  [construct pages](../writing-guides/reference.md#the-construct-page). The combinators and the
+  dispatch combinators of `handlers/` have only a first page that lists their constructs, and
+  `handlers/monads/` has the earlier overview of the monad providers. The earlier overviews are in
+  the website's history, below `docs/reference/` at the commit before the move, for the facts that a
+  group page needs.
 - **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
   yet.
 - **Some constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:**

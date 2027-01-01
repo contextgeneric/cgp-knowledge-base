@@ -228,6 +228,9 @@ introducing another domain:
   - **Two applications,** `Server` and `Cli`, wire different libraries behind the function. A piece
     on the choice between libraries uses this one, as the [draft for application
     developers](formats.md#a-post-for-application-developers) does.
+- **Weather station:** steps turn the text of a temperature reading into a line for a display, and a
+  `Station` corrects each reading by an offset of its own. A chain needs several small steps, of
+  which one can fail and the others cannot. The examples above have one operation each.
 
 Give each page group one main example, so that one scenario does not carry the whole site. A page
 takes another example where its idea needs one, and its record says why:
@@ -240,6 +243,7 @@ takes another example where its idea needs one, and its record says why:
 | Every page on errors and logging | Port parser |
 | Every page on a provider chosen at runtime | Configured notifier |
 | The pages on modules | The `Amount` of the [payment import](../examples/payment-import.md) |
+| The reference on handlers | Weather station |
 | The pages on data, builders, and dispatch on enums | The [shapes](../examples/extensible-shapes.md) and an `App` built field by field |
 
 Use the verified code of the programs that [examples/](../examples/README.md) lists, and of the
