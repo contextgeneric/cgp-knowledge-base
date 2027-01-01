@@ -304,7 +304,9 @@ construct's name can find it. Its *Looking for a name you don't see?* table rout
 
 **Completeness is an obligation:** every construct the `cgp` crate exports has a page or a named
 place in one, and its group page links it. A construct added to the library gets its page, its row
-on the group page, and the link from its rustdoc in the same change as its internal document.
+on the group page, and the link from its rustdoc in the same change as its internal document. An
+attribute that another macro reads has no rustdoc of its own, so the rustdoc of that macro links its
+page. An item without a page links the one that explains it.
 
 ## Checking a draft
 
