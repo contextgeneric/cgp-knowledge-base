@@ -281,9 +281,12 @@ block takes no new code.
   consumer trait. An error route that raises its own `String` through `DebugError`, and a recursive
   data type whose providers go through the context again, close the same kind of loop. So do two
   namespaces that inherit from each other, where the `help` does not apply.
-- **Fix:** wire a provider that does not need the consumer trait that it provides. Without a
-  provider's name in the `help`, the loop closes inside a higher-order provider, so look at its
-  inner provider, which can be a default `UseContext`.
+- **Fix:** wire a provider that does not need the consumer trait that it provides. A `help` without
+  a provider's name can have these reasons:
+  - **The loop closes inside a higher-order provider.** Look at its inner provider, which can be a
+    default `UseContext`.
+  - **The component, or one that it needs, is wired twice,** which a `[CGP-E010]` also says. At
+    least one of the two entries loops, so keep one that does not.
 - **More:** [wiring cycle](../cgp/errors/wiring/wiring-cycle.md),
   [namespace inheritance cycle](../cgp/errors/wiring/namespace-inheritance-cycle.md), and
   [lookups that never end](implementation/typed-resolution/endless-lookups.md) for how the tool

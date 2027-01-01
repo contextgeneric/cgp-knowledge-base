@@ -18,7 +18,7 @@ suggestions of rustc often do not fit wiring.
 | `E0107` or `E0726` at the trait in a provider's header, or `E0277` on `UnitArea: IsProviderFor<AreaKey, __Context__>` | [a provider header with another key](#a-provider-header-with-another-key) |
 
 **Fix the name before you read another error of the same context.** An unresolved key or provider
-can give [an overflow or a false cycle](#errors-that-follow) at a call or a check.
+can also give [an overflow](#errors-that-follow) where the context is used.
 
 ## A key that is not in scope
 
@@ -249,18 +249,19 @@ and has the attribute to write in its `help`.
 
 ## Errors that follow
 
-Under the nightly of `cargo-cgp`, an unresolved name can also make a call or a check overflow
-(`E0275`), because the compiler cannot resolve the entry. Both errors go once the name resolves:
+Under the nightly of `cargo-cgp`, an unresolved name can also make a use of the context overflow
+(`E0275`), because the compiler cannot resolve the entry. Both errors go once the name resolves. The
+overflow can be on the component of the entry, or on one whose provider requires it:
 
-- **The component of the entry itself:** the tool drops the overflow. It keeps one that can be a
-  cycle of its own, where another entry or a joined namespace can wire the component. It also keeps
-  one after a name [that it does not read](#names-that-keep-the-error-of-rustc).
-- **A component whose provider requires that one:** the tool prints a false `[CGP-E020]` at a call,
-  and sometimes at a check. It says that the wiring leads back to itself, and asks for another
-  provider. An example is a missing import for `type Error = String;`, which gives it at each call
-  of a component that uses the error type. After a provider that is not declared, the plain `E0275`
-  stays. [The tool's
-  issues](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) have the case.
+- **At a method call on the context and at a check,** the tool leaves the overflow out, so the error
+  on the name stands alone.
+- **At another use,** such as `run(&App)` for a function with a bound, rustc's overflow on a
+  component that requires the other one stays. So does one on the abstract type itself, as
+  `<App as HasErrorType>::Error == _` after a missing import for `type Error = String;`. [The tool's
+  issues](../../../cargo-cgp/issues/usability.md#names-in-the-wiring) have the cases.
+
+A `[CGP-E020]` or a `[CGP-E021]` beside the error on a name is [a mistake of its
+own](wiring-cycle.md), since the lookup of that component loops or grows whatever the name is.
 
 ## Names that keep the error of rustc
 

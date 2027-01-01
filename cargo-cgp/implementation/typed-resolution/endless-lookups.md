@@ -14,7 +14,7 @@ Each result records how the walk below its node ended (`SubResult.end`):
 
 | `WalkEnd` | What the walk met | What the tool says of an `E0275` |
 | --- | --- | --- |
-| `Complete` | each branch ran to a cause, or to nothing that it can report | rustc's error stays |
+| `Complete` | each branch ran to a cause, or to nothing that it can report | rustc's error stays, or goes when it [follows from another error](#an-overflow-at-a-caret) |
 | `GivenUp` | a limit of the walk, without a sign that the lookup grows | rustc's error stays, with its advice to raise the recursion limit |
 | `Cut`, `Growing` | requirements that only get larger | `[CGP-E021]` |
 | `Cut`, `Cycle` | a requirement that it is already below | `[CGP-E020]` |
@@ -175,17 +175,34 @@ These points belong to the second rule:
 
 ## An overflow at a caret
 
-**An `E0275` is worded by why the lookup never resolves, which its text does not say.**
-`explain_overflow` finds a requirement at the caret and walks it for its end alone:
+**An `E0275` is treated by its reason, which its text does not say.** With the next-generation
+solver, rustc writes the same message for a lookup that loops and for one that has two possible
+answers, as beside a key that does not resolve. `explain_overflow` finds a requirement at the caret
+and walks it for the reason alone:
 
 - **At a check**, it is the requirement of the entry.
 - **At a method call**, it is that of the consumer trait that the overflow's requirement names,
-  among the traits that have the called method. The two are compared by the trait's last name,
-  also where rustc writes the trait with its module
-  (`tests/ui/wiring/wiring-cycle/use_context_cycle_call_module_trait.rs`), so [two traits of one
-  name](../../issues/usability.md#cycles-and-long-lookups) are not told apart.
+  among the traits that have the called method. The two are compared by the path of the trait as
+  rustc prints it, which has the module where two traits share a name
+  (`tests/ui/wiring/wiring-cycle/cycle_of_one_of_two_same_named_traits.rs`).
 
-A cut then changes the diagnostic in these places:
+`SubResult::overflow_reason` gives the reason, and the first that applies decides:
+
+1. **A cut: the lookup never resolves** (`OverflowReason::NeverResolves`). This comes first, so a
+   real cycle beside an unresolved name keeps its message
+   (`tests/ui/wiring/wiring-cycle/cycle_beside_unresolved_key.rs`).
+2. **A complete walk without a cause, of which a branch [ended at a `{type
+   error}`](walk.md#ending-a-branch-early): the overflow follows from that error**
+   (`OverflowReason::FollowsFromError`). The resolver drops it, since the compiler makes such a type
+   only once it has an error to report
+   (`tests/ui/wiring/unresolved-wiring-name/required_component_key_misspelled.rs`). A mistake behind
+   that type shows once the name is right.
+3. **Anything else gives no reason,** and rustc's words stay.
+
+For the component of the unresolved entry itself, [a stage drops the
+overflow](../reshapes/wiring-names.md#what-an-entry-leaves-open) before this walk runs.
+
+A cut changes the diagnostic in these places:
 
 - **The headline** keeps the trait of a call as rustc wrote it, and takes that of a check from
   [the name map](../reshapes/text-rewrite.md#component-markers). Where the map cannot tell two
@@ -196,18 +213,17 @@ A cut then changes the diagnostic in these places:
 - **The note on the generated `__Check…` trait goes,** and so does rustc's advice to raise the
   recursion limit, which no limit satisfies.
 
-**rustc's words stay in every other case:**
+**rustc's words stay in these cases:**
 
-- The walk was given up, or ran to its end. Where it ended at a bound, the evaluation of the bound
-  overflowed itself, and a root cause cannot state that truly
+- The walk was given up, or ran to its end at a cause. Where it ended at a bound, the evaluation
+  of the bound overflowed itself, and a root cause cannot state that truly
   (`tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`). For that reason the
   resolver takes no `E0275`.
 - The check carries a generic parameter, whose wiring the walk cannot read
   (`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`).
-- The overflow follows from a name that does not resolve, whose `{type error}` [ends the
-  branch](walk.md#ending-a-branch-early) (`tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs`).
-  When the name is a wiring entry's, the emitter drops the overflow as [that entry's
-  consequence](../reshapes/wiring-names.md#what-an-entry-leaves-open).
+- The caret is at another use of the trait, or at a method call whose receiver the tool cannot
+  type. [Beside an unresolved name](../../issues/usability.md#names-in-the-wiring), rustc's words
+  then stay as well.
 
 ## Known issues
 

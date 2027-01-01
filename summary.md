@@ -750,7 +750,7 @@ it stale.
   every terminal unmet bound, and the class that a walk gives its diagnostic.
 - [typed-resolution/endless-lookups.md](cargo-cgp/implementation/typed-resolution/endless-lookups.md)
   — the guards that stop the walk in a cycle or a lookup that grows, the provider that is blamed,
-  and the wording of a wiring overflow.
+  and the reasons of an overflow.
 - [causes/README.md](cargo-cgp/implementation/causes/README.md) — what ends a branch of the walk,
   the domains of causes, the order of the cases, and the rules on every `help`.
 - [causes/providers.md](cargo-cgp/implementation/causes/providers.md) — a wired type that is not a provider or

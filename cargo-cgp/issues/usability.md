@@ -280,10 +280,6 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   not help. The tool compares a trait object as a whole, so it does not [see the
   growth](../implementation/typed-resolution/endless-lookups.md#the-signs-of-growth). The same
   lookup over `fn(T)` gets the `[CGP-E021]`. No fixture shows it.
-- **An overflow at a call of a method that two traits of one name have:** the tool takes the one
-  that is defined first. Where `second::CanGreet` loops and `first::CanGreet` is wired well,
-  rustc's error stays. Where both loop, the headline names the second trait, and the `help` asks
-  to replace the provider of the first. No fixture shows it.
 - **An overflow at a check of a component that is named like one of CGP's own,** such as `Runner`,
   `Handler`, or `Logger`: rustc's `E0275` stays, since its text has the marker's bare name, and
   [the name map](../implementation/reshapes/text-rewrite.md#component-markers) then knows two
@@ -294,21 +290,6 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   and the type of the field depend on each other. [The guide on abstract types in
   fields](../../cgp/guides/abstract-types-in-fields.md) has the rule and the ways around. No fixture
   shows it.
-- **A false cycle beside a key that does not resolve:** a call or a check gets a false
-  `[CGP-E020]` beside the right error on the name. It says that the wiring leads back to itself, and
-  its `help` asks for another provider, although the present one is right. The unresolved key can
-  stand for any key, so the compiler finds two entries for the component that is called and chooses
-  neither. The walk follows the open provider until it meets it again. An example is a context with
-  `type Error = String;`, without the import of the short name, and a provider that uses the error
-  type. A key that is not imported, a misspelled one, and a misspelled `use` of one all show it. So
-  does a provider that requires `CanShow<u8>` and `CanShow<u16>` beside `@ShowerComponent.Missing`,
-  in a table without an entry for `u16`, also at a check. A call of a component that does not need
-  the missing entry compiles apart from the name. The false error goes once the name resolves. No
-  fixture shows it.
-- **A real cycle beside a key that does not resolve:** it gets the same words as the false one, so
-  its `help` does not name the provider that closes it
-  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). A lookup that
-  grows gets a `[CGP-E020]` there in place of its `[CGP-E021]`. No fixture shows the second one.
 
 ## Wiring conflicts
 
@@ -430,22 +411,18 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
 - **A call of a component without an entry, beside a key that does not resolve:** the key can stand
   for any key, so the compiler does not settle a lookup in that table. rustc's `E0599` stays, which
   names the provider of the unresolved entry and a type error
-  (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`). With an
-  entry for the component, the [cause is hidden](hidden-root-cause.md#open-cases).
-- **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows
-  from an entry, for each type that the entry is for. Where another entry, or a joined namespace,
-  can wire the component for one of these types, it keeps the overflow on each instance. It does
-  not tell the types apart, so an overflow on `Shop<u8>` stays beside an entry of `Shop<u32>`
-  (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). An overflow
-  also stays after a key or a provider that the entry names through a module, as
-  `parts::GreetHallo`, and after a type inside a provider's arguments
-  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`). An entry keyed by a
-  type or by an `@`-path records no component, so a call through it keeps its overflow too
-  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`). So does a call
-  after a misspelled `use` of the key, which rustc reports at the import. A call whose
-  signature has an abstract type with an unresolved key, as `type Error = String;` without the
-  import, leaves an overflow on `<App as HasErrorType>::Error == _`, beside [the false
-  cycle](#cycles-and-long-lookups). No fixture shows these two.
+  (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
+- **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows from
+  the name at a method call and at an entry of `check_components!`. At another use, it stays when it
+  is about a component whose provider requires the one of the name, or when the entry has the name
+  in a form that [the tool does not
+  record](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open). Examples of such
+  uses are `run(&App)` for a function with a bound, a method call on a field, a call of a
+  `#[cgp_fn]`, a `where` clause, a call by path, and an entry of `#[check_providers]`. No fixture
+  shows these. A call whose signature has
+  an abstract type with an unresolved key, as `type Error = String;` without the import, leaves an
+  overflow on `<App as HasErrorType>::Error == _`
+  (`tests/ui/wiring/unresolved-wiring-name/type_statement_not_imported_called.rs`).
 - **A cycle hidden by an undeclared provider:** a context wires one component twice, once with a
   provider that is not declared, and the other entry leads back to itself. The tool drops the
   overflow as the consequence of the first entry, so the cycle shows only once the entries no longer
@@ -628,6 +605,13 @@ simplest repair is often to leave the error to rustc.
   name in two blocks of one function or in two `const _` items. The same happens to an enum that
   derives `ExtractField` alone, and so lacks `HasFields` too. It shows once the derive's error is
   fixed (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`).
+- **A repeat of rustc's that stays or goes by another error:** rustc reports a name that does not
+  resolve twice when it is nested in a wiring value, as `UseDelegate<Missing>`. The tool [merges the
+  two](../implementation/emitter/merging.md#errors-that-rustc-repeats) only when the program also
+  has an error after name resolution that no stage takes. Without one, both show
+  (`tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`). For a wrong name
+  that two calls of one macro write, the merge names the first call alone. No fixture shows the
+  second one.
 - **Two definitions that one macro writes:** they share a place in the source, so the report on one
   speaks of the other. A `[CGP-E036]` for two providers names the first alone
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`). A

@@ -153,13 +153,12 @@ When the last provider of such a lookup lacks a field, nothing in the output nam
 Another is that of a cycle through a plain trait bound on another context, whose blanket impl the
 tool does not follow, as in
 [`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs).
-An overflow can also follow from an unresolved name in the context's wiring, and the earlier error
-on the name is then the one to fix. It is an `E0425`, or an `E0433` for a module or a crate in a
-path. A real cycle beside such a name still gets its `[CGP-E020]`
-([`type_error_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs)).
-A call or a check can also get [a false
-`[CGP-E020]`](unresolved-wiring-name.md#errors-that-follow) beside such a
-name, although the wiring does not have a cycle.
+An overflow can also [follow from an unresolved name](unresolved-wiring-name.md#errors-that-follow)
+in the context's wiring, and the earlier error on the name is then the one to fix. It is an `E0425`,
+or an `E0432` or `E0433` for an import, a module, or a crate. At a call and at a check, the tool
+leaves such an overflow out. A real cycle beside the name still gets its `[CGP-E020]`, with the
+provider that closes it
+([`cycle_beside_unresolved_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_unresolved_key.rs)).
 
 A cycle beside another mistake gives way to that mistake. In
 [`mutual_cycle_with_cause`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs)

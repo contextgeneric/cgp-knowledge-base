@@ -121,8 +121,8 @@ The gate excludes these shapes, and each exclusion prevents a false or fatal res
 - **A coherence conflict (`E0119`)** can name `HasField`, but two overlapping impls leave no bound
   unmet. A walk would therefore invent a missing-impl cause
   (`tests/ui/wiring/conflicting-wiring/deref_has_field_conflict.rs`).
-- **An `E0275` overflow** is explained only by the reason a walk was cut: a cycle, or a lookup
-  that grows. [An overflow at a caret](endless-lookups.md#an-overflow-at-a-caret) has a walk of
+- **An `E0275` overflow** is explained only by a cycle, by a lookup that grows, or by an earlier
+  error on a type. [An overflow at a caret](endless-lookups.md#an-overflow-at-a-caret) has a walk of
   its own. Where that walk ends at a bound, the evaluation of the bound overflowed itself, which
   no root cause states truly.
 - **A `?`-operator error** is about `Try` on the call's result, not about the call's bounds.

@@ -182,15 +182,19 @@ requirement is recorded before the name is judged. A value that is declared else
 a component to import, keeps its own report, and the overflow is dropped all the same
 (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`).
 
-**The pass records only the component of the key itself.** It does not record a component whose
-provider requires that one, so the overflow on such a component stays. The walk then cannot read the
-entry of the called component either, since the unresolved key answers the same lookup. It follows
-an open provider, and reports [a false
-cycle](../../issues/usability.md#cycles-and-long-lookups).
+**What the pass does not record is left to the walk.** At a method call and at a check, [the walk
+behind an overflow](../typed-resolution/endless-lookups.md#an-overflow-at-a-caret) ends at the
+unresolved type, and the overflow is dropped there. These are the cases:
 
-**A name is found only where it is the whole key or value, or a type in an `@`-path.** The
-overflow after `parts::GreetHallo` or `GreetTwice<GreetHallo>` therefore stays
-(`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
+- **A component whose provider requires that of the key**
+  (`tests/ui/wiring/unresolved-wiring-name/required_component_key_misspelled.rs`).
+- **A name that is not the whole key or value, nor a type in an `@`-path,** as `parts::GreetHallo`
+  or `GreetTwice<GreetHallo>`
+  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
+- **An entry keyed by a type or by an `@`-path**
+  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`).
+
+At any other use, [such an overflow stays](../../issues/usability.md#names-in-the-wiring).
 
 **A key records the component that it means:** the one of its own name, or of the consumer trait
 that it was guessed from, or with the closest name
@@ -201,7 +205,8 @@ the key's name counts (`tests/ui/wiring/unresolved-wiring-name/component_keys_un
 **A context with parameters stands for each of its instances,** so an entry of `App<T>` explains
 an overflow on `App<u32>`. Only the text of the overflow names the context, so its type is
 compared with the entry's as a text, by the comparison that a bound with parameters has
-([trait misuse](trait-misuse.md)). An entry of `App<Vec<T>>` therefore leaves one on `App<u32>`
+([trait misuse](trait-misuse.md)). An entry of `App<Vec<T>>` therefore does not explain one on
+`App<u32>`
 (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs`).
 
 **Another entry of the context can wire the same component,** and an overflow can then be a cycle
@@ -212,7 +217,9 @@ plan has to leave it out:
   (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). An entry
   that names the key by a type alias counts too
   (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_alias.rs`).
-- **For some instances,** the context stands for itself alone, as the entry writes it. Two
+- **For some instances,** the context stands for itself alone, as the entry writes it. The walk
+  drops the overflow on another instance, as `Shop<u8>` beside an entry of `Shop<u32>`
+  (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). Two
   contexts count as sharing an instance when the compiler's quick comparison cannot rule it out. A
   joined namespace counts for every key, since the reader does not ask whether it holds this one
   (`tests/ui/wiring/unresolved-wiring-name/names_on_generic_contexts_beside_cycles.rs`).

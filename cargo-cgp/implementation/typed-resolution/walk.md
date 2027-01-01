@@ -68,6 +68,35 @@ These rules matter past a flat wiring:
   unifies. Solving binds it, so the sibling clause that leads to the cause is not dropped as
   inference-laden.
 
+## An entry beside an unresolved one
+
+**Beside an entry whose key does not resolve, the walk reads the provider that the program wired.**
+The solver leaves the provider open there, since the unresolved key fits every look-up. CGP's
+delegation blanket takes any provider, so a walk that follows an open one comes back to the same
+requirement, which reads as a cycle that the wiring does not have. `delegate_beside_error` therefore
+finds the provider before the walk reads the bounds of an impl:
+
+- **An entry that resolves gives its provider,** the one with the most special header where several
+  fit. The walk then finds what that provider lacks
+  (`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`), or the cycle
+  that it closes (`tests/ui/wiring/wiring-cycle/cycle_beside_unresolved_key.rs`).
+- **No such entry gives a provider:** the bound gets a `{type error}`, which [ends the
+  branch](#ending-a-branch-early). An entry can fit and still give none. Examples are a joined
+  namespace that lacks the key
+  (`tests/ui/wiring/unresolved-wiring-name/joined_namespace_beside_misspelled_key.rs`), and a
+  forwarded key that the other table lacks.
+
+Two forms of bound name the provider of a look-up, and both are filled in. The delegation blanket
+and `RedirectLookup` have it as `<Table as DelegateComponent<Key>>::Delegate`. The impl that
+`#[derive_delegate]` writes has it as `Delegate = D`, for a parameter `D`
+(`tests/ui/wiring/unresolved-wiring-name/nested_table_key_not_declared_called.rs`). Without an
+unresolved entry in the program, nothing is filled in.
+
+**An open provider can also come from two entries for one component.** Both keys resolve, so this
+rule does not apply. In the programs that were tried, rustc reported an overflow there only when one
+of the two entries loops. The walk cuts at the open provider, and the `[CGP-E020]` is right, without
+the name of a provider. No fixture shows it.
+
 ## Recovering a later pipeline stage
 
 A later stage of a pipeline is the case most likely to lose a real cause. A composition such as
@@ -306,12 +335,15 @@ The walk does not descend an obligation holding a `{type error}`. Such a type un
 so following it could only invent a cause or a loop, and the earlier error is the one to fix
 (`tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs`).
 
+The result remembers such an end (`SubResult.unresolved`), also where it is kept in the cache, since
+[an overflow](endless-lookups.md#an-overflow-at-a-caret) can follow from the earlier error.
+
 **A look-up without an answer ends its branch without a cause.** An entry whose key does not resolve
 has a `{type error}` for its key, which can stand for any key. The solver then finds two entries for
 a component that the context wires, and answers neither yes nor no. The walk reports a missing entry
-only where the answer is a no, so rustc's own error on the call stays beside the one on the key
-(`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`). A component
-without an entry holds there by the unresolved one, and the walk does not reach its look-up
+only where the answer is a no. It still reaches the provider of a wired component, [by the bound
+beside the look-up](#an-entry-beside-an-unresolved-one). A component without an entry holds there by
+the unresolved one, and the walk does not reach its look-up
 (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
 
 **Guards stop a branch whose lookup never ends,** or whose end is too far away. [Lookups that

@@ -123,6 +123,11 @@ places. It leaves out the item that an incremental compilation marks each span w
 repeat can come from two items. That is why CI also runs `implicit_conflicting_types` with
 `CARGO_INCREMENTAL=1`.
 
+The emitter learns that a crate uses CGP from the first diagnostic after name resolution that no
+stage claims, also where the resolver's step drops it. Without such a diagnostic, nothing is merged,
+so [a repeat can stay or go by another
+error](../../issues/usability.md#errors-that-are-lost-or-repeated).
+
 The merged block stands at the earlier one's position. It is written as the block that says more, or
 the earlier on a tie, so the fuller notes survive whichever arrived first. A caret the earlier block
 does not cover is kept, labelled, so no location is lost. A crate without CGP keeps both

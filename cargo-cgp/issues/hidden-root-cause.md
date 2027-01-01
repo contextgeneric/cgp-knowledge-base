@@ -32,14 +32,6 @@ reads by the type of the receiver alone:
   Where one trait alone declares the method, the call-site anchor does ask to wire `Guard`. No
   fixture shows that one.
 
-One is a call beside another mistake:
-
-- **A wired component beside a key that does not resolve:** the key can stand for any key, so the
-  compiler does not settle a lookup in that table. The tool keeps rustc's `E0599`, which asks for
-  `IsProviderFor` on the context. The missing field shows once the key is right
-  (`tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key.rs`,
-  `tests/ui/wiring/unresolved-wiring-name/wired_component_beside_unresolved_key_in_generic_context.rs`).
-
 One is a `#[cgp_auto_dispatch]` call:
 
 - **An async method's future that is not `Send`:** on the pinned nightly, rustc's `E0277` names
