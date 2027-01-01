@@ -160,7 +160,9 @@ raises a message as an error holding its text and wraps with its text, dispatchi
 [architecture](../../projects/error/architecture.md#kind-dispatch-in-the-raise-role) explains, and
 the aggregate forwards the calls with a context to it. On a context wired with `UseAnyhowError`,
 `parse_port("80a")` fails with `invalid port "80a": invalid digit found in string` under `{:#}`. A
-context whose error is a `String` serves the message through `DisplayError`. A context that opens
+context whose error is a `String` serves the message through `DisplayError`. One whose error is an
+enum serves it through `RaiseFrom`, with an `impl From<FormattedArguments<'_>>` for the enum, and
+wires `DiscardDetail` as the wrapper when the enum has no place for a detail. A context that opens
 its raiser component gives the message an entry of its own, since an opened raiser looks up every
 source type in its table.
 

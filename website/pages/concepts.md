@@ -160,10 +160,16 @@ decision guide that uses tables.
 
 ### Abstract types
 
+- **The page starts from generic functions with a parameter,** and says what the parameters get
+  wrong: each signature offers a choice that the program makes once.
 - **Sharing a type choice does not make every provider accept it.** A provider restricted to one
   concrete type cannot serve a context that chooses another.
-- **A type in a public signature stays in the interface.** Only a type used inside the
-  implementation can stay out of it.
+- **It shows one table of types for several applications,** under the prefix `@app.types`, as the
+  author recommends. The group page of the reference has the rules on which prefix to choose.
+- **A field of the context can name its abstract type,** with the two cases that fail with `E0275`.
+  A compile-fail fixture holds the first.
+- **The name of the key is the group page's subject.** The page only says that the `Scalar` of a
+  table is not the type.
 
 ### Application builders
 
@@ -204,41 +210,42 @@ decision guide that uses tables.
 
 ### Implicit arguments
 
+- **The page starts from the argument,** and shows `HasField` and `PhantomData` only in *What the
+  macro writes*, as the form that the macro replaces.
+- **An owned argument copies its field,** and `CloneField` clones it. The page prefers a borrow
+  where the body only reads the value.
 - **The requirement is a matching `HasField` implementation,** by the field's name and type.
-- **An owned argument and a borrowed one are read differently,** and the page prefers a borrow where
-  the body only reads the value.
-- **Two getters keep cases of their own:** a named getter trait, for access that must be an
-  interface, and a wireable getter, for a field that differs per context.
+- **Getter traits get one paragraph,** and the group page on fields has the full list of their
+  cases.
+- ***What it costs* keeps its anchor,** which the comparison on dynamic dispatch links.
 
 ### Modular error handling
 
-- **Reusable code reports a failure, and the context selects its representation.** Construction and
-  wrapping are configurable, while propagation stays ordinary `Result` and `?`.
-- **The parser is a `#[cgp_fn(CanParsePort)]` blanket trait.** It runs on a string context with a
-  provider per source type, then on a domain-error enum whose `From` conversions keep the parse
-  error.
-- **`CanParseConfigPort` shows wrapping and transitive dependencies,** and the page says that
-  neither context wires a wrapper yet.
-- **Formatting an error loses its source structure.**
+- **The page opens with one application and `anyhow`.** An application with an enum comes after it,
+  because the choice of the type is the page's subject. `parse_port` is the same function in both.
+- **The enum keeps the source error,** and a formatting provider loses it, which the limits say.
+- **`CanRaiseError` appears as what `#[handle_error]` writes,** on a function without a receiver.
+  One with a receiver calls the component that passes the context, which the page says with
+  `WithBatch`.
+- **Reusable code reports a failure, and the context selects its representation.** Propagation stays
+  ordinary `Result` and `?`.
 - **An application-specific raiser serves unrelated domain failures,** which a source type alone
   cannot tell apart.
-- **The conversion requirements, and the separate checks of raising and wrapping, stay** when the
-  types or backends change.
 
 ### Namespaces
 
+- **The page starts from two tables that differ in one entry,** and moves the rest into a namespace.
 - **An inherited route differs from a bound destination.** Joining a namespace generates a
   forwarding impl for every key it answers, so a direct entry for a bound key overlaps it with
   `E0119`, the [override-conflict](../../cgp/errors/wiring/namespace-override-conflict.md) class.
-  Only an unbound path is open to a context, which is why the page teaches namespace design as *what
-  varies?*.
-- **Inherited components need explicit checks.**
-- **The prefix examples use `#[prefix(@app in AppNamespace)]`,** whose route the macro completes
-  with the marker.
-- ***Registering from the component's side*** shows a namespace as a table written from the key's
-  side, checked with `cargo cgp expand`.
-- ***Presets and per-type dispatch*** shows a shorter path key overlapping a longer one with
-  `E0119`.
+  The page therefore teaches which entries to share and which to leave open.
+- **The prefix examples use `#[prefix(@app in DefaultNamespace)]`,** and the shared entries are in a
+  namespace that inherits it, `AppDefaults`.
+- **A crate adds an entry for its own component to any namespace,** and entries for a path only in a
+  namespace of its own. The page shows the impl behind an entry, checked with `cargo cgp expand`.
+- **`open` on a component with a prefix fails with `E0119`,** and so does a shorter path beside a
+  longer one. Fixtures hold both.
+- **Three headings have explicit ids,** since posts and other pages link them.
 
 ### Modular logging
 
@@ -347,9 +354,9 @@ decision guide that uses tables.
 
 ## What is owed
 
-- 18 of the 19 pages from v0.8.0 open on the tag line in place of their own subject, which [the
-  guide](../writing-guides/explanation.md#the-page-shape) rules out. Each of the 19 has a cost
-  section, and many state CGP's general costs again.
+- Most of the 15 pages that v0.9.0 has not rewritten open on the tag line in place of their own
+  subject, which [the guide](../writing-guides/explanation.md#the-page-shape) rules out. Each of the
+  15 has a cost section, and many state CGP's general costs again.
 - *Bypassing coherence* opens its cost section on wiring that must be read and maintained, which is
   a cost of CGP in general.
 - *Consumer and provider traits* says that every wired call is static, without the exception for a
@@ -357,8 +364,5 @@ decision guide that uses tables.
 - *Modularity Hierarchy* does not say that most CGP code has the application shape. Its rows for an
   enum and for `dyn Trait` predate `#[derive_dispatch]` and `#[derive_dyn]`, which
   [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp) now weighs.
-- *Implicit arguments* says that an owned argument clones its field. It copies the field in v0.9.0,
-  and `CloneField` clones it.
-- *Modular error handling* raises and wraps by hand, without `#[handle_error]`, and *Extensible
-  records* and *Dispatching* do not cover builder functions or `UseDispatch`.
+- *Extensible records* and *Dispatching* do not cover builder functions or `UseDispatch`.
 - *Monadic handlers* and *Dispatching* use the monads' v0.8.0 names, such as `ErrMonadic`.
