@@ -53,6 +53,9 @@ The page helps a reader assess each part of the project. It has these parts, in 
 
 ## What is owed
 
+- **The core library.** The page, and the index of the AI section, say that the author writes the
+  library almost entirely by hand. They take the policy's present wording, that AI agents assist
+  with the implementation.
 - **The commit records.** The page says that commits name the model in `Co-Authored-By` trailers.
   Newer commits open with a model marker instead, as
   [ai-disclosure.md](../../communication-strategy/ai-disclosure.md#the-core-library) says.

@@ -35,8 +35,8 @@ Assess each artifact through these questions:
   interface requires the author's judgment about what it should do; checking an implementation
   against that design answers a different question.
 
-These criteria explain the range from agent-written documentation to a largely hand-written core
-library.
+These criteria explain the range from agent-written documentation to a core library whose design is
+the author's own.
 
 ## The four levels
 
@@ -85,19 +85,18 @@ using agents extensively in the test suite.
 
 ### The core library
 
-The author designs every CGP construct and interface, and writes the core library almost entirely by
-hand. This is the code users import, so the disclosure must distinguish design ownership from
+The author designs every CGP construct and interface, and AI agents assist with the implementation.
+This is the code users import, so the disclosure must distinguish design ownership from
 implementation assistance.
 
-AI assists with correctness checks, quality review, and proc-macro implementation. The author sets
-the design and directs and reviews the implementation work. Say both: he decides what CGP's
-constructs mean, and agents sometimes help implement them.
+The assistance covers the implementation, correctness checks, and quality review. The author sets
+the design and directs and reviews the work. Say both: he decides what CGP's constructs mean, and
+agents help implement them.
 
-Avoid the unqualified claim that the library is entirely hand-written. The `cgp` history records AI
-co-authorship on proc-macro work, in `Co-Authored-By` trailers on older commits and a model marker
-on newer ones. Those records are useful disclosure, but a trailer or marker alone does not
-distinguish design from implementation or establish how much review occurred. Describe those
-responsibilities directly.
+Do not claim that the library is written by hand. The `cgp` history records the assistance, in
+`Co-Authored-By` trailers on older commits and a model marker on newer ones. Those records are
+useful disclosure, but a trailer or marker alone does not distinguish design from implementation or
+establish how much review occurred. Describe those responsibilities directly.
 
 ## The knowledge base behind the first level
 
