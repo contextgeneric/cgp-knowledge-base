@@ -68,6 +68,10 @@ at `IsVoid`, for [`Void`](../macros/sum.md#the-end-of-a-sum), and for `Infallibl
 
 `finalize_extract_result` therefore also unwraps a `Result<T, Infallible>`.
 
+Code that names the enum can end without either call. rustc sees that the last remainder has no
+value, so `let Ok(rect) = remainder.extract_field(...);` compiles. Generic code does not know the
+type of the remainder, and needs a bound, such as `Remainder: FinalizeExtract`.
+
 ## Calls that are rejected
 
 Each wrong call fails to compile.

@@ -62,7 +62,9 @@ single attempt, `.ok()` drops it.
 
 **A borrowed enum can be narrowed too,** into an enum that holds references. `value.extractor_ref()`
 gives an extractor over borrowed payloads, and `value.extractor_mut()` one over mutable ones, as the
-[examples](#examples) show. The other three calls consume their value.
+[examples](#examples) show. A variant without fields has a borrowed payload too. The target holds it
+as `Quit(&'a Nil)`, and a bare `Quit` there is an `E0271`. The other three calls consume their
+value.
 
 **`build_from` moves every field of the source.** It never leaves one out. A field of the target
 that the source lacks stays unset, for another `build_from`, a `build_field`, or

@@ -36,19 +36,16 @@ when a page is added or split.
 | `error-handling/` | 18 |
 | `logging/` | 12 |
 | `handlers/`, in `components/` (15), `combinators/` (13), `dispatch/` (11), and `monads/` (7) | 46 |
-| `extensible-data/`, in `shapes/` (14), `builder-functions/` (4), `builder-traits/` (7), `optional-fields/` (8), `extraction/` (7), `casts/` (4), and `maps/` (7) | 51 |
+| `extensible-data/`, in `shapes/` (14), `builder-functions/` (4), `builder-traits/` (7), `optional-fields/` (8), `extraction/` (7), `casts/` (4), and `maps/` (5) | 49 |
 | `type-level/` | 14 |
 
 - **The sidebar's order** is the order of the table.
 - **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
   `checking/`, `runtime-choice/`, `enum-dispatch/`, `namespaces/`, `error-handling/`, `logging/`,
-  `extensible-data/shapes/`, `extensible-data/builder-functions/`,
-  `extensible-data/builder-traits/`, `extensible-data/optional-fields/`, and `type-level/` have
-  the form of the guide,** and so has the page of `extensible-data/` itself. They are the examples
-  for the other groups. The code of a group page is in `tests/reference/`, in a file with the name
-  of the group, such as `runtime_choice.rs`. That of `components/` is in
-  `components_and_providers.rs`, because the addresses of an earlier order have a directory
-  `components/` there.
+  `extensible-data/`, and `type-level/` have the form of the guide.** They are the examples for
+  `handlers/`. The code of a group page is in `tests/reference/`, in a file with the name of the
+  group, such as `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`,
+  because the addresses of an earlier order have a directory `components/` there.
 - **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
   `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
   one has a fixture `cgp_component_errors_*` that fails when the macro starts to accept it.
@@ -92,6 +89,14 @@ when a page is added or split.
   between the two kinds of builder. The page of `UpdateField` has the table of the three states.
   The page of `FinalizeBuild` has the choice between the three ends of a build, and that of
   `FinalizeOptional` the type `MissingField`.
+- **`bail` is the example of `extensible-data/extraction/`,** which handles the variant `Failed` of
+  any enum and returns the rest. Its page owns the rest of a match, the choice between the three
+  ways to start one, and the errors that several of its pages have.
+- **`handle` is the example of `extensible-data/casts/`,** which sends an `Event` to a handler for
+  the keyboard or the mouse. Its page owns the difference between an upcast and a downcast, and the
+  page of `CanDowncastFields` has the downcast of a borrowed enum.
+- **`Trim` is the example of `extensible-data/maps/`,** which trims every field of a `Contact`. Its
+  page has the table of the four markers, which the pages of `MapType` and `TransformMap` link.
 - **The pages of `UseDelegate` and `#[derive_delegate]` are for existing code.** The first shows how
   to replace a nested table with `open`, and the second the keys and the wrappers.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
@@ -192,5 +197,4 @@ moves.
 - **Some constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:**
   `PromoteTryProducer` and `MonadLayer`, which the rustdoc already links.
 - **The pages for what v0.9.0 changes describe v0.8.0.** They use the monads' old names, for
-  example. `append_product`, `concat_product`, `contains_value`, and `lift_value` are the pages of
-  traits that v0.9.0 removes.
+  example. `contains_value` and `lift_value` are the pages of traits that v0.9.0 removes.

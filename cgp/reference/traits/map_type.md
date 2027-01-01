@@ -136,7 +136,8 @@ transform.
   which no impl exists (`E0277`).
 - **The fields are changed from the last to the first,** which matters for a transform with an
   effect.
-- **A missing impl gives two errors.** Without the impl from `IsPresent`, a builder with `port`
-  set gives first an `E0271` on `UpdateField`, which misleads, and then
-  "`FillFallback: TransformMap<IsPresent, IsPresent, u16>` is not satisfied" (`E0277`). The second
-  is the cause, and names the field by its type.
+- **A missing impl is an `E0277`,** which names the field by its type. Without the impl from
+  `IsPresent`, `local` fails with
+  "`FillFallback: TransformMap<IsPresent, IsPresent, u16>` is not satisfied". When the field stands
+  before another one, as `host` does, rustc prints an `E0271` on `UpdateField` first, which
+  misleads.
