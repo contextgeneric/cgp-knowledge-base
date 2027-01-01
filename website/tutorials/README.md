@@ -34,7 +34,8 @@ The two first-principles series overlap deliberately: both teach `#[cgp_fn]` and
 reader new to CGP, one as a five-minute first contact and one as a multi-part progression. Read both
 documents before changing either. The storage tutorial teaches the same constructs on an application
 context, in the Overview's scenario. The applied tutorial on errors and logging serves a reader who
-wants both to work, and uses functions alone.
+wants both to work, and uses functions alone. The one on a configuration file is for a reader whose
+program picks an implementation when it starts.
 
 - [Hello World](hello-world.md): the single-page first contact, a `greet` function with one implicit
   argument run on two context structs, plus an optional plain-Rust appendix; it gets a reader to a
@@ -45,6 +46,8 @@ wants both to work, and uses functions alone.
 - [Errors and logging](errors-and-logging.md): the applied tutorial on handling errors and logging
   with `anyhow` and `tracing`, in a program that checks a network address; two entries of the wiring
   serve all its functions.
+- [Configuration file](configuration-file.md): the applied tutorial on a provider that a file names,
+  in a program that sends notifications by email or by Slack, with a test that records them.
 - [Area calculation](area-calculation.md): the series from plain Rust functions to configurable
   static dispatch with higher-order providers, and on to catching a mis-wiring, in an index and
   three tutorials.

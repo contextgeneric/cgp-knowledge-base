@@ -938,6 +938,8 @@ it stale.
 - [storage-backend.md](website/tutorials/storage-backend.md) — the applied-register tutorial.
 - [errors-and-logging.md](website/tutorials/errors-and-logging.md) — the applied tutorial on errors
   and logs with `anyhow` and `tracing`, in a program that checks a network address.
+- [configuration-file.md](website/tutorials/configuration-file.md) — the applied tutorial on a
+  provider that a configuration file names, with a test that records what was sent.
 - [area-calculation.md](website/tutorials/area-calculation.md) — the four-page series from plain
   functions to higher-order providers and on to catching a mis-wiring, its two load-bearing
   orderings, and the vocabulary extension its Checking and Debugging page makes.
