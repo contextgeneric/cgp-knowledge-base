@@ -242,9 +242,9 @@ A cut changes the diagnostic in these places:
 
 **Only a consumer trait gets the headline,** by its definition and not by its name, so a component
 that is named like one of CGP's own is explained as well
-(`tests/ui/wiring/wiring-cycle/use_context_cycle_check_of_shared_name.rs`). Below the trait of a
-`#[cgp_fn]`, an abstract type, or an entry of `#[check_providers]`, an endless lookup [keeps rustc's
-words](../../issues/usability.md#cycles-and-long-lookups).
+(`tests/ui/wiring/wiring-cycle/use_context_cycle_check_of_shared_name.rs`). For a requirement on the
+trait of a `#[cgp_fn]`, on an abstract type itself, or at an entry of `#[check_providers]`, an
+endless lookup [keeps rustc's words](../../issues/usability.md#cycles-and-long-lookups).
 
 **rustc's words also stay in these cases:**
 

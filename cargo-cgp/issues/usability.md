@@ -304,8 +304,9 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   - **a type with the lifetime `'static`,** as `where View<'static>: CanGreet`
   - **a bound on a plain trait** whose blanket impl leads to the context, as `&App: Show`
 - **An endless lookup below something that is no consumer trait:** the call of a `#[cgp_fn]` that
-  requires a looping component, an abstract type that loops, and an entry of `#[check_providers]`
-  keep rustc's `E0275`. The tool finds the reason, and has [a
+  requires a looping component, an overflow on a looping abstract type itself, as
+  `<App as HasErrorType>::Error == _`, and an entry of `#[check_providers]` keep rustc's `E0275`.
+  The tool finds the reason, and has [a
   headline](../implementation/typed-resolution/endless-lookups.md#the-message-of-an-endless-lookup)
   for a consumer trait alone. No fixture shows it.
 - **An abstract type of the context as its last field:** a struct that ends in
