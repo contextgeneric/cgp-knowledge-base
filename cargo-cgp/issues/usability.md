@@ -133,14 +133,15 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   (`tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`), beside the
   join of a namespace that does not inherit it
   (`tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs`), and beside
-  the key of a registered component
+  the key of a component that `DefaultNamespace` has an entry for
   (`tests/ui/checks/unregistered-namespace-path/path_entry_beside_registered_key.rs`).
-- **Two missing components whose `help`s conflict:** each `help` is right for its own component, and
-  the tool does not compare them. One component needs `namespace DefaultNamespace;`, and another one
-  registers a path there as well, as the error type does. The `help` for the second one names its
-  plain key, as `type Error = ..;`, or the statement `open ErrorRaiserComponent;`. Either one beside
-  the join gives an `E0119`. With the join, the second component takes an entry by its path, as
-  `type @cgp.core.error.error_type_provider::Error = ..;`. No fixture shows it.
+- **Two missing components whose `help`s conflict:** the tool chooses each `help` for its own
+  component, without comparing them. Suppose that one component needs `namespace DefaultNamespace;`,
+  and that the error type is not bound either. The second `help` then proposes `type Error = ..;`,
+  which conflicts with the join (`E0119`), because the namespace redirects the error type too. An
+  `open` statement for a component that registers a path conflicts in the same way. Beside the join,
+  the error type needs its path, as `type @cgp.core.error.error_type_provider::Error = ..;`. No
+  fixture shows the conflict.
 - **An entry for one type at two places of a generic context:** the tool counts an entry of
   `<T> Pair<T, T>` as one of `Pair<u8, u16>`, since it compares each argument alone. The `help` for
   the second can then name a near miss that its wiring does not have

@@ -789,13 +789,15 @@ entry has the fix.
     and the root cause names the type.
 - **Means:** the context wires no provider for the component, or its entries stand where the lookup
   does not reach them.
-- **Fix:** wire the key to a provider. When the `help` names an `open` statement or a namespace
-  instead, the context has entries for the component already. Add the statement, and no entry for
-  the key, which would conflict with it (`E0119`). Without such a `help`, compare the path of each
-  entry with the key in the message, since one can lack the segment of a parameter. Write that
-  segment as a type, or as a generic one, as in `@ComputerComponent.<Code> Code.Shape`, where no
-  other entry overlaps it. A path that ends in `Nil` belongs to a variant without fields, and `Nil`
-  is in `cgp::core::field::types`.
+- **Fix:** wire the key to a provider, or add the statement that the `help` names. An `open`
+  statement or a namespace in the `help` means that the context already has entries for the
+  component, which no lookup reaches. Do not add an entry for the key as well, since it would
+  conflict with the statement (`E0119`).
+- **A path that lacks a segment:** an entry misses the lookup when its path leaves out a parameter
+  of the component. Compare its path with the key in the message. Write the segment as a type, or as
+  a generic one where no other entry overlaps it, as in `@ComputerComponent.<Code> Code.Shape`.
+- **A path that ends in `Nil`** belongs to a variant without fields. `Nil` is in
+  `cgp::core::field::types`.
 - **For an abstract type:** choose the type with `type Scalar = f64;`, after an import of its
   short name, or with the path of a namespace, as `type @app.types.Unit = u8;`. Where two types
   have one short name, import each under a name of its own.

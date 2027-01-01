@@ -132,18 +132,22 @@ without the solver, so that it never leaves out an entry of the instance. It sti
 
 A context may wire entries for a component that no lookup reaches. The missing-wiring leaf then
 carries, for its `help`, the statement that the context's wiring lacks. The decision
-`missing_route` reads the keys of the context's entries and the path that the component registers
-in `DefaultNamespace`. From these, `routing_hint` chooses the join
+`missing_route` reads the keys of the context's entries and what `DefaultNamespace` has for the
+components. From these facts, `routing_hint` chooses the join
 (`tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`) or the `open`
-statement. An entry counts for `open` when its path starts with the component's key. The two are
-compared as types, because the compiler prints a key with its path after a glob import from another
-crate (`tests/ui/checks/check-trait-failure/missing-wiring/entries_without_open_by_glob.rs`). So an
-entry of another component of the same name does not count. Two kinds of entry that `open` would
-lead to do not count either: one for every argument of the key, as
-`@<Tag> KeyedComponent<Tag>.Text`, and one whose key has an argument with a lifetime, since the
-failed lookup has it erased.
+statement.
 
-`routing_hint` leaves out a statement that these facts show to conflict with the wiring:
+**An entry counts for `open` when its path starts with the component's key.** The tool compares the
+two as types, because the compiler prints a key with its path after a glob import from another crate
+(`tests/ui/checks/check-trait-failure/missing-wiring/entries_without_open_by_glob.rs`). An entry of
+another component with the same name therefore does not count. The comparison also passes over two
+kinds of entry that `open` would lead to:
+
+- **An entry for every argument of the key,** as `@<Tag> KeyedComponent<Tag>.Text`.
+- **An entry whose key has an argument with a lifetime,** since the compiler erases that lifetime in
+  the lookup that failed.
+
+`routing_hint` leaves out a statement that the facts show to conflict with the wiring:
 
 - **Beside an entry for every key,** both are left out. The join of another namespace is such an
   entry, and a context can join only one
@@ -151,16 +155,17 @@ failed lookup has it erased.
   bare-key `for` loop over `DefaultImpls1<Component>`
   (`tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`).
 - **Beside the key of a component that `DefaultNamespace` has an entry for,** the join is left out,
-  since the namespace covers that key too. Its entry is a redirect to the path that the component
-  registers, or a default provider. The component can be wired by its key or opened
+  since it would conflict with the context's own entry. The namespace has a redirect for a component
+  that registers a path, and it can hold a default provider for another one. The context can wire
+  the component by its key or open it
   (`tests/ui/checks/unregistered-namespace-path/path_entry_beside_registered_key.rs`,
   `tests/ui/checks/unregistered-namespace-path/path_entry_beside_opened_component.rs`,
   `tests/ui/checks/unregistered-namespace-path/path_entry_beside_default_provider.rs`).
 
-The `help` that adds the statement takes the place of the one on the key, be it an entry or a `type`
-statement. Both statements redirect the key, so following both `help`s would give an `E0119`. The
-`help` stays only when every route names the same statement, and the one on the key comes back
-otherwise:
+The `help` on a missing statement stands alone. It replaces the one that proposes an entry or a
+`type` statement for the key, because `open` and the join both redirect that key. Following both
+`help`s would give an `E0119`. When two routes to the cause disagree on the statement, the `help` on
+the key returns. The `help` has these forms:
 
 - **The join:** `` add `namespace DefaultNamespace;` to the wiring of `App` ``.
 - **The `open` statement:**
