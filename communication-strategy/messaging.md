@@ -225,8 +225,8 @@ the overlap pitch. Use the function beside the two applications' wiring for the 
 ### The form for one application
 
 By the author's account, most users want errors and logs to work, and do not ask for a choice
-between libraries. For them, show one function and one application's wiring, and say nothing about
-other libraries:
+between libraries. For them, show one function and one application's wiring, and leave other
+libraries to one link at the end:
 
 - **One line:** "In CGP, error handling and logging take two wiring entries: `raise_error!` and
   `log_info!` in your functions, with `anyhow` and `tracing` behind them."

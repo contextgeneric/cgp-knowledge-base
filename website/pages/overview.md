@@ -67,4 +67,6 @@ order:
   application, and enum variants with their own handlers.
 - **The opening** still says that the examples show "where the approach has limits".
 - ***Abstract Over Every Dependency*** covers the error type alone, while the feature's wording also
-  names logging.
+  names logging. It moves to the port parser with `anyhow` and `tracing`, as [the main
+  examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs) set, and
+  the object storage keeps the features before it.

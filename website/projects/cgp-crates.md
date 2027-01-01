@@ -21,9 +21,10 @@ Two readers come here, and the first is by far the more common, by the author's 
 - **A developer who uses another library,** such as `eyre` or `slog`, arrives by its name. The
   crate's page answers alone, without the pages above it.
 
-The section is the one place on the site that shows all six libraries, as the rule on [default
-backends](../../communication-strategy/messaging.md#default-backends) asks. Every other page uses
-`anyhow` and `tracing`, and links here for the rest.
+The section is the one place on the site that shows all six libraries, by the rule on [default
+backends](../../communication-strategy/messaging.md#default-backends). The two concept pages on
+errors and on logging show a second library, because the choice is their subject. Every other page
+uses `anyhow` and `tracing`, and links here for the rest.
 
 ## The pages
 

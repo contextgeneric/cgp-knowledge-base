@@ -79,8 +79,10 @@ link form, and split its `example-code` file with it.
 
 Three pages in the section document no construct: the [compile-errors
 page](../pages/compile-errors.md), the [glossary](../pages/glossary.md), and *Crates, features, and
-imports*. The first two have their specification in their records. A construct page links a class on
-the compile-errors page instead of explaining it again.
+imports*. The first two have their specification in their records. The third says which crates an
+application depends on, what the features of `cgp` turn on, and where a name outside the prelude is
+imported from, from [crates and features](../../cgp/reference/crates-and-features.md). A construct
+page links a class on the compile-errors page instead of explaining it again.
 
 ## The groups
 
@@ -159,7 +161,8 @@ these parts, in this order:
 2. **Example:** one program in which the group's constructs work together. Code stands within about
    100 words of the top of the page.
 3. **Background:** the idea that the constructs rest on, in at most three short parts, each under a
-   heading that names it. It links the concept page, which says why the design is so.
+   heading that names it. It links the concept page, which says why the design is so, and the
+   tutorial that uses the constructs, where one exists.
 4. **When to use it:** which construct to choose, and when none of them is needed. The advice of the
    internal [guides](../../cgp/guides/README.md) that concerns the group goes here.
 5. **Rules for the group:** the imports, limits, and errors that hold for all of it.

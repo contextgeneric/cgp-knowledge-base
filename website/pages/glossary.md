@@ -47,7 +47,8 @@ The three sections differ in what an entry owes:
 - **Leave a term unlinked** on the page that owns it, inside a compound such as *consumer blanket
   impl*, or where it already links its Concepts page.
 - **Leave the basic vocabulary unlinked:** context, component, provider, wiring, and the two trait
-  names.
+  names. The reference is the exception. Its pages link these in place of a gloss, as [the
+  guide](../writing-guides/reference.md#page-conventions) asks.
 - **Add a new term and the links to it in one change,** because the build fails on a broken link.
 
 ## Checks
@@ -61,7 +62,8 @@ The three sections differ in what an entry owes:
 ## What is owed
 
 - The *provider* entry does not mention a provider's value form, `AsDyn`, and the page has no entry
-  for *magic method*, both of which vocabulary.md defines.
+  for *magic method*, *dyn provider*, *backend*, *CGP module*, or *builder step*, all of which
+  vocabulary.md defines.
 - The *blanket trait* entry leaves out `#[cgp_module]`.
 - The *marker type*, *static dispatch*, *vtable*, and *wiring* entries say that every wired call is
   direct and that no provider is instantiated. A component wired to `UseDyn` is the exception.

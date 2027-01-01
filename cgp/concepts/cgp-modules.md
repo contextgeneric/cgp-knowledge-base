@@ -172,7 +172,7 @@ that only passes amounts on, and the open import shows where code depends on the
   context that lacks a field or an entry fails at the first call, which may be in a test. A function
   such as `fn check<C: Transfers>() {}`, called as `check::<App>()`, finds the gap earlier.
 - **A macro's call hides a name.** Inside `vec![..]` or `matches!(..)`, the struct is written with
-  its context, as `Outcome::<Self>::Held(_)`. [The
+  its context, as `Amount::<Self> { .. }`. [The
   reference](../reference/macros/cgp_module.md#the-name-of-a-type-in-the-module) lists these places.
 
 ## Choosing a module
