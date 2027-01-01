@@ -243,7 +243,7 @@ takes another example where its idea needs one, and its record says why:
 | Every page on errors and logging | Port parser |
 | Every page on a provider chosen at runtime | Configured notifier |
 | The pages on modules | The `Amount` of the [payment import](../examples/payment-import.md) |
-| The reference on handlers | Weather station |
+| The reference on handlers, and *Handlers* | Weather station |
 | The pages on data, builders, and dispatch on enums | The [shapes](../examples/extensible-shapes.md) and an `App` built field by field |
 
 Use the verified code of the programs that [examples/](../examples/README.md) lists, and of the

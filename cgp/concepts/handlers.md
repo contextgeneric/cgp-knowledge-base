@@ -104,3 +104,7 @@ Handlers of one member can run in a row, each on the output of the one before, w
 [`PipeHandlers`](../reference/providers/handler_combinators.md#composing-a-list-of-handlers). For
 the fallible members, the pipeline stops at the first error. In
 [monadic handlers](monadic-handlers.md), each output decides whether the next step runs.
+
+A step sees the context, the code, and the output of the step before it, and no earlier output. A
+value that a later step needs has to stay in the output or belong to the context. For an operation
+that is no step of a pipeline, a component of its own gives the call a name and a signature.

@@ -1,26 +1,27 @@
 # Dispatching
 
-Dispatching is the CGP pattern for handling an extensible-data value generically by routing it to
-per-variant or per-field handlers: an enum's current variant goes to the handler for that variant,
-and each field of a record is produced by its own handler.
+Dispatching on an enum sends the value to the handler of its current variant. Each variant's
+payload has an implementation of its own, and a context chooses it, in place of a `match` that
+holds the code of every variant.
 
-This page is about dispatching on the *value* of extensible data. Choosing a provider per *type*
-through wiring, with the `open` statement of
+This page is about dispatching on the *value* of an enum. Choosing a provider per *type* through
+wiring, with the `open` statement of
 [`delegate_components!`](../reference/macros/delegate_components.md#dispatching-per-type-with-open)
 or the legacy [`UseDelegate`](../reference/providers/use_delegate.md) tables, is a different
 mechanism, covered by the [dispatching per type](../guides/dispatching-per-type.md) guide. The two
-often meet: a context can wire an enum type to `UseDispatch` or to one of the matchers below through
-`open`.
+often meet: a context wires an enum type to `UseDispatch` or to one of the matchers below through
+`open`. The opposite direction, a record that is built from the results of several functions, is the
+subject of [application builders](application-builders.md).
 
 ## Choosing how to dispatch
 
-Start with [`UseDispatch`](../reference/providers/use_dispatch.md) for an enum that a context wires,
-and with [builder functions](application-builders.md) for a record. The matchers and
-builders of the [dispatch combinators](../reference/providers/dispatch_combinators.md) serve the
-cases that these two leave out. For an enum, choose by what the handlers need:
+Start with [`UseDispatch`](../reference/providers/use_dispatch.md) for an enum that a context wires.
+The matchers of the [dispatch combinators](../reference/providers/dispatch_combinators.md) serve the
+cases that it leaves out. Choose by what the handlers need:
 
 | Case | Use |
 | --- | --- |
+| One function handles one enum | A `match`, which checks for a missing variant as well |
 | A context wires the enum for a component with [`#[derive_dispatch]`](../reference/attributes/derive_dispatch.md), as every handler component with an input is | `UseDispatch`, which also serves the fallible and async components, and takes arguments beside the enum in a component of your own |
 | Each payload implements a plain trait, without a component | [`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md) |
 | The input of a handler is a pair of the enum and further arguments, as `(Shape, f64)` | `MatchFirstWithValueHandlers`, with its borrowed forms |
@@ -29,41 +30,31 @@ cases that these two leave out. For an enum, choose by what the handlers need:
 | Two variants with the same payload type need different handlers | `MatchWithHandlers` with a list, since `UseDispatch` chooses by the payload's type |
 | One handler takes a group of variants as a smaller enum | `DowncastAndHandle` in the list of `MatchWithHandlers` |
 
-For a record, choose by where a step takes its inputs from:
+The [extensible shapes](../../examples/extensible-shapes.md) and the [expression
+interpreter](../../examples/expression-interpreter.md) dispatch an enum.
 
-| Case | Use |
-| --- | --- |
-| Steps read each other's results, or raise errors through the target's own wiring | [`#[builder]`](../reference/attributes/builder.md) steps, chained by [`#[cgp_builder]`](../reference/macros/cgp_builder.md) |
-| Independent subsystems, which each context puts together in its wiring | `BuildAndMergeOutputs` |
-| The same, with a step that sets a single field | `BuildWithHandlers` with a list |
+Two limits come from the type of the enum:
 
-The [application builder](../../examples/application-builder.md) builds a record in this way. The
-[extensible shapes](../../examples/extensible-shapes.md) and the
-[expression interpreter](../../examples/expression-interpreter.md) dispatch an enum.
-
-An enum that itself borrows, as `Event<'a>`, has one more limit. A component that takes a
-reference, such as `CanComputeRef`, dispatches it only when what it borrows is `'static`, through
-`UseDispatch` and the matchers alike. `MatchWithValueHandlersRef` under `CanCompute`, whose input
-is the reference, takes any lifetime.
+- **An enum that borrows,** as `Event<'a>`. A component that takes a reference, such as
+  `CanComputeRef`, dispatches it only when what it borrows is `'static`, through `UseDispatch` and
+  the matchers alike. `MatchWithValueHandlersRef` under `CanCompute`, whose input is the reference,
+  takes any lifetime.
+- **An enum that contains itself,** as `Group(Vec<Shape>)` in `Shape`. A provider of the payload
+  that is generic over the context requires the enum's provider, which requires it in turn, and the
+  compiler reports an overflow. [Write that provider for the concrete
+  context](../reference/attributes/derive_dispatch.md#known-limitations).
 
 ## Purpose
 
-Dispatching writes one piece of logic over a record or enum whose exact shape is not known where the
-logic is written. A concrete `match` names every variant in one place, and a struct literal supplies
-every field at once; both bake the shape into the code. Dispatching keeps the per-variant and
-per-field structure but lets the shape and the handlers be chosen by type, so one matcher serves
-many enums and one builder serves many records, with each variant's or field's behavior wired
-separately.
+A `match` has the code of every variant in one place. Another enum with some of the same payloads
+repeats their arms, and an application that wants other code for one variant needs another
+function. With a provider for each payload, two enums share the providers of the payloads that they
+have in common, and each context names its own provider for a payload. A provider can also read
+what it needs from the context, where each caller of a function would have to pass it.
 
-The extensible-data machinery already represents records and enums as type-level lists, and
-dispatching turns those lists into work. The extractor family in
-[`extract_field`](../reference/traits/extract_field.md) takes an enum apart one variant at a time,
-and the builder family in [`has_builder`](../reference/traits/has_builder.md) assembles a record one
-field at a time, but neither decides what to do with each variant or field. Dispatching pairs each
-one with a handler and runs the list as a handler provider, so it composes with the rest of the
-[handler family](handlers.md). The concrete providers are documented in
-[dispatch combinators](../reference/providers/dispatch_combinators.md); this page explains the idea
-they share.
+Two choices meet when a context wires an enum. The compiler chooses a provider by the type of a
+payload. The variant is known only at runtime, so `UseDispatch` tests the value, takes the payload
+out, and calls the context again with it. The provider of that call is already chosen.
 
 ## Matching a variant to a handler
 
@@ -90,41 +81,18 @@ variant and forwards its payload, and one that strips the variant name so the pa
 sees the bare value. A convenience matcher builds this list from the enum's variants, so wiring an
 enum to a matcher needs only the matcher's name.
 
-## Routing fields of a record to handlers
-
-Building a record mirrors matching a variant: instead of taking a value apart and stopping at one
-branch, it starts from nothing and runs a handler for every field. The builder begins with an empty
-*partial record* from [`HasBuilder`](../reference/traits/has_builder.md), in which every field is
-absent, and pipes it through a list of per-field handlers. Each handler sees the partial record by
-reference, so it can read fields already set, computes one field, and sets it. After the list has
-run, every field is present and the builder finalizes the concrete struct.
-
-The per-field tracking makes a missing handler a compile error. The operation that turns a partial
-record into the struct exists only when every field is present, so a builder that omits a field
-cannot finalize. Just as a matcher proves it covered every variant, a builder proves it filled every
-field. The field adapters are one that computes and sets a single named field, and one that computes
-a whole record and merges all its fields at once, which suits extending a record with a few extra
-fields.
-
 ## How the pieces fit together
 
-Dispatching is the top of a stack, each layer supplying what the layer above needs:
+A matcher rests on three layers:
 
-1. **The extensible-data derives** give [an enum](extensible-variants.md) the extractor traits and
-   [a record](extensible-records.md) the builder traits, and expose the variant or field list
-   through [`has_fields`](../reference/traits/has_fields.md).
-2. **The [`extract_field`](../reference/traits/extract_field.md) and
-   [`has_builder`](../reference/traits/has_builder.md) families** turn those into per-variant
-   extraction with a remainder and per-field set-and-finalize.
+1. **The extensible-data derives** give [an enum](extensible-variants.md) the extractor traits, and
+   expose its variant list through [`has_fields`](../reference/traits/has_fields.md).
+2. **The [`extract_field`](../reference/traits/extract_field.md) family** turns the list into
+   extraction of one variant at a time, with a remainder.
 3. **The [handler components](handlers.md)** provide the uniform `(context, Code, Input) -> Output`
-   interface every per-element handler and dispatcher speaks.
-4. **The dispatchers** are handler providers: a matcher is a
-   [`PipeMonadic`](../reference/providers/monad_providers.md) pipeline under the `or_else` monad,
-   and a builder is a `PipeHandlers` pipeline.
-
-The two directions implement different members of the family. The matchers and their adapters
-implement `Computer` and `AsyncComputer`, so they serve anywhere an infallible computer is expected.
-The builders also implement `TryComputer` and `Handler`, propagating a field handler's error.
+   interface of every handler. A matcher is a handler provider itself: a
+   [`PipeMonadic`](../reference/providers/monad_providers.md) pipeline under the `or_else` monad. The
+   matchers and their adapters implement `Computer` and `AsyncComputer`.
 
 To turn a Rust trait with one impl per type into a variant-dispatching impl over an enum,
 [`#[cgp_auto_dispatch]`](../reference/macros/cgp_auto_dispatch.md) implements the trait for every

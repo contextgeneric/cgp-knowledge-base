@@ -203,7 +203,8 @@ The two forms differ in these points:
 
 Use builder functions when a part needs the result of another, such as a database that is opened
 from the configuration. Use the combinator when the parts are independent, and each application
-picks them by wiring.
+picks them by wiring. When one of the independent parts is a single field and no struct, use
+[`BuildWithHandlers`](../reference/providers/dispatch_combinators.md#builders) with a list.
 
 ## The limits of a builder
 

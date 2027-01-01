@@ -7,7 +7,9 @@ records need none of them by name: wire an enum to [`UseDispatch`](use_dispatch.
 plain trait for it with [`#[cgp_auto_dispatch]`](../macros/cgp_auto_dispatch.md), and build a
 record with [`#[cgp_builder]`](../macros/cgp_builder.md). [Choosing how to
 dispatch](../../concepts/dispatching.md#choosing-how-to-dispatch) lists the cases that call for a
-combinator.
+matcher, and [application
+builders](../../concepts/application-builders.md#merging-independent-parts) those that call for a
+builder of this page.
 
 ## Purpose
 

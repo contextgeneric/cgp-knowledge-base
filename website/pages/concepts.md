@@ -142,20 +142,27 @@ reference point at. It explains the five tiers of the
 [hierarchy](../../cgp/concepts/modularity-hierarchy.md), one section each, then ends on a shorter
 decision guide that uses tables.
 
-- **The decision guide** gives the rule of thumb, then each alternative with a case where it wins,
-  and the cases where CGP is the wrong tool. It never disparages an alternative.
-- **It helps a reader choose a shape with two questions:** is the operation about the data or about
-  the application, and does it concern a type the reader does not own that different applications
-  must treat differently? It says that most CGP code has the application shape, and it introduces
-  the application context by building it from code, since *Bypassing coherence* stops before it.
+- **The table of the tiers comes before the first code,** so the code starts after about 260 words.
+  A reader who comes to decide needs the overview first.
+- **The decision guide** has a table that leads from a case to its tier, then each alternative with
+  a case where it is better, and the cases where CGP does not help. It never disparages an
+  alternative.
+- **It weighs the newer constructs fairly:** `#[derive_dispatch]` against a `match`, and
+  `#[derive_dyn]` against `dyn Trait`, which alone serves mixed collections and code that is loaded
+  later.
+- **It helps a reader choose a shape with two questions:** is the operation about a value or about
+  the application, and, for a value, does it need the application too, or do applications treat the
+  value differently? It says that most CGP code has the application shape, and introduces the
+  application context by building it from code, since *Bypassing coherence* stops before it.
 - **The agent skill appears beside the learning time,** as a smaller cost rather than a solved one,
   as [the skill's placement](../../communication-strategy/claims.md#the-agent-skill) sets. It never
   softens a boundary, since a plain trait or function still serves a case with one implementation.
 - **It keeps the full [`cargo cgp check`
-  qualification](../../communication-strategy/vocabulary.md#terms-to-use).**
-- **Its conditions:** every tier obeys coherence, tier 4's parameter cannot be added to an existing
-  trait such as `serde::Serialize` without a breaking change, one context can still justify
-  providers, and generic instantiations of a context stay distinct types.
+  qualification](../../communication-strategy/vocabulary.md#terms-to-use),** and, as an evaluation
+  page, its section on the costs of CGP in general.
+- **Its conditions:** every tier obeys coherence, the table of a foreign type takes neither `open`
+  nor a namespace, tier 4's parameter cannot be added to an existing trait such as
+  `serde::Serialize` without a breaking change, and one context can still justify providers.
 - **Its code covers all three context shapes,** across tiers 3 and 4.
 
 ### Abstract types
@@ -291,10 +298,22 @@ decision guide that uses tables.
 
 ### Dispatching
 
-- **Handler selection and coverage are checked statically,** while the variant tests and the calls
-  run at runtime.
-- **A record-building step can depend on an earlier one,** so the handler order respects it.
-- **A recursive matcher needs a wrapper provider.**
+The page's sidebar label is *Dispatching on enum variants*.
+
+- **The page starts from a `match`,** and says what it does well: it is short, and the compiler
+  refuses a missing variant. Providers keep this check, so the check is no reason to change.
+- **It is about enums alone.** *Application builders* has the record side.
+- **Two choices stay distinct:** the compiler chooses by the type of a payload, and the running
+  program tests the variant.
+- **The gain is shown twice:** another enum uses a provider again, and another application replaces
+  one, which reads a setting of that application.
+- **The table of other forms follows the [internal
+  document](../../cgp/concepts/dispatching.md#choosing-how-to-dispatch),** and names the combinators
+  only for the cases that `UseDispatch` leaves out.
+- **An enum that contains itself needs a provider for a concrete context.** A program and a
+  compile-fail fixture hold both halves of this limit.
+- **The [group page](https://contextgeneric.dev/docs/reference/enum-dispatch) owns when to use each
+  construct.**
 
 ### Extensible records
 
@@ -313,10 +332,17 @@ decision guide that uses tables.
 
 ### Handlers
 
-- **A table compares the interfaces.**
-- **Promotion keeps its requirements** on the context's error type and on borrowing.
-- **A pipeline runs its stages in sequence.**
-- **A `Send` future needs a guarantee of its own.**
+- **The page starts from three functions and a fourth that calls them,** and then chains the same
+  functions in the wiring of two applications.
+- **The interface comes after the chain,** on a step written by hand. Its four parts are the input,
+  the output, the context, and the code.
+- **It says why there are four kinds of handlers:** a single kind would ask every caller for async
+  and an error type. A promotion never takes a failure or an `await` away.
+- **The limits are those of a chain:** a step sees one earlier output, the calls have general names,
+  failing steps share the error type of the context, and a `Send` future needs a guarantee of its
+  own.
+- **The [group page](https://contextgeneric.dev/docs/reference/handlers) owns when to use each
+  construct.**
 
 ### Higher-order providers
 
@@ -354,15 +380,12 @@ decision guide that uses tables.
 
 ## What is owed
 
-- Most of the 15 pages that v0.9.0 has not rewritten open on the tag line in place of their own
+- Most of the 12 pages that v0.9.0 has not rewritten open on the tag line in place of their own
   subject, which [the guide](../writing-guides/explanation.md#the-page-shape) rules out. Each of the
-  15 has a cost section, and many state CGP's general costs again.
+  12 has a cost section, and many state CGP's general costs again.
 - *Bypassing coherence* opens its cost section on wiring that must be read and maintained, which is
   a cost of CGP in general.
 - *Consumer and provider traits* says that every wired call is static, without the exception for a
   component wired to `UseDyn`.
-- *Modularity Hierarchy* does not say that most CGP code has the application shape. Its rows for an
-  enum and for `dyn Trait` predate `#[derive_dispatch]` and `#[derive_dyn]`, which
-  [claims.md](../../communication-strategy/claims.md#when-not-to-reach-for-cgp) now weighs.
-- *Extensible records* and *Dispatching* do not cover builder functions or `UseDispatch`.
-- *Monadic handlers* and *Dispatching* use the monads' v0.8.0 names, such as `ErrMonadic`.
+- *Extensible records* and *Extensible variants* do not cover builder functions and `UseDispatch`.
+- *Monadic handlers* uses the monads' v0.8.0 names, such as `ErrMonadic`.
