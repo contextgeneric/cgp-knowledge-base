@@ -213,3 +213,8 @@ does not take either away.
 The two patterns trade different costs. The concrete trait above keeps CGP's unboxed futures and
 pays with one impl per API per context, while the `async-trait` crate needs no impl per context and
 pays with one boxed future per call, and a dyn provider adds one indirect call.
+
+When every implementation has to return a `Send` future, the trait itself can promise it, as `fn
+handle_api(..) -> impl Future<Output = Self::Response> + Send`. A provider still writes an `async
+fn`. Its future holds `&self`, so each provider needs `#[uses(Sync)]`, and each context has to be
+`Sync`, as under the crate's `Send` form.

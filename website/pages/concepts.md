@@ -20,7 +20,8 @@ with the entry below for the page you change.
 
 - **The sidebar and the index follow [the five
   groups](../information-architecture.md#the-groups-of-the-concepts),** each in the order that a
-  reader meets its ideas.
+  reader meets its ideas. The index has one line for each page, and three questions above them that
+  lead to the pages where most readers start.
 - **The `cargo cgp check` sentence is the [short
   one](../../communication-strategy/vocabulary.md#terms-to-use),** with a link to the [classes that
   pass
@@ -77,6 +78,7 @@ A revision keeps these properties:
   wiring.
 - **Its conditions:** the wiring makes one program-wide choice per value type, and ownership of the
   component key still stops a downstream crate from wiring a foreign component onto a foreign type.
+  The limits at the end are those of the choice, and name no general cost of CGP.
 - **Its opening code is the front page's rejected pair,** and the provider name `EncodeAsText`
   carries across. *Selecting one provider for each type* keeps the original wiring anchor.
 - **`DelegateComponent` and `IsProviderFor` do not appear.**
@@ -90,16 +92,17 @@ The page serves a reader who believes the pitch and wants to see through the mac
 is its specification. It answers *what is actually generated, and what does it cost?*, in this
 order:
 
-1. **The two traits** that one definition produces, and why the split makes the overlap legal.
-2. **The plain Rust of that pair,** ideally from
-   [`cargo cgp expand`](../../cargo-cgp/reference/usage.md#expanding-a-target), so the reader can
-   reproduce it.
+1. **One ordinary trait for two application types,** and the blanket implementations that Rust
+   refuses.
+2. **The component as a program writes it,** and then the two traits behind it, once, in plain Rust.
+   [`cargo cgp expand`](../../cargo-cgp/reference/usage.md#expanding-a-target) shows the same.
 3. **The wiring table** as a compile-time lookup, then one call traced through the
    `DelegateComponent` entry and both generated blanket impls. *Type-level tables* explains how a
    trait works as a table.
-4. **Why static wiring costs nothing at runtime:** no vtable, no container, and no provider lookup.
-   A component wired to `UseDyn`, whose calls go through a vtable, is the exception.
-5. **That wiring is lazy,** briefly, which is why a check exists.
+4. **What a call costs:** static wiring leaves no vtable, no container, and no provider lookup at
+   runtime. A component wired to `UseDyn`, whose calls go through a vtable, is the exception. Wiring
+   is lazy, which is why a check exists.
+5. **What callers see:** the consumer trait alone, which a context can also implement directly.
 
 A revision keeps these properties:
 
@@ -110,8 +113,8 @@ A revision keeps these properties:
   raw provider impl, with the exception for a provider's own associated types and constants.
 - **It says that a component may hold several items,** and shows `fetch_profile_picture` as a
   generic caller bounded only by the consumer trait.
-- **Its conditions:** a direct and a wired implementation of one consumer trait cannot coexist for a
-  context, and the simplified providers keep the context bounds of the rejected blanket impls.
+- **Its condition:** a direct and a wired implementation of one consumer trait cannot coexist for a
+  context.
 - **It names the `IsProviderFor` bound once,** and links *Checking your wiring*, the one page that
   explains it.
 
@@ -202,18 +205,25 @@ decision guide that uses tables.
 ### Aggregate providers
 
 - **A bundle is checked through a context that uses it,** never as a context itself.
-- **A context customizes a shared namespace only through the paths it leaves unbound,** which the
-  page's comparison with namespaces says.
+- **One entry can hand a whole path to a bundle,** which then needs no list of components. An entry
+  for one component below this path conflicts with it, which the limits say.
+- **The comparison with namespaces is short,** and recommends a bundle for a few components that
+  belong together.
 
 ### Checking your wiring
 
 - **Three things stay distinct:** an ordinary trait assertion, a component check, and the rewriting
   of a diagnostic.
+- **A check of the consumer trait names the missing field too.** Only a method call on stable Rust
+  hides it. The macro saves a trait for each component, and gives each a line of its own.
 - **The `IsProviderFor` section is the site's one explanation of the marker.** It runs from the
   provider macros' bounds, through the provider trait's supertrait, to the entry that
-  `delegate_components!` writes.
-- **One broken context runs through the page:** unchecked, checked, and checked through the
-  toolchain. Its quoted output is abbreviated.
+  `delegate_components!` writes, and says what the compiler does without the marker.
+- **One broken `Rectangle` runs through the page:** unchecked, checked, and checked through the
+  toolchain. It is the area example, which the checking tutorial also uses. The output of rustc is
+  shortened, and that of the tool lacks only the source lines.
+- **For `#[check_providers]`, rustc reports each provider that needs the missing field,** and the
+  tool the inner one alone.
 
 ### Implicit arguments
 
@@ -267,21 +277,28 @@ decision guide that uses tables.
 
 ### Monadic handlers
 
-- **The direct-composition mismatch is limited to `Computer`.** The fallible interfaces already
-  propagate their outer error.
-- **The nested transformer states which case continues:** under `OkMonadicTrans<ErrMonadic>`, only
-  `Ok(Err(E))`.
+- **The page starts from two attempts in plain Rust,** joined by `or_else`, and wires them with
+  `OrElseMonadic`. This is the common case that `PipeHandlers` cannot do.
+- **The word "monad" comes after the three markers,** as the name of the rule between two steps.
+- **It says when no monad is needed:** `PipeHandlers` already stops at the first error for
+  `TryComputer` and `Handler`, where a marker also means something else.
+- **The stacked markers are left to the
+  [reference](https://contextgeneric.dev/docs/reference/providers/monad).**
 
 ### Type-level DSLs
 
+- **The page opens on a calculation as a type,** and says at once that the type calculates nothing.
 - **The addition provider uses `#[cgp_impl]`,** in the page and in its compiled counterpart.
 - **Trait resolution selects the operations** without evaluating any function body.
 
 ### Recovering Send bounds
 
-- **The signature lacks a guarantee.** CGP does not remove an auto-trait implementation.
+- **The signature lacks a guarantee.** CGP does not remove an auto-trait implementation, and its
+  `#[async_trait]` only allows a lint.
 - **The response bound is repeated at each generic use site.**
 - **`Send` is distinct from an executor's other requirements,** on the task's lifetime and output.
+- **Two other designs are named beside the companion trait:** the promise in the trait itself, and
+  the boxed futures of the `async-trait` crate. Both need a `Sync` context.
 
 ### Choosing a provider at runtime
 
@@ -317,16 +334,25 @@ The page's sidebar label is *Dispatching on enum variants*.
 
 ### Extensible records
 
-- **Generic assembly sits beside ordinary constructors,** which the page recommends where the
-  assembly code can name the target.
+- **The page starts from a function that copies fields by hand,** and ends by recommending it for
+  one place. Its structs hold settings and not shapes, because its subject is two sources for one
+  target.
 - **Every source field must match a target field.**
 - **The strict builder needs every field,** an `Option` included, and the optional-field extensions
   are separate from it.
+- **A tuple struct has a list as its shape too,** also one with a single field.
+- **Building an application is left to *Application builders*.**
 
 ### Extensible variants
 
+- **The page starts from a conversion by hand** between two enums of readings. A conversion needs
+  two enums that share variants, which the shapes of *Dispatching* do not have.
 - **Handlers are reused across closed enums.** A downstream crate defines a new enum and cannot add
   a variant to an upstream one.
+- **`UseDispatch` is the form for a shared handler,** and the combinators are named only for
+  variants that differ by name alone.
+- **The chain of `extract_field` shows how the check for a missing variant works.** The page says
+  that a program rarely writes one.
 - **A structural cast needs matching payload types,** besides matching names.
 - **The full derives accept one unnamed payload or none.**
 
@@ -353,6 +379,7 @@ The page's sidebar label is *Dispatching on enum variants*.
 - **`UseContext` is traced from a collection trait to its element trait,** and an inner request must
   not route back to the same wrapper.
 - **The switch from shape contexts to an application context is marked.**
+- **`#[use_provider]` takes a list,** which a provider with two inner ones shows.
 
 ### Impl-side dependencies
 
@@ -360,14 +387,12 @@ The page's sidebar label is *Dispatching on enum variants*.
   requirement.
 - **Its order:** ordinary functions and blanket implementations, then the storage providers, then a
   greeting with implicit field access.
-- **`CanGreet` does not imply `HasName`.**
-- **The shared error stays in the public interface,** while `CanRunJob` remains a dependency of the
-  generated `RunJobs`. `run_batch` requires only `RunJobs`, and names its result through the implied
-  `HasErrorType`.
-- **A context makes one error choice,** where a generic function leaves the choice to each call.
+- **`CanGreet` does not imply `HasName`.** A supertrait would, and is therefore public.
+- **A type in a signature belongs to the interface,** as the error type does. The page says so in
+  one short section, and leaves the choice of the type to *Abstract types*.
 - **Runtime and storage requirements may stay on a provider** whose signatures do not expose their
   types.
-- **The traits/values/types and type-choice sections keep their original anchors.**
+- **The traits/values/types section keeps its original anchor.**
 
 ## Checks
 
@@ -380,12 +405,4 @@ The page's sidebar label is *Dispatching on enum variants*.
 
 ## What is owed
 
-- Most of the 12 pages that v0.9.0 has not rewritten open on the tag line in place of their own
-  subject, which [the guide](../writing-guides/explanation.md#the-page-shape) rules out. Each of the
-  12 has a cost section, and many state CGP's general costs again.
-- *Bypassing coherence* opens its cost section on wiring that must be read and maintained, which is
-  a cost of CGP in general.
-- *Consumer and provider traits* says that every wired call is static, without the exception for a
-  component wired to `UseDyn`.
-- *Extensible records* and *Extensible variants* do not cover builder functions and `UseDispatch`.
-- *Monadic handlers* uses the monads' v0.8.0 names, such as `ErrMonadic`.
+Nothing is known to be missing.

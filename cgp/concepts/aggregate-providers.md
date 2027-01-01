@@ -163,6 +163,10 @@ delegate_components! {
 }
 ```
 
+The entry for the path covers every component below it. A second entry for one of them, as
+`@app.core.user.UserGetterComponent: OtherProvider`, fails with `E0119`, so a context that replaces
+one provider of the bundle names the components one by one.
+
 The lookup that reaches the bundle is keyed by the bare component name. The namespace redirects
 `App`'s lookup of `UserCreatorComponent` to the path `@app.core.user.UserCreatorComponent`, the
 `@app.core.user` entry matches that path, and `UserComponents` is then asked for the provider trait

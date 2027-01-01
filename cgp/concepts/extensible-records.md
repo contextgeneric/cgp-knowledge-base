@@ -48,6 +48,10 @@ Where code names such a shape itself, in a bound or an impl, it writes the same 
 body it describes: [`Struct! { sqlite_pool: SqlitePool }`](../reference/macros/struct.md) expands
 to exactly this `Product!`, because it runs the derive's own encoder.
 
+A tuple struct has a list as its shape too, with the positions as names, such as `Index<0>`. This
+also holds for a struct with one unnamed field, as `Meters(f64)`, whose shape is a list of one
+entry.
+
 Reading a single field by name is the older and simpler operation provided by
 [`#[derive(HasField)]`](../reference/traits/has_field.md), which generates one `HasField` impl per
 field keyed on a [`Symbol!`](../reference/macros/symbol.md) tag, and is what getter traits written
