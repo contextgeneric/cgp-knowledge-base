@@ -128,6 +128,9 @@ These rules hold for the statement:
 - **An entry of the context adds to the namespace.** One for a key that the namespace answers
   conflicts with it, as a
   [namespace override conflict](../../errors/wiring/namespace-override-conflict.md).
+- **A direct impl can stand beside the namespace,** as `impl CanGreet for App`, while nothing binds
+  a provider at the path of the component. With a provider there, the two conflict (`E0119`).
+  Without one, a check of the component still fails, since it asks for the entry.
 
 A route compiles without a provider at its end, and a check then reports an [unregistered
 namespace path](../../errors/checks/unregistered-namespace-path.md). So [check the
@@ -178,6 +181,11 @@ for <T, Provider> in DefaultShowers where T: Clone {
     @app.ShowerComponent.T: Provider,
 }
 ```
+
+The context can have an entry of its own for a type that the clause leaves out, if its crate owns
+the type or the trait of the bound. Otherwise the entry conflicts with the loop (`E0119`). With
+`where T: Copy`, for example, an entry for `String` is rejected, because the standard library could
+implement `Copy` for it later.
 
 These mistakes are compile errors:
 

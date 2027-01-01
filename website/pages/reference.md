@@ -41,10 +41,10 @@ when a page is added or split.
 
 - **The sidebar's order** is the order of the table.
 - **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
-  `checking/`, `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`, and
-  `extensible-data/builder-functions/` have the form of the guide,** and are the examples for the
-  other groups. The code of a group page is in `tests/reference/`, in a file with the name of the
-  group, such as `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`,
+  `checking/`, `runtime-choice/`, `enum-dispatch/`, `namespaces/`, `error-handling/`, `logging/`,
+  and `extensible-data/builder-functions/` have the form of the guide,** and are the examples for
+  the other groups. The code of a group page is in `tests/reference/`, in a file with the name of
+  the group, such as `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`,
   because the addresses of an earlier order have a directory `components/` there.
 - **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
   `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
@@ -67,6 +67,11 @@ when a page is added or split.
 - **`Person` is the context of `checking/`,** with a provider that reads the field `name`. The group
   page owns the reason for a check, and the choice between the two macros. The page of
   `check_components!` has a table of the entries that compile and check nothing.
+- **`WebShop`, `Kiosk`, and `Outlet` are the contexts of `namespaces/`,** with the paths
+  `@shop.price` and `@shop.text`. The group page owns the way a component is found, the rule that
+  entries are final, and the choice of a prefix. The page of `cgp_namespace!` owns the `namespace`
+  statement and the loop, the page of `#[prefix]` the paths of CGP's own components, and the page
+  of `Path!` the rule on names and types.
 - **The pages of `UseDelegate` and `#[derive_delegate]` are for existing code.** The first shows how
   to replace a nested table with `open`, and the second the keys and the wrappers.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
