@@ -21,6 +21,7 @@ the module that defines it:
 | Module | Exports |
 | --- | --- |
 | `cgp::core::component` | the wiring traits, such as `DelegateComponent` and `IsProviderFor`; the general providers, such as `UseContext`, `RedirectLookup`, `UseDyn` with `AsDyn`, and `UseDispatch`; the tables `DefaultImpls1` and `DefaultImpls2` |
+| `cgp::core::macros` | `#[blanket_trait]`, the one macro that the prelude lacks |
 | `cgp::core::types` | `HasType`, `TypeProvider`, and the providers of an abstract type |
 | `cgp::core::error` | the keys and provider traits for errors, and the providers that drop the context |
 | `cgp::core::log` | the keys and provider traits for logging, the levels, the providers, and the values of a field |
@@ -37,12 +38,16 @@ the module that defines it:
 
 **A derive in the prelude does not bring its trait.** `#[derive(HasField)]` works with the prelude
 alone, while a bound `T: HasField<..>` or a call of `get_field` needs the trait's import. Without
-it, the bound fails with an `E0404`, "expected trait, found derive macro".
+it, the bound fails with an `E0404`, "cannot find trait `HasField` in this scope". Older compilers
+say "expected trait, found derive macro".
 
 **Do not import from `cgp::macro_prelude`,** which serves
-[the generated code](../implementation/framework.md#names-of-cgp-items). A nightly compiler
-proposes it for a missing name, such as `use cgp::macro_prelude::Nil`. Take the module from the
-table instead.
+[the generated code](../implementation/framework.md#names-of-cgp-items). The compiler proposes it
+for a missing name, such as `use cgp::macro_prelude::HasField`. Take the module from the table
+instead.
+
+**An error can name the crates behind `cgp`,** as in `cgp_core::cgp_field::traits::..`. A program
+depends on `cgp` alone, and imports from it.
 
 ## The `alloc` feature
 
@@ -64,6 +69,6 @@ says how to run it.
 
 - **The dependency has to be called `cgp`.** The macros write the fixed path `::cgp`, on which
   CGP's own crates depend too. With `my_cgp = { package = "cgp", .. }`, each macro that names a
-  CGP item fails with an `E0433`, "cannot find `cgp` in the crate root". Write
+  CGP item fails with an `E0433`, which says that `cgp` is not in the list of imported crates. Write
   `extern crate my_cgp as cgp;` in the root of the crate. A `use my_cgp as cgp;`, or the line in
   another module, does not help. Another design would have to read the project's manifest.

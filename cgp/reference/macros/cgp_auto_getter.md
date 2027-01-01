@@ -82,9 +82,9 @@ implicit argument. Two rules differ from an argument's: a `&str` getter reads [o
 `String`](#known-issues), and the receiver decides whether the read is mutable, so a `&u32` getter
 under `&mut self` asks for `HasFieldMut`.
 
-**An owned return copies the field.** A type that is not `Copy` fails at the trait with an
-`E0277`, which `cargo cgp check` reports as `[CGP-E071]`. Return a borrow, or bound a parameter of
-the trait, as `trait HasScale<T: Copy>`.
+**An owned return copies the field,** through `copy_value` from `cgp::core::field::functions`. A
+type that is not `Copy` fails at the trait with an `E0277`, which `cargo cgp check` reports as
+`[CGP-E071]`. Return a borrow, or bound a parameter of the trait, as `trait HasScale<T: Copy>`.
 
 ### A field of another type
 

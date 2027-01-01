@@ -15,11 +15,10 @@ The [reference guide](../writing-guides/reference.md) holds the rules for these 
 
 ## The directories
 
-Every construct of `cgp` v0.8.0 has a page or a named place in one, and [what is
-owed](#what-is-owed) lists the newer ones that do not. The pages stand in the
-directories of the guide's [groups](../writing-guides/reference.md#the-groups), and keep the
-addresses from an earlier order by kind, such as `reference/macros/cgp_fn`. The counts below change
-when a page is added or split.
+Every public name of `cgp` has a page or a named place in one. The pages stand in the directories
+of the guide's [groups](../writing-guides/reference.md#the-groups), and keep the addresses from an
+earlier order by kind, such as `reference/macros/cgp_fn`. The counts below change when a page is
+added or split.
 
 | Directory | Construct pages |
 | --- | ---: |
@@ -39,16 +38,26 @@ when a page is added or split.
 | `extensible-data/`, in `shapes/` (14), `builder-functions/` (4), `builder-traits/` (7), `optional-fields/` (8), `extraction/` (7), `casts/` (4), and `maps/` (5) | 49 |
 | `type-level/` | 14 |
 
-- **The sidebar's order** is the order of the table.
-- **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
-  `checking/`, `runtime-choice/`, `enum-dispatch/`, `namespaces/`, `error-handling/`, `logging/`,
-  `handlers/`, `extensible-data/`, and `type-level/` have the form of the guide.** The code
-  of a group page is in `tests/reference/`, in a file with the name of the group, such as
-  `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`, because the
-  addresses of an earlier order have a directory `components/` there. That of
-  `handlers/components/` is in `handler_components.rs`, that of `handlers/combinators/` in
-  `handler_combinators.rs`, that of `handlers/dispatch/` in `dispatch_combinators.rs`, and that of
-  `handlers/monads/` in `monads.rs`.
+Three pages stand beside the groups: *Crates, features, and imports*, the
+[compile errors](compile-errors.md), and the [glossary](glossary.md). The index leads to all of
+them.
+
+- **The sidebar's order** is the order of the table, with the three other pages at the end.
+- **The index starts from seven constructs,** the three for a function and the four of a component,
+  and has one line for each group in the words of a reader's task. It has no code, because the page
+  only leads to others. Its last part has four tables for the small names: those in a reader's code,
+  the consumer and provider traits, the variants of a combinator, and those in expansions and
+  errors. A new name without a page of its own gets a row there.
+- **`crates-and-features.md` is the page *Crates, features, and imports*.** It owns the table of the
+  modules, the complete list of the prelude's names apart from the macros, the name of the
+  dependency, and the error of a derive without its trait. The group pages name the modules of their
+  own constructs.
+- **All groups have the form of the guide.** The code of a group page is in `tests/reference/`, in a
+  file with the name of the group, such as `runtime_choice.rs`. That of `components/` is in
+  `components_and_providers.rs`, because the addresses of an earlier order have a directory
+  `components/` there. That of `handlers/components/` is in `handler_components.rs`, that of
+  `handlers/combinators/` in `handler_combinators.rs`, that of `handlers/dispatch/` in
+  `dispatch_combinators.rs`, and that of `handlers/monads/` in `monads.rs`.
 - **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
   `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
   one has a fixture `cgp_component_errors_*` that fails when the macro starts to accept it.
@@ -206,8 +215,11 @@ moves.
   [`example-code` crate](../site.md#the-example-code-crate), with a `check_components!` assertion
   per wired context. The files of `UseFieldRef` and `UseDelegatedType` show the form without an
   alias. The form for a table is in those of `with_field_ref` and `with_delegated_type`.
+- **Compare the crate with the pages** after a change to its public names: each public type, trait,
+  and function of `cgp` is the title of a page, or has a row in the index's tables.
 
 ## What is owed
 
-- **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
-  yet. The guide asks for one line for each [group](../writing-guides/reference.md#the-groups).
+- **The author's reading of the index,** which the [review
+  policy](../../communication-strategy/ai-disclosure.md#authorship-and-review-claims) asks for. It
+  was written again for v0.9.0.

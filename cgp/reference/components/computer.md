@@ -213,6 +213,8 @@ check_components! {
 }
 ```
 
+A call without a code passes `PhantomData::<()>`, or the constant `NoCode` from
+`cgp::extra::handler`, which has this value.
 `App.compute_ref(PhantomData::<()>, "abc")` reads the text without taking it, and
 `App.compute(PhantomData::<()>, "abc".to_owned())` hands over a `String` that `PromoteRef`
 dereferences for `TextLength`.
