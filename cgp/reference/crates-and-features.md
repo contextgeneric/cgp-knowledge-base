@@ -27,8 +27,9 @@ the module that defines it:
 | `cgp::core::log` | the keys and provider traits for logging, the levels, the providers, and the values of a field |
 | `cgp::core::field::traits` | the traits on fields, shapes, builders, and extractors, such as `HasField` and `HasFields` |
 | `cgp::core::field::impls` | the getters, such as `UseField` and `CloneField`; the casts, such as `CanUpcast`; the markers, such as `IsPresent` |
+| `cgp::core::field::functions` | `copy_value`, which the expansion of a getter with an owned return calls |
 | `cgp::core::field::types` | `Cons`, `Nil`, `Either`, `Void`, `Field`, `Index`, `Symbol`, `Chars`, `Life`, and `MRef` |
-| `cgp::core::base::traits`, `cgp::core::base::types` | `StaticFormat` and `ConcatPath`; `PathCons` |
+| `cgp::core::base::traits`, `cgp::core::base::types` | `StaticFormat`, `ConcatPath`, and the kind traits `ErrorImplKind` and `DisplayImplKind`; `PathCons`, `IsImplemented`, and `IsUnimplemented` |
 | `cgp::extra::handler` | the traits, keys, promotions, and combinators of the handlers |
 | `cgp::extra::dispatch` | the matchers and the other dispatch combinators |
 | `cgp::extra::monad` | the monads, in the modules `monadic`, `providers`, and `traits` |
