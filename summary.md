@@ -362,7 +362,7 @@ it stale.
   `#[cgp_module]`'s concrete types.
 - [namespaces-and-prefixes.md](cgp/guides/namespaces-and-prefixes.md) — keep a growing wiring table
   short with prefixes, bundles behind them, namespaces, and per-type defaults, worked as a
-  refactoring.
+  refactoring, and share abstract types between contexts under a prefix.
 - [reading-context-fields.md](cgp/guides/reading-context-fields.md) — prefer an `#[implicit]` argument
   over a getter trait, for a field of the context or of another argument.
 - [writing-providers.md](cgp/guides/writing-providers.md) — prefer `#[cgp_impl]` in consumer-trait

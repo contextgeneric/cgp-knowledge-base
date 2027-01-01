@@ -176,6 +176,20 @@ one of them, as `type @app.types.Quantity = u32;`, conflicts with the entry (`E0
 that contexts choose apart a prefix of their own, as `@app.types.finance`, and forward each of the
 longer prefixes in place of `@app.types`.
 
+These types need a further step:
+
+- **The error type** stands under CGP's own prefix, `@cgp.core.error`, so the entry for `@app.types`
+  leaves it out. Bind it in the bundle as well, as `type error_type_provider::Error = AppError;`,
+  and forward its key, `@cgp.core.error.ErrorTypeProviderComponent: AppTypes`. An entry for the
+  whole of `@cgp.core.error` would also send the raisers and wrappers to the bundle.
+- **Types under several prefixes,** as `@app.auth.types` and `@app.finance.types` in the service
+  above, take one entry with a group: `@app.{auth.types, finance.types}: AppTypes`.
+- **A type with a parameter** that the bundle binds for each argument needs `open` in the bundle,
+  and nothing more in the context.
+
+Check the types on a context that forwards the prefix. A bound that a type misses, or a type that
+the bundle leaves out, shows only there.
+
 ## A namespace for shared wiring
 
 Move the entries that several contexts share into a namespace with
