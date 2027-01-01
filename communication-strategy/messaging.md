@@ -95,6 +95,10 @@ impl:
   logs. A source error that is neither a standard error nor a message needs a wiring entry of its
   own. Claim the choice between the libraries rather than the choice of output, because `tracing`
   and `log` already let an application choose where its logs go.
+- **"Handle errors with `raise_error!` and log with `log_info!`, on top of `anyhow` and
+  `tracing`."** Limit: the calls work under `#[handle_error]` and `#[handle_log]`, and the
+  application wires one entry for each library. It sets up a `tracing` subscriber as any program
+  does.
 - **"One application can pick its provider at runtime, from a config file or in a test."** Limit:
   the choice is among providers compiled into the program, so never write that CGP loads plugins.
   The application must satisfy each of those providers, and each call makes one indirect call.
@@ -187,7 +191,8 @@ explain the rest of the breadth claim.
 ### The pitch at three lengths
 
 First-contact writing needs the pitch at three lengths, whatever the channel. It comes in two
-versions, because readers arrive with different problems. These forms use only the confident claims.
+versions, because readers arrive with different problems. The second also has [a form for one
+application](#the-form-for-one-application). These forms use only the confident claims.
 Adapt them rather than paste them.
 
 **The overlap pitch** suits a reader who has met Rust's limits on trait implementations, such as a
@@ -217,6 +222,43 @@ library author:
 Where a post allows an image, show the payoff visually. Use the front page's two code windows for
 the overlap pitch. Use the function beside the two applications' wiring for the application pitch.
 
+### The form for one application
+
+By the author's account, most users want errors and logs to work, and do not ask for a choice
+between libraries. For them, show one function and one application's wiring, and say nothing about
+other libraries:
+
+- **One line:** "In CGP, error handling and logging take two wiring entries: `raise_error!` and
+  `log_info!` in your functions, with `anyhow` and `tracing` behind them."
+- **Paragraph:** "Mark a function with `#[handle_error]` and `#[handle_log]`. Its body then raises
+  errors, adds context to them, and logs, in code that reads like `anyhow` and `tracing`. The
+  application names both libraries once, in its wiring."
+
+This form belongs on the pages that teach, such as the tutorials and the Overview, where the reader
+has started to use CGP. A first-contact post keeps the application pitch. `anyhow` and `tracing`
+already serve a program without CGP, so this form is not a reason to adopt it.
+
+### Default backends
+
+Every public page uses one library for errors and one for logs, by the author's decision of
+2027-01-01:
+
+- **The default:** an example that needs a concrete error or logger uses `anyhow` and `tracing`,
+  with `@cgp.core.error: UseAnyhowError` and `@cgp.core.log: LogToTracingComponents` after
+  `namespace DefaultNamespace;`.
+- **Other backends:** `eyre`, the standard library's boxed error, `log`, and `slog` appear only
+  where the choice between them is the subject. Those places are the application pitch, *Modular
+  error handling*, *Modular logging*, and the Projects pages of the backend crates. Elsewhere, one
+  sentence or one link says that other backends exist.
+- **The form in code:** examples write `#[handle_error]` and `#[handle_log]`. `CanRaiseError` and
+  `.map_err(Self::raise_error)` appear where a page explains what the attributes write.
+- **Other error types:** an example keeps its own error type where that type is the subject, such as
+  an application's error enum. An example that only needs some error does not use `String`.
+
+Each of the six backend crates gets a page of its own under Projects, so a reader who wants another
+library finds it there. The pages of a project show that project's own programs, whatever libraries
+these use.
+
 ## The naming rule
 
 Name the project in full, as **Context-Generic Programming**, once in the prose of every web page, in its opening
@@ -238,10 +280,12 @@ the line's idea to what the page explains, in a short form that keeps its words:
   "Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and namespaces keep the
   table that selects them short."
 
-Write the short form into the page's own explanation rather than pasting one sentence onto every page, and leave it
-out where the page's subject has nothing to do with choosing an implementation. Where "pluggable" could suggest
-runtime plugins, say nearby that the choice is made at compile time. One mention of the name and one of the line's
-idea are enough. Neither is a keyword to repeat.
+Use the short form only on a page whose subject is choosing an implementation, such as the pages on
+coherence, components, and wiring. Write it into the page's own explanation. Every other page names
+the project and opens on its own subject, because a page that opens on the line delays what its
+reader came for. Two pages of one section never open with the same sentence. Where "pluggable" could
+suggest runtime plugins, say nearby that the choice is made at compile time. One mention of the name
+and one of the line's idea are enough. Neither is a keyword to repeat.
 
 ## The headline feature set
 

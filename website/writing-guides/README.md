@@ -9,7 +9,7 @@ map](#the-reading-map) lists every guide.
 
 ## What every guide here assumes
 
-Five decisions hold across the site, taken from
+These decisions hold across the site, taken from
 [communication-strategy/](../../communication-strategy/README.md); a guide that contradicts one is
 wrong:
 
@@ -24,14 +24,18 @@ wrong:
   ordinary traits and a library on stable Rust. No page contradicts it. See
   [messaging.md](../../communication-strategy/messaging.md).
 - **Name:** every page names Context-Generic Programming in full once, in its opening paragraph, and
-  relates a short form of the tag line to its content or leaves the line out; only a page that
-  presents the project states the line whole, and a generated category index carries the name in its
-  `_category_.json` description. The skill pages and the published blog posts are exempt.
-  [messaging.md](../../communication-strategy/messaging.md#the-naming-rule)
-  owns the rule and its short forms; each guide says where its kind carries them.
+  relates a short form of the tag line to its content only where its subject is choosing an
+  implementation; only a page that presents the project states the line whole, and a generated
+  category index carries the name in its `_category_.json` description. The skill pages and the
+  published blog posts are exempt.
+  [messaging.md](../../communication-strategy/messaging.md#the-naming-rule) owns the rule and its
+  short forms; each guide says where its kind carries them.
 - **Style:** every public page is written in natural-writing's natural style, unless its guide names
   another, which only [release-notes.md](release-notes.md) does, for pages a reader scans; the
   guides themselves stay in point-first style.
+- **Backends:** an example that needs a concrete error or logger uses `anyhow` and `tracing`, unless
+  the choice between libraries is the page's subject. See
+  [messaging.md](../../communication-strategy/messaging.md#default-backends).
 - **Offloading:** when a section outgrows its page, the explanation becomes a dedicated page that
   the shorter surface links, so each guide names the pages its subject offloads to.
 

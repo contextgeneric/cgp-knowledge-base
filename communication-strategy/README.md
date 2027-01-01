@@ -57,8 +57,8 @@ page reads less, as [the reading levels](../website/writing-guides/README.md#bef
 give. Each subject has one owning document:
 
 - [Messaging](messaging.md): the tone for each surface, when a downside belongs, the confident
-  claims, the tag line and frame, the pitch in two versions at three lengths, the naming rule, the
-  headline features, and the checks before publishing.
+  claims, the tag line and frame, the pitch in two versions at three lengths, the default error
+  and logging backends, the naming rule, the headline features, and the checks before publishing.
 - [Voice](voice.md): what holds across the author's posts, his stated preferences, the project and
   author voices, enthusiasm and its limits, the register, the reader simulation, and the canonical
   examples.

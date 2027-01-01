@@ -613,8 +613,9 @@ it stale.
   links, and one owner per decision.
 - [messaging.md](communication-strategy/messaging.md) — the settled message for public writing: tone
   by surface, when a downside belongs, the confident claims, the tag line and its positioning, the
-  frame, the overlap and application pitches at three lengths, the naming rule, the headline
-  features, the rules for every piece, and the checks before publishing.
+  frame, the overlap and application pitches at three lengths, the default error and logging
+  backends, the naming rule, the headline features, the rules for every piece, and the checks before
+  publishing.
 - [voice.md](communication-strategy/voice.md) — who CGP's author is, his stated preferences, the
   project and author voices, enthusiasm and its limits, the register, the reader simulation, the
   canonical examples, and the boundaries for revising published copy.

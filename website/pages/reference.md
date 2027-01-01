@@ -94,7 +94,9 @@ these names too, so a page that moves [keeps its address](../site.md#addresses-a
 
 - **The running example is the `Rectangle` area calculation** from [area
   calculation](../../examples/area-calculation.md), a value context whose component targets `Self`,
-  because a reference page illustrates a construct rather than teaching a design.
+  because a reference page illustrates a construct rather than teaching a design. The groups on
+  errors, logging, runtime choice, modules, and data take [the example of their
+  subject](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs).
 - **The internal [guides](../../cgp/guides/README.md) reach the site through *When to use it* on the
   group pages.**
 - **The anchors that posts and the rustdoc link,** which [the

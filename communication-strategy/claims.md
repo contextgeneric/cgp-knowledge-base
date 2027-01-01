@@ -115,9 +115,12 @@ Generic code can fail and log without choosing a library for everyone who calls 
 a function that does both, under two applications.
 
 Lead with that function for a working developer, since its body reads like code written against
-`anyhow` and `tracing`. A backend's entry covers standard errors and formatted messages. A source
-error of another kind needs an entry of its own. A log call whose level the application filters out
-evaluates neither its fields nor its message.
+`anyhow` and `tracing`. The choice between libraries is the opening for a developer whose code other
+people call, such as a library author. A developer with one application wants errors and logs to
+work, so show that reader the function with one application's wiring, in [the form for one
+application](messaging.md#the-form-for-one-application). A backend's entry covers standard errors
+and formatted messages. A source error of another kind needs an entry of its own. A log call whose
+level the application filters out evaluates neither its fields nor its message.
 
 Abstract types extend the idea to a runtime or any other type the logic names but does not choose.
 Use that opening for systems and ML-module readers, link [modular error
@@ -270,7 +273,8 @@ claims](messaging.md#the-confident-claims) are the short forms a writer states a
   the compiler still verifies that every field is built once and after the fields it reads.
 - **Familiar function bodies:** `raise_error!`, `.wrap_error(...)`, and `log_info!` read like the
   libraries Rust developers already use, and an `#[implicit]` argument reads like a parameter. The
-  attribute adds the bounds, so the signature stays short.
+  attribute adds the bounds, so the signature stays short. An application wires `anyhow` and
+  `tracing` with one entry each.
 - **Visible costs:** a field read by value copies, and a clone appears in the code as `CloneField`.
   A log call that the application filters out does no work beyond the filter's check. This covers
   the code CGP generates, not a provider's own body.

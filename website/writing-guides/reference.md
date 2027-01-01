@@ -229,8 +229,8 @@ that a newcomer lacks, and do not explain it again.
 
 **Errors and logs:** an example that only needs some error uses `#[handle_error]` with `anyhow`, and
 one that logs uses `tracing`, by the rule on [default
-backends](../../communication-strategy/messaging.md). An example keeps another error
-type where that type is its subject, such as the enum that `RaiseFrom` converts into.
+backends](../../communication-strategy/messaging.md#default-backends). An example keeps another
+error type where that type is its subject, such as the enum that `RaiseFrom` converts into.
 
 **Headings and admonitions:**
 

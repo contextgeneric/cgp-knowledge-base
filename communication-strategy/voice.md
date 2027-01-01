@@ -75,6 +75,10 @@ The author's stated preferences govern recurring choices in public writing:
 - **Disclose the production process plainly.** State what AI did, the limits of review, and the author's
   responsibility, following [ai-disclosure.md](ai-disclosure.md), without boast, apology, or a debate about
   legitimacy.
+- **Show errors and logs with one common library each.** Pages "default to a common backend like
+  anyhow and tracing", and show others only "when explaining the specific modularity angle", because
+  "most users are only interested in using error handling and logging without modularity".
+  [messaging.md](messaging.md#default-backends) has the rule. (Author, 2027-01-01.)
 - **Keep channel choices private.** The author picks the channels for each piece, so the knowledge base leaves out
   guidance for particular channels. (Author, 2026-11-29.)
 
@@ -217,10 +221,26 @@ introducing another domain:
   a field and wires its component to `UseDyn`, so a configuration file picks `NotifyByEmail` or
   `NotifyBySlack`, and a test stores a recording notifier. The
   [example](../examples/configured-notifier.md) names the crate with verified code.
-- **Port parser:** `parse_port` raises and logs through `#[handle_error]` and `#[handle_log]`, and
-  two applications, `Server` and `Cli`, wire different libraries behind it. The [draft for
-  application developers](formats.md#a-post-for-application-developers) holds the code. It opens a
-  piece for application developers, since its body reads like code they already write.
+- **Port parser:** `parse_port` raises and logs through `#[handle_error]` and `#[handle_log]`. Its
+  body reads like code that application developers already write. It has two versions:
+  - **One application,** `App`, wires `anyhow` and `tracing`. Pages that show how to handle errors
+    or log use this one.
+  - **Two applications,** `Server` and `Cli`, wire different libraries behind the function. A piece
+    on the choice between libraries uses this one, as the [draft for application
+    developers](formats.md#a-post-for-application-developers) does.
+
+Give each page group one main example, so that one scenario does not carry the whole site. A page
+takes another example where its idea needs one, and its record says why:
+
+| Pages | Main example |
+| --- | --- |
+| The front page, and *Bypassing coherence* | Encoder pair |
+| The Overview's first features, *Consumer and provider traits*, *Impl-side dependencies*, and the storage tutorial | Object storage |
+| The first-principles tutorials, *Checking your wiring*, the compile-errors page, and the reference on components, dependencies, fields, and wiring | Greeter and area calculation |
+| Every page on errors and logging | Port parser |
+| Every page on a provider chosen at runtime | Configured notifier |
+| The pages on modules | The `Amount` of the [payment import](../examples/payment-import.md) |
+| The pages on data, builders, and dispatch on enums | The [shapes](../examples/extensible-shapes.md) and an `App` built field by field |
 
 Use the verified code of the programs that [examples/](../examples/README.md) lists, and of the
 website's `example-code` crate. When a different example is necessary, record why in the page's
