@@ -267,11 +267,17 @@ unchanged as a second part.
   names a public re-export or says that the key is inaccessible
   (`tests/ui/wiring/unresolved-wiring-name/component_in_private_module.rs`). `[CGP-E070]` keeps
   its headline there, and has no `help` unless the key is in scope.
+- **The key of an abstract type in the program** has the path beside its trait. `#[cgp_type]`
+  declares the key in [a module of its
+  own](../typed-resolution/recognizers.md#a-components-traits) and re-exports it there, and a path
+  through that module is never proposed
+  (`tests/ui/wiring/unresolved-wiring-name/key_import_beside_trait.rs`).
 
 **The fix is machine-applicable only when one path imports the component into the module,**
 counted through the crate's visible modules and the dependencies' public ones
-(`tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs`). Each error has its own fix,
-also where two lack one import. `cargo fix` then inserts that line once.
+(`tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs`). The module that `#[cgp_type]`
+writes for a key adds no path to that key. Each error has its own fix, also where two lack one
+import. `cargo fix` then inserts that line once.
 
 **A misspelled key gets an edit where the edit repairs it,** which is where the component is in
 scope, no macro writes the key, and no other entry of the same type has the component's key.

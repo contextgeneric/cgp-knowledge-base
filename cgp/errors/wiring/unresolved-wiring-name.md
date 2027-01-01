@@ -277,18 +277,18 @@ catalog](../../../cargo-cgp/error-code.md):
 - **`[CGP-E041]`** for a component not in scope:
   ``the component `ErrorTypeProviderComponent` is not in scope``, and `help: import the component`
   with `use cgp::core::error::ErrorTypeProviderComponent;` as the line it inserts, the shortest
-  public path from a dependency (or the `crate::` path of its declaration, for a component of the
+  public path from a dependency (or the `crate::` path beside its trait, for a component of the
   program), with rustc's suggestions dropped. The fix also spans the name the error points at, so
-  an editor offers it there, and it is machine-applicable when one path imports the component. At a
-  provider header, the same code names the trait's component with the same fix; for a header
+  an editor offers it there, and it is machine-applicable when one path imports the component. At
+  a provider header, the same code names the trait's component with the same fix; for a header
   through a module that re-exports the trait alone it reads
   ``the component `GreeterComponent` is not in module `crate::facade` ``, with a `note` that the
   macro names the component through that module and a `help` naming the trait through the module
   that defines its component, or re-exporting the component. A dependency can also export a trait
   of a component without its key. The code then reads
   ``the component `SealerComponent` is private in `library` ``, for a header, a key, and a segment
-  of an `@`-path, with a `help` that asks that crate to export the key. A header reads so also when
-  a type of the program has the name that it derives.
+  of an `@`-path, with a `help` that asks that crate to export the key. A header reads so also
+  when a type of the program has the name that it derives.
 - **`[CGP-E070]`** for a provider header that derives another component's name:
   ``the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaComponent` ``,
   and ``help: name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]` ``. A

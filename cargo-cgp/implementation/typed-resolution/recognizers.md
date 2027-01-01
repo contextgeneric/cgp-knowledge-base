@@ -43,8 +43,21 @@ without `IsProviderFor`:
   the component's marker.
 - **A consumer trait** has the blanket `impl<C> Consumer for C where C: Provider<C>`, which routes
   to such a provider trait.
-- **An abstract-type component** is a consumer trait whose only associated item is a type, and whose
-  provider trait has an impl for `UseType<T>`.
+- **An abstract-type component** is a consumer trait whose only associated item is a type, and
+  whose provider trait has an impl for `UseType<T>`.
+
+**The module that `#[cgp_type]` writes for a key is recognized by three facts:** it declares a type
+with `cgp`'s marker `IsTypeComponent`, it holds an alias of that type, and the module around it
+re-exports the type under its own name. The alias is the key's short name, which a `type` statement
+writes. The module's name does not matter, since a provider trait can have any name. A key of `cgp`
+0.8.0 has no such module, and neither has that of `HasType` or one that the body of a function
+declares.
+
+**A search for short names by their name goes by the module's name as well,** so that the compiler
+reads only the few aliases that could be meant. It compares the letters alone:
+`error_detail_type_provider` is the module of `ErrorDetail`, whatever words the macro divides the
+name into. A short name of a provider trait with a name of its own, such as
+`provide_scalar::Scalar`, is therefore not found.
 
 ## Blanket traits
 

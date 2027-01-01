@@ -146,7 +146,7 @@ crate that they use, reaches the emitter, a stage, or the edits of a diagnostic:
 | --- | --- | --- |
 | `cargo-cgp-rustc-handle` | The compiler handle that a provider takes from its context, the test of whether an item is CGP's, the facts that the handle answers alone, and the trait of a bound without its `for<'a>` | [Recognizers](typed-resolution/recognizers.md) |
 | `cargo-cgp-rustc-spine` | The names, paths, and positions that CGP writes as types, read back | [Resugaring](resugaring.md) |
-| `cargo-cgp-rustc-components` | The two traits and the key of a component, each found from the others | [Recognizers](typed-resolution/recognizers.md#a-components-traits) |
+| `cargo-cgp-rustc-components` | The two traits and the key of a component, each found from the others, and the short name of an abstract type's key | [Recognizers](typed-resolution/recognizers.md#a-components-traits) |
 | `cargo-cgp-rustc-impls` | The impls of a program, and what one implements and bounds | [The walk](typed-resolution/walk.md) |
 | `cargo-cgp-rustc-macro-impls` | Which macro of CGP wrote an impl | [Recognizing CGP's items](typed-resolution/recognizers.md#what-a-macro-wrote) |
 | `cargo-cgp-rustc-builder-steps` | The steps that the builder macros write, and those that set a field | [Recognizers](typed-resolution/recognizers.md#builder-steps) |
@@ -162,7 +162,7 @@ crate that they use, reaches the emitter, a stage, or the edits of a diagnostic:
 | `cargo-cgp-rustc-bodies` | The expressions in the bodies of a program, and the calls at a place | [Undeclared traits](reshapes/undeclared-traits.md) |
 | `cargo-cgp-rustc-exprs` | The type of an expression without type checking, and what a call's arguments fix | [The expression typer](typed-resolution/expression-typer.md) |
 | `cargo-cgp-rustc-method-traits` | The traits of CGP that a method call can mean | [The call-site anchor](typed-resolution/call-site.md#the-receiver-and-the-candidate-traits) |
-| `cargo-cgp-rustc-import-paths` | The path by which a program can import an item, and the name that a module has for one | [Wiring names](reshapes/wiring-names.md) |
+| `cargo-cgp-rustc-import-paths` | The path by which a program can import an item, the name that a module has for one, and the short names called by one name | [Wiring names](reshapes/wiring-names.md) |
 | `cargo-cgp-rustc-ambiguous-names` | The names that a program imports with a `*`, and the items behind them | [Path strips](path-strips.md#what-the-driver-reads-for-a-strip) |
 | `cargo-cgp-rustc-partial` | The state of a builder or an extractor, read from its type | [Extensible data](causes/data.md) |
 | `cargo-cgp-rustc-wiring-entries` | The entries of a wiring table, and what each maps its key to | [Recognizers](typed-resolution/recognizers.md#the-entries-of-a-table) |

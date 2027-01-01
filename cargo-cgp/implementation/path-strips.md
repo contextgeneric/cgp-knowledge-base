@@ -47,14 +47,18 @@ can each import another item of one name by a glob. The bare name would then rea
 keep their qualifier
 (`tests/ui/checks/check-trait-failure/resolution/same_named_traits_glob_imported.rs`).
 
-**Each item counts under every path that rustc prints for it.** rustc prints a parent module by its
-name alone when that name is unique. An item that a glob re-exports out of a private module
+**Each item counts under every path that rustc prints for it.** rustc prints a parent module by
+its name alone when that name is unique. An item that a glob re-exports out of a private module
 therefore prints from its nearest uniquely named module: `add::EvalAdd` for
 `providers::eval::add::EvalAdd`. That path reads bare
 (`tests/ui/wiring/wiring-cycle/glob_reexported_provider_cycle.rs`). A shorter path that starts at
-the name of a crate-root item, or of a crate, does not count, because rustc prints a path from there
-for that other item (`tests/ui/wiring/wiring-cycle/glob_reexported_provider_name_shared.rs`,
-`tests/ui/checks/check-trait-failure/errors/glob_imported_error_under_crate_named_module.rs`).
+the name of an item that the crate root declares, or of a crate, does not count, because rustc
+prints a path from there for that other item
+(`tests/ui/wiring/wiring-cycle/glob_reexported_provider_name_shared.rs`,
+`tests/ui/checks/check-trait-failure/errors/glob_imported_error_under_crate_named_module.rs`). An
+item that a `use` brings to the root does not start such a path. The module that `#[cgp_type]`
+writes for a key often comes to the root that way, with the glob that imports the key, and the key
+still reads bare (`tests/ui/checks/unregistered-namespace-path/qualified_prefix_path.rs`).
 
 **Two kinds of path always collapse:**
 
