@@ -42,10 +42,11 @@ when a page is added or split.
 - **The sidebar's order** is the order of the table.
 - **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
   `checking/`, `runtime-choice/`, `enum-dispatch/`, `namespaces/`, `error-handling/`, `logging/`,
-  and `extensible-data/builder-functions/` have the form of the guide,** and are the examples for
-  the other groups. The code of a group page is in `tests/reference/`, in a file with the name of
-  the group, such as `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`,
-  because the addresses of an earlier order have a directory `components/` there.
+  `extensible-data/builder-functions/`, and `type-level/` have the form of the guide,** and are the
+  examples for the other groups. The code of a group page is in `tests/reference/`, in a file with
+  the name of the group, such as `runtime_choice.rs`. That of `components/` is in
+  `components_and_providers.rs`, because the addresses of an earlier order have a directory
+  `components/` there.
 - **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
   `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
   one has a fixture `cgp_component_errors_*` that fails when the macro starts to accept it.
@@ -72,6 +73,10 @@ when a page is added or split.
   entries are final, and the choice of a prefix. The page of `cgp_namespace!` owns the `namespace`
   statement and the loop, the page of `#[prefix]` the paths of CGP's own components, and the page
   of `Path!` the rule on names and types.
+- **`type-level/` starts from an error.** The group page prints the message for a `Rectangle`
+  without the field `width`, and has the table of the short and the long forms. Its code is in
+  `type_level.rs`, and the program of the error is the fixture `type_level_missing_field`. Each page
+  on a cell of a list, such as `Cons` and `Nil`, has an example of its own.
 - **The pages of `UseDelegate` and `#[derive_delegate]` are for existing code.** The first shows how
   to replace a nested table with `open`, and the second the keys and the wrappers.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of

@@ -44,7 +44,9 @@ delegate_and_check_components! {
 By hand, `tally.get_field(PhantomData::<Index<0>>)` reads the same field.
 
 **A wrong position is a compile error,** and never a panic. rustc says that
-`Tally: HasField<Index<5>>` is not satisfied (`E0277`), and lists the positions that exist.
+`Tally: HasField<Index<5>>` is not satisfied (`E0277`), and lists the positions that exist. For a
+struct with one field, it takes the tag from the only impl, and the error is an `E0308`, "expected
+`0`, found `5`".
 `Symbol!("0")` is a name and not a position, so it fails in the same way.
 
 An `Index` has its text through `Display`, and not through `StaticString`, as
