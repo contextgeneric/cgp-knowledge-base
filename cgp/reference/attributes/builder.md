@@ -49,7 +49,8 @@ pub fn load_config(&self, text: &str) -> Result<Config, Error> {
 The step's trait takes the method's name in PascalCase, here `BuildConfig`, by the
 [rules of `#[cgp_fn]`](../macros/cgp_fn.md#syntax). The attribute cannot name the trait in another
 way, so choose another method name when the module already has an item called like the trait
-(`E0428`). The method needs another name than the function too, which the macro checks.
+(`E0428`), or when the trait would hide one of Rust, as `=> send` and `Send`. The method needs
+another name than the function too, which the macro checks.
 
 A function takes one `#[builder]`. A provider of [`#[cgp_impl]`](../macros/cgp_impl.md) and a
 composite of `#[cgp_builder]` take none.

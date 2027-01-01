@@ -61,4 +61,4 @@ The three sections differ in what an entry owes:
 
 ## What is owed
 
-- The page has no entry for *backend* or *builder step*, both of which vocabulary.md defines.
+- The page has no entry for *backend*, which vocabulary.md defines.
