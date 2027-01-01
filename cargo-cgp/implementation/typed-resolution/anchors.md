@@ -249,10 +249,9 @@ parameters. It also reaches a supertrait bound in a trait definition
 
 **By blanket trait, the anchor reads a local blanket trait required as a bound elsewhere,** an
 `E0277` with no method call to read. The value whose type fails can be marked where its type is not,
-so the context comes from [the failing value](#the-failing-value) too, read off its binding. The
-result takes `[CGP-E003]`, or `[CGP-E051]` for a builder step. A struct's bound with no expression
-to read keeps rustc's diagnostic
-(`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`).
+so the context can also be the type of the value at the caret, read off its binding. The result
+takes `[CGP-E003]`, or `[CGP-E051]` for a builder step. A struct's bound with no expression to read
+keeps rustc's diagnostic (`tests/ui/hidden/unsatisfied-dependency/cgp_fn_struct_bound_in_type.rs`).
 
 **A called blanket trait has to have the method and a span.** For an `E0599`, the same anchor reads
 the method of a `#[cgp_fn]` called on a receiver that the call-site anchor cannot type
@@ -283,44 +282,40 @@ otherwise be taken for the context
 trait and its source function's trait in its spans, and the step's blanket impl requires the
 source's trait. The anchor therefore tries a builder step's trait before the other traits
 (`tests/ui/data/extensible-data/builder_step_before_its_field_qualified.rs`). A step runs on its
-call's value, which is a partial record, so its contexts come from the value alone. A note or help
-can also point at the definition of the full record, which would be blamed in place of the builder
+call's value, which is a partial record. A note or help can also point at the definition of the full
+record, which [does not need the trait](#the-failing-type)
 (`tests/ui/data/extensible-data/builder_step_of_builder_in_field.rs`).
 
-### The failing value
+### The failing type
 
-Both trait anchors look for the context among the values that fail, and not among all expressions
-at the caret. In `greet_all(&server.app)`, only the type of `server` can be read. `Server` lacks
-`CanGreet` as well, as almost every type does, so it would be blamed for wiring that it does not
-need (`tests/ui/hidden/unsatisfied-dependency/bound_on_field_of_other_struct.rs`).
+**The text of the error says which type is the context.** The places alone do not. Almost every type
+lacks the trait, and an error also marks types that do not need it:
 
-`contexts_at_spans` starts from the largest expression inside the caret, and adds each value that
-goes into it. It tries the smallest first, since an expression around the failing value only passes
-the requirement on, as `Holder(app)` does for `struct Holder<T: CanGreet>`
-(`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). These values go into another
-one:
+- **The definition of a type that fails another bound.** When the provider of `App` needs `Display`
+  of an item, rustc marks the definition of the item
+  (`tests/ui/hidden/unsatisfied-dependency/bound_use_beside_marked_type.rs`).
+- **A value that only leads to the context.** In `greet_all(&server.app)`, only the type of `server`
+  can be read (`tests/ui/hidden/unsatisfied-dependency/bound_on_field_of_other_struct.rs`).
+- **A type that holds the context,** as `Held<App>`, where its impl asks for the trait of `App`
+  (`tests/ui/hidden/unsatisfied-dependency/bound_on_holder_of_context.rs`).
 
-- the operand of a `&`, the parts of a literal, and the arguments of a constructor
-- the result of a block, and of each branch of an `if` or a `match`
-- an operand of any other call whose result holds its type, as `hold(app)` does for a `Held<App>`
+Each of these would be blamed for wiring that it does not need. So a type counts for the three
+anchors only where a text says that it has to implement the trait. That is a note such as
+``required for `App` to implement `CanGreet` ``, or any bound in quotes, such as the
+`App: CanGreet` in the headline or in the label of an `E0599`. A bound `App: Greeter<App>` on the
+provider trait says it too. rustc can write the type in the first form as an associated type, which
+the second one resolves
+(`tests/ui/checks/check-trait-failure/use-type/use_type_nested_unsatisfied.rs`).
 
-Where the type of a call cannot be read, as that of `Box::new(app)`, the declaration of the function
-decides: the result `Box<T>` holds the type `T` of the argument.
+`is_required_of` compares the paths of the type and of the trait with those that rustc prints, and
+leaves out the arguments of the type. If rustc changes how it words these texts, the anchors
+decline, and its own error stays.
 
-Every other expression at the caret is left out, such as the base of a field access or of an index,
-a condition, or a call around the failing one
-(`tests/ui/hidden/unsatisfied-dependency/bound_call_inside_other_call.rs`). The argument in
-`greet_all(pick(&server))` does not count either, since `Server` is not in the type of the result. A
-caret on the name of a method holds no whole expression. There, the smallest expression around it
-counts alone.
-
-**The `self` argument of the failing trait's own method counts too.** For
-`BuildDatabase::build_database(App::builder())`, rustc reports a second error, with the caret on the
-whole call. Only the argument fails there. `self_arguments_at` asks that the method is one of the
-failing trait, because a method of another trait may take any type.
-
-Where no value gives a context, the anchors decline. The error then names the provider or the bound,
-with [the missing field below the headline](../../issues/usability.md#calls).
+Of the values at the caret whose type counts, the smallest comes first. An expression around it only
+passes the requirement on, as `Holder(app)` does for `struct Holder<T: CanGreet>`
+(`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). Where no place gives a type
+that counts, the anchors decline too. The error then names the provider or the bound, with [the
+missing field below the headline](../../issues/usability.md#calls).
 
 ## The forwarding-entry anchor
 

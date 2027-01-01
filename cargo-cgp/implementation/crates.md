@@ -193,7 +193,7 @@ crate that they use, reaches the emitter, a stage, or the edits of a diagnostic:
 | `cargo-cgp-rustc-anchors` | What an anchor reads and states, and how a list of anchors is tried | [The anchors](typed-resolution/anchors.md) |
 | `cargo-cgp-rustc-seeds` | The requirement of a component's trait, built from the parameters that a check groups | [The anchors](typed-resolution/anchors.md#the-check-anchors) |
 | `cargo-cgp-rustc-method-calls` | The method calls that a caret is about, and whether one leaves out the context that a provider's function takes | [The call-site anchor](typed-resolution/call-site.md#checks-on-a-wrong-guess), [Dropped suggestions](emitter/dropped-suggestions.md#calls-without-the-context) |
-| `cargo-cgp-rustc-call-seeds` | The context that a call is made on, the contexts of a value that fails a bound, and the requirement that a call makes | [The call-site anchor](typed-resolution/call-site.md), [The failing value](typed-resolution/anchors.md#the-failing-value) |
+| `cargo-cgp-rustc-call-seeds` | The context that a call is made on, the types of the values at a place, and the requirement that a call makes | [The call-site anchor](typed-resolution/call-site.md), [The failing type](typed-resolution/anchors.md#the-failing-type) |
 | `cargo-cgp-rustc-check-anchors` | The anchors that read an entry of a check or of a wiring table | [The anchors](typed-resolution/anchors.md#the-check-anchors) |
 | `cargo-cgp-rustc-impl-anchors` | The anchors that read a hand-written impl | [The anchors](typed-resolution/anchors.md#the-impl-anchors) |
 | `cargo-cgp-rustc-use-site-anchors` | The anchors that read the items at a diagnostic's places | [The anchors](typed-resolution/anchors.md#the-use-site-anchors) |

@@ -181,16 +181,14 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   `<App as CanGreet>::greet(&app)`, the tool gives a `[CGP-E002]` on the provider. The field stands
   only in a label below it, as `HasField<Symbol!("name")>`. A method call, a call of a function with
   the bound, and a check of the same wiring name the field. No fixture shows it.
-- **A missing field of a context whose type the tool cannot read:** for `greet_all(&server.app)`,
-  the tool cannot type the access. The error is then a `[CGP-E002]` on the provider, or rustc's own
-  on the bound. Either one has the field only in a label or a `help` below the headline
+- **A missing field of a context that no expression has as its type:** for `greet_all(&server.app)`,
+  the tool cannot type the access. For a variable `held` of the type `Held<App>`, `show(held)` fails
+  through `impl<T: CanGreet> Show for Held<T>`, and no value of the type `App` is there. The error
+  is then a `[CGP-E002]` on the provider, or rustc's own on the bound. Either one has the field only
+  in a label or a `help` below the headline
   (`tests/ui/hidden/unsatisfied-dependency/bound_on_field_of_other_struct.rs`,
-  `tests/ui/hidden/unsatisfied-dependency/bound_call_inside_other_call.rs`).
-- **A struct that holds the context in its type, blamed for its wiring:** `App` lacks a field, and
-  `impl<T: CanGreet> Show for Held<T>` passes the bound on. For a variable `held` of the type
-  `Held<App>`, `show(held)` gives a `[CGP-E001]` on missing wiring of `GreeterComponent` on
-  `Held<App>`, with a `help` to wire it there. Both are false, since only `App` needs the trait.
-  With `show(Held(app))`, the tool names the field. No fixture shows it.
+  `tests/ui/hidden/unsatisfied-dependency/bound_call_inside_other_call.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/bound_on_holder_of_context.rs`).
 - **The result of a failing provider's method that lacks a trait:** for
   `show(GreetName::greet(&app))`, rustc reports the call's failure and the result's unmet bound. The
   tool reads both as the first, so the second shows once the call is fixed
