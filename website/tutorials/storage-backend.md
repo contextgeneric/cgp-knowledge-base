@@ -1,14 +1,14 @@
 # Storage backend tutorial
 
-The site's applied-register tutorial: a single page that builds a profile-picture lookup on an
-application context, then gives its tests their own storage backend with a component and two
-providers, so a reader sees one operation run against two backends each context chose.
+The first applied tutorial: a single page that builds a profile-picture lookup on an application
+context, then gives its tests their own storage backend with a component and two providers, so a
+reader sees one operation run against two backends each context chose.
 
 - **URL**: <https://contextgeneric.dev/docs/tutorials/storage-backend>
 - **Source**: [docs/tutorials/storage-backend.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/docs/tutorials/storage-backend.md),
   published with the v0.8.0 release
 - **Pages**: one, at `sidebar_position: 3` in the tutorials category, after Hello World and before
-  the area-calculation series
+  the tutorial on [errors and logging](errors-and-logging.md)
 - **Status**: Current
 - **How it was made**: written by an agent from the knowledge base; level one of the four in
   [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), with the provenance line that

@@ -32,8 +32,9 @@ fit the ramp belongs in a new part or a new series, and the document says which.
 
 The two first-principles series overlap deliberately: both teach `#[cgp_fn]` and `#[implicit]` to a
 reader new to CGP, one as a five-minute first contact and one as a multi-part progression. Read both
-documents before changing either. The applied tutorial teaches the same constructs on an application
-context, in the Overview's scenario.
+documents before changing either. The storage tutorial teaches the same constructs on an application
+context, in the Overview's scenario. The applied tutorial on errors and logging serves a reader who
+wants both to work, and uses functions alone.
 
 - [Hello World](hello-world.md): the single-page first contact, a `greet` function with one implicit
   argument run on two context structs, plus an optional plain-Rust appendix; it gets a reader to a
@@ -41,6 +42,9 @@ context, in the Overview's scenario.
 - [Storage backend](storage-backend.md): the applied-register tutorial, second in the section, a
   profile-picture lookup on an application context whose tests get their own storage backend through
   a component and two providers; the section's first environmental context.
+- [Errors and logging](errors-and-logging.md): the applied tutorial on handling errors and logging
+  with `anyhow` and `tracing`, in a program that checks a network address; two entries of the wiring
+  serve all its functions.
 - [Area calculation](area-calculation.md): the series from plain Rust functions to configurable
   static dispatch with higher-order providers, and on to catching a mis-wiring, in an index and
   three tutorials.

@@ -936,6 +936,8 @@ it stale.
 - [hello-world.md](website/tutorials/hello-world.md) — the single-page first contact: one CGP
   function, two contexts, and an optional desugaring appendix.
 - [storage-backend.md](website/tutorials/storage-backend.md) — the applied-register tutorial.
+- [errors-and-logging.md](website/tutorials/errors-and-logging.md) — the applied tutorial on errors
+  and logs with `anyhow` and `tracing`, in a program that checks a network address.
 - [area-calculation.md](website/tutorials/area-calculation.md) — the four-page series from plain
   functions to higher-order providers and on to catching a mis-wiring, its two load-bearing
   orderings, and the vocabulary extension its Checking and Debugging page makes.
