@@ -130,9 +130,10 @@ The private module is visible in the module of its trait and in those inside it.
 brings it in also through a module that re-exports the outer one. A glob of a module elsewhere, or
 of another crate, as `use cgp::core::error::*;`, does not, and compiles.
 
-**Where a glob brings in another module of the same public name, name the key by its path.** An
-import through the trait's own module, as `use error_type_provider::Error;`, is ambiguous there
-(`E0659`). The statement `type error_type_provider::Error = AppError;` compiles.
+**Where a glob brings in another module of the same public name, name the key by its path.** In the
+module of the trait, the import `use error_type_provider::Error;` is ambiguous then (`E0659`). The
+statement `type error_type_provider::Error = AppError;` compiles, and so does an import from
+`self::error_type_provider`.
 
 **The trait may carry generic parameters**, handled exactly as `#[cgp_component]` handles them:
 they follow the context in the provider trait, join the parameters of `IsProviderFor`, and extend
