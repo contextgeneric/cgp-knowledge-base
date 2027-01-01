@@ -61,9 +61,6 @@ The three sections differ in what an entry owes:
 
 ## What is owed
 
-- The *provider* entry does not mention a provider's value form, `AsDyn`, and the page has no entry
-  for *magic method*, *dyn provider*, *backend*, *CGP module*, or *builder step*, all of which
+- The page has no entry for *magic method*, *backend*, *CGP module*, or *builder step*, all of which
   vocabulary.md defines.
 - The *blanket trait* entry leaves out `#[cgp_module]`.
-- The *marker type*, *static dispatch*, *vtable*, and *wiring* entries say that every wired call is
-  direct and that no provider is instantiated. A component wired to `UseDyn` is the exception.

@@ -15,7 +15,8 @@ The [reference guide](../writing-guides/reference.md) holds the rules for these 
 
 ## The directories
 
-Every construct of `cgp` v0.8.0 has a page or a named place in one. The pages stand in the
+Every construct of `cgp` v0.8.0 has a page or a named place in one, and [what is
+owed](#what-is-owed) lists the newer ones that do not. The pages stand in the
 directories of the guide's [groups](../writing-guides/reference.md#the-groups), and keep the
 addresses from an earlier order by kind, such as `reference/macros/cgp_fn`. The counts below change
 when a page is added or split.
@@ -29,6 +30,7 @@ when a page is added or split.
 | `abstract-types/` | 5 |
 | `wiring/` | 12 |
 | `checking/` | 4 |
+| `runtime-choice/` | 3 |
 | `enum-dispatch/` | 1 |
 | `namespaces/` | 10 |
 | `error-handling/` | 10 |
@@ -36,8 +38,10 @@ when a page is added or split.
 | `extensible-data/`, in `shapes/` (14), `builder-traits/` (7), `optional-fields/` (8), `extraction/` (7), `casts/` (4), and `maps/` (7) | 47 |
 | `type-level/` | 14 |
 
-- **The sidebar's order** is the order of the table, with `runtime-choice/` and `logging/` in their
-  places once they have pages, after `checking/` and `namespaces/`.
+- **The sidebar's order** is the order of the table, with `logging/` after `error-handling/` once it
+  has pages.
+- **`runtime-choice/` has the form of the guide,** and is the example for the other groups. The code
+  of its group page is in `tests/reference/runtime_choice.rs`.
 - **A file has the last part of its address as its name,** with one exception. The pages of the
   attribute `#[use_type]` and of the provider `UseType` are both in `abstract-types/`, so the
   provider's file is `use_type_provider.md`.
@@ -112,17 +116,18 @@ moves.
 
 ## What is owed
 
-- **The pages have the form of v0.8.0.** Each explains its construct in six sections, often with a
-  long overview before the code, and repeats what its neighbours say. The guide asks for 15 [group
-  pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
-  pages](../writing-guides/reference.md#the-construct-page). Each group has only a first page that
-  lists its constructs, apart from `handlers/monads/`, which has the earlier overview of the monad
-  providers. The earlier overviews are in the website's history, below `docs/reference/` at the
-  commit before the move, for the facts that a group page needs.
+- **The pages have the form of v0.8.0,** apart from those in `runtime-choice/`. Each explains its
+  construct in six sections, often with a long overview before the code, and repeats what its
+  neighbours say. The guide asks for 15 [group pages](../writing-guides/reference.md#the-group-page)
+  and about 210 short [construct pages](../writing-guides/reference.md#the-construct-page). Each
+  other group has only a first page that lists its constructs, apart from `handlers/monads/`, which
+  has the earlier overview of the monad providers. The earlier overviews are in the website's
+  history, below `docs/reference/` at the commit before the move, for the facts that a group page
+  needs.
 - **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
   yet.
-- **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** CGP modules, dyn
-  providers, builder functions, `#[derive_dispatch]`, `#[handle_error]`, the error components with a
+- **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** CGP modules,
+  builder functions, `#[derive_dispatch]`, `#[handle_error]`, the error components with a
   context, the logging constructs, and the field providers among them. The rustdoc already links
   some of those pages.
 - **The pages for what v0.9.0 changes describe v0.8.0.** They say that an owned implicit argument or
