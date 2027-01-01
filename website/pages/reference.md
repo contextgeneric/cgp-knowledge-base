@@ -34,17 +34,18 @@ when a page is added or split.
 | `enum-dispatch/` | 1 |
 | `namespaces/` | 10 |
 | `error-handling/` | 18 |
+| `logging/` | 12 |
 | `handlers/`, in `components/` (15), `combinators/` (13), `dispatch/` (11), and `monads/` (7) | 46 |
 | `extensible-data/`, in `shapes/` (14), `builder-traits/` (7), `optional-fields/` (8), `extraction/` (7), `casts/` (4), and `maps/` (7) | 47 |
 | `type-level/` | 14 |
 
-- **The sidebar's order** is the order of the table, with `logging/` after `error-handling/` once it
-  has pages.
-- **`runtime-choice/` and `error-handling/` have the form of the guide,** and are the examples for
-  the other groups. The code of a group page is in `tests/reference/`, in a file with the name of
-  the group, such as `runtime_choice.rs`.
+- **The sidebar's order** is the order of the table.
+- **`runtime-choice/`, `error-handling/`, and `logging/` have the form of the guide,** and are the
+  examples for the other groups. The code of a group page is in `tests/reference/`, in a file with
+  the name of the group, such as `runtime_choice.rs`.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
-  the providers show only the wiring and the changed output.
+  the providers show only the wiring and the changed output. `serve` does the same in `logging/`,
+  where the test function `printed` reads the lines of `tracing` from a run.
 - **A file has the last part of its address as its name,** with one exception. The pages of the
   attribute `#[use_type]` and of the provider `UseType` are both in `abstract-types/`, so the
   provider's file is `use_type_provider.md`.
@@ -65,12 +66,14 @@ because the page's `slug` holds it:
 | --- | --- |
 | `derives/derive_cgp_data` | `derives/`: `derive_cgp_data`, `derive_cgp_record`, `derive_cgp_variant` |
 | `components/can_raise_error` | `components/`: `can_raise_error`, `can_wrap_error`, `can_raise_error_with_context`, `can_wrap_error_with_context` |
+| `components/can_log` | `components/`: `can_log`, `can_log_with_context`, `can_filter_log` |
 | `components/has_runtime` | `components/`: `has_runtime`, `has_runtime_type` |
 | `components/runner` | `components/`: `runner`, `send_runner` |
 | `components/computer` | `components/handler/`: `computer`, `computer_ref`, `async_computer`, `async_computer_ref` |
 | `components/try_computer` | `components/handler/`: `try_computer`, `try_computer_ref` |
 | `components/handler` | `components/handler/`: `handler`, `handler_ref` |
 | `providers/error_providers` | every page of `providers/error/`, with `raise_error_without_context` and `wrap_error_without_context` |
+| `providers/log_providers` | every page of `providers/log/` |
 | `traits/impl_kind` | `traits/`: `error_impl_kind`, `display_impl_kind` |
 | `providers/handler_combinators` | every page of `providers/handler/` |
 | `providers/dispatch_combinators` | every page of `providers/dispatch/` |
@@ -122,9 +125,9 @@ moves.
 
 ## What is owed
 
-- **The pages have the form of v0.8.0,** apart from those in `runtime-choice/` and
-  `error-handling/`. Each explains its construct in six sections, often with a long overview before
-  the code, and repeats what its neighbours say. The guide asks for 15 [group
+- **The pages have the form of v0.8.0,** apart from those in `runtime-choice/`, `error-handling/`,
+  and `logging/`. Each explains its construct in six sections, often with a long overview before the
+  code, and repeats what its neighbours say. The guide asks for 15 [group
   pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
   pages](../writing-guides/reference.md#the-construct-page). Each other group has only a first page
   that lists its constructs, apart from `handlers/monads/`, which has the earlier overview of the
@@ -132,9 +135,9 @@ moves.
   the commit before the move, for the facts that a group page needs.
 - **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
   yet.
-- **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** CGP modules,
-  builder functions, `#[derive_dispatch]`, the logging constructs, and the field providers among
-  them. The rustdoc already links some of those pages.
+- **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** CGP modules, builder
+  functions, `#[derive_dispatch]`, and the field providers among them. The rustdoc already links
+  some of those pages.
 - **The pages for what v0.9.0 changes describe v0.8.0.** They say that an owned implicit argument or
   getter clones its field, use the monads' old names, and show the earlier `#[cgp_auto_dispatch]`.
   `map_field`, `append_product`, `concat_product`, `contains_value`, and `lift_value` are the pages
