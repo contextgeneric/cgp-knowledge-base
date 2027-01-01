@@ -136,7 +136,7 @@ not assume a short visit means hostility or predict how the reader will react pu
 **Evaluators and decision-makers** need evidence about fit and cost. Send them to the evaluation
 pages, which weigh incremental adoption, learning, debugging, maturity, and the alternatives, and to
 a real program built with CGP. Use [claims.md](claims.md) and [evidence](evidence.md) rather than
-promises about effortless migration or production readiness.
+promises about effortless migration.
 
 **Enthusiasts and curious readers** want to see what CGP makes possible. Give them a striking
 result, the idea behind it, and a route into the Concepts pages, the comparisons, and contribution.
