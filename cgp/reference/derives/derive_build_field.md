@@ -112,6 +112,9 @@ impl<__F1__: MapType> HasField<Symbol!("first_name")> for __PartialPerson<IsPres
 }
 ```
 
+A read of a field that is not set names the wrong thing while only one other field is set. rustc
+then takes the one `HasField` impl that applies, and reports an `E0308` on the two names.
+
 The struct itself gets no `HasField` and no `HasFields`. The partial record does not use the
 struct's wiring either, which
 [`CgpData` and `CgpRecord`](derive_cgp_data.md#wiring-of-partial-types) add. It still takes each

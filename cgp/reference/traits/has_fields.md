@@ -12,6 +12,9 @@ the shape too, for merging structs and casting enums.
 
 [`HasField`](has_field.md) is for the other need, a provider that wants one field by its name.
 
+Only a type whose own crate derives the shape has one. The orphan rule forbids an impl for a type of
+another crate, so its fields have to move into a struct of your own.
+
 ## The derive
 
 The derive goes on a struct or an enum, and takes no arguments. A union is refused with
@@ -58,6 +61,10 @@ empty sum:
 | `V { x: u8 }` | `Product![Field<Symbol!("x"), u8>]` |
 | `V`, `V()`, `V {}` | `Nil` |
 
+**The order of the fields is part of the shape.** Two structs with the same fields in another order
+have different shapes, so `B::from_fields(a.to_fields())` fails with an `E0308`, or with an `E0271`
+where a bound compares them. [`build_from`](cast.md) goes by the names instead.
+
 **One unnamed field is a list in a struct, and a bare type in a variant.** A walk over the fields
 then works for every struct. A variant with one payload hands it over as one value, as
 [`FromVariant`](from_variant.md) and [`ExtractField`](extract_field.md) do.
@@ -67,7 +74,8 @@ then works for every struct. A variant with one payload hands it over as one val
 several fields or with named ones.
 
 [`Struct!`](../macros/struct.md) and [`Enum!`](../macros/enum.md) write a shape as the body of a
-declaration. `Struct! { name: String, age: u8 }` is the `Fields` of `Person`.
+declaration. `Struct! { name: String, age: u8 }` is the `Fields` of `Person`. To name the shape of
+one type, write `<Person as HasFields>::Fields`, since `Person::Fields` is ambiguous (`E0223`).
 
 ## Expansion
 

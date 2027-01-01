@@ -27,7 +27,8 @@ Struct! {}                          // the body of `struct S;`
 
 **The entries decide the form, and not the delimiter,** which a macro cannot see. `Struct!(a: u8)`
 therefore has a named field, and `Struct! { u8, bool }` has two positional ones. Write braces and
-parentheses as in a declaration.
+parentheses as in a declaration. An entry is named when a single `:` follows a name, so a path such
+as `core::marker::PhantomData<u8>` is a type.
 
 A keyword needs its raw form as a field name. `Struct! { r#type: u8 }` has the tag
 `Symbol!("type")`, as the derive gives it.
