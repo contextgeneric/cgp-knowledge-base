@@ -164,6 +164,10 @@ These keys take another `help`, or none:
 - **A key holding a reference or a lifetime** gets no `help`, since the compiler erased the lifetime
   and the entry cannot be pasted as written
   (`tests/ui/checks/check-trait-failure/resolution/higher_ranked_descent.rs`).
+- **An array or a slice as a whole key or a segment,** as `@Label.[u8; 2]`, gets none either, since
+  the macros read its brackets as a list of keys
+  (`tests/ui/checks/check-trait-failure/types/abstract_type_unbound_in_namespace.rs`). Inside
+  another type, as `Vec<[u8; 2]>`, it has the `help`.
 - **A key without the segment of one of its component's parameters,** as
   `@ComputerComponent.Shape` for a missing `@ComputerComponent.Area.Shape`, is named as an ordinary
   near miss. No `help` writes the key with a generic segment, since that key can overlap another

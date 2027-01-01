@@ -798,6 +798,9 @@ entry has the fix.
 - **For an abstract type:** choose the type with `type Scalar = f64;`, after an import of its
   short name, or with the path of a namespace, as `type @app.types.Unit = u8;`. Where two types
   have one short name, import each under a name of its own.
+- **For an array in the path,** as `@LabelTypeProviderComponent.[u8; 2]`: give the array an alias,
+  `type Pair = [u8; 2];`, and write the alias in its place. The macros read brackets there as a
+  list of keys, so the message has no `help`.
 - **Providers for `cgp`'s own calls:** these components are easy to miss, since a macro makes the
   call:
   - **`ErrorRaiserWithContextComponent` and `ErrorWrapperWithContextComponent`:**
