@@ -10,6 +10,10 @@ running example the whole way.
 - **Pages**: an unnumbered `index.md` framing the problem, then `context-generic-functions.md`
   (position 1), `static-dispatch.md` (position 2), and `checking.md` (position 3)
 - **Status**: Current
+- **How it was made**: the index, Context-Generic Functions, and Static Dispatch were drafted by the
+  author and revised by an agent, level two of the four in
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md). An agent wrote Checking and
+  Debugging, level one. Each page's provenance line says so.
 
 ## What it teaches
 
@@ -17,18 +21,19 @@ The index teaches no CGP, deliberately. It writes `rectangle_area(width, height)
 function and `scaled_rectangle_area` forwarding parameters it does not use (the first problem:
 parameter threading grows with the call chain), then groups the fields into a `Rectangle` struct
 with methods (the second: the methods are coupled to one type, so a third party wanting another
-field must ask upstream or fork). It closes by stating what would fix both, without naming a
-construct.
+field must ask upstream or fork). *What is missing* states what would fix both, without naming a
+construct, and a list introduces the three tutorials.
 
-**Context-Generic Functions** delivers the fix: `#[cgp_fn]` with `#[implicit]` arguments on any context
-with `width` and `height` fields, `#[derive(HasField)]` to opt a struct in, `#[uses(RectangleArea)]` so
-`scaled_rectangle_area` calls it without knowing its requirements, and a `print_rectangle_area` showing
-`#[cgp_fn]`'s value with no implicit arguments. Two contexts, `PlainRectangle` and `ScaledRectangle`,
-coexist without knowing about each other. An optional **"How it works"** section shows the desugaring
-(a `RectangleArea` trait, a simplified `RectangleFields` getter trait, and a blanket impl, with
-`#[uses]` as `Self: RectangleArea`), borrowed against owned implicit arguments, the zero-cost claim,
-the generalization to `HasField`, and a comparison with **Scala implicit parameters** that separates
-CGP's name-and-type field resolution from Scala's scope-based type resolution.
+**Context-Generic Functions** sets up the project and delivers the fix: `#[cgp_fn]` with
+`#[implicit]` arguments on any context with `width` and `height` fields, `#[derive(HasField)]` to
+opt a struct in, `#[uses(RectangleArea)]` so `scaled_rectangle_area` calls it without knowing its
+requirements, and a `print_rectangle_area` showing `#[cgp_fn]`'s value with no implicit arguments.
+Two contexts, `PlainRectangle` and `ScaledRectangle`, coexist without knowing about each other. An
+optional ***How it works*** section shows the desugaring (a `RectangleArea` trait, a simplified
+`RectangleFields` getter trait, and a blanket impl, with `#[uses]` as `Self: RectangleArea`), and
+borrowed against owned implicit arguments. For the cost and for the general `HasField`, it links
+[Hello World](hello-world.md). A short comparison with **Scala's implicit parameters** separates
+CGP's field of a name from Scala's search for a type, and links the comparison page.
 
 Static Dispatch is where the series earns its length. A second shape duplicates the scaled function,
 a unified `CanCalculateArea` trait is proposed, and two blanket impls fail: the tutorial **shows the
@@ -37,19 +42,20 @@ compiler error** and explains it with a struct that has `width`, `height`, and `
 are **called explicitly**, as `RectangleAreaCalculator::area(&rectangle)`, before any wiring exists,
 including both on the ambiguous struct. A hand-written consumer impl binds a provider to a context
 before `delegate_components!` replaces it, presented as a lookup table with a table in the prose.
-`#[use_provider]` and `ScaledAreaCalculator<Inner>` close the page, with a note that composed
-providers are generic types that can be aliased.
+*What the table costs* says that a table does the same as the implementations by hand: a direct
+call, without a vtable or unsafe code. It makes no claim about compile time, which nothing has
+measured. `#[use_provider]` and `ScaledAreaCalculator<Inner>` close the page, with a note that
+composed providers are generic types that can be aliased.
 
-**Checking and Debugging** asks what happens when the wiring is wrong. It mis-wires `PlainCircle` to
-`RectangleAreaCalculator`, shows the program still compiles because wiring is lazy, and carries that
-one mistake through three diagnostics: the raw `E0599` at the call site, naming neither the missing
-field nor the provider; the `E0277` that `check_components!` moves to the wiring site, spelling the
-field as a `Chars` list; and `cargo cgp check`, which leads with the missing fields in English. It fixes
-the wiring, shows the check passing, and ends with an optional *How it works* giving the hand-written
-equivalent of a check.
-
-The series makes its zero-cost argument in its own section: no vtables, no unsafe, no runtime
-resolution, and no external compile-time processing.
+**Checking and Debugging** shows what happens when the wiring is wrong. It gives the part of the
+program that it needs, so a reader can start here and see the same line numbers. It mis-wires
+`PlainCircle` to `RectangleAreaCalculator`, shows the program still compiles because wiring is lazy,
+and carries that one mistake through three diagnostics: the raw `E0599` at the call site, naming
+neither the missing field nor the provider; the `E0277` that `check_components!` moves to the wiring
+site, spelling the field as a `Chars` list; and `cargo cgp check`, which leads with the missing
+fields in English. It fixes the wiring, shows the check passing, and ends with an optional *How it
+works* giving the hand-written equivalent of a check, which leaves `IsProviderFor` to the concept
+page *Checking your wiring*.
 
 ## The teaching contract
 
@@ -57,9 +63,9 @@ resolution, and no external compile-time processing.
 conflict, wire each context to the one it needs, compose implementations with a higher-order provider,
 and say why each step was necessary.
 
-**Prerequisites.** Basic Rust, with "a basic familiarity with Rust traits will be helpful" per the
-index. It does *not* assume blanket implementations, coherence, or the orphan rule, and teaches
-coherence when it hits it. It does not assume [Hello World](hello-world.md), though the two overlap.
+**Prerequisites.** Basic Rust, with "some practice with traits" per the index. It does *not* assume
+blanket implementations, coherence, or the orphan rule, and teaches coherence when it hits it. It
+does not assume [Hello World](hello-world.md), though the two overlap.
 
 **Register and shape.** First-principles, on a **value context** whose component targets `Self`:
 `Rectangle` is the thing whose area is computed.
@@ -94,14 +100,14 @@ sections in Context-Generic Functions and is largely absent from Static Dispatch
 `DelegateComponent`, and the generated blanket impls are never named there, though the lookup they
 perform is described as a table built and consulted at compile time.
 
-**Vocabulary.** "Consumer trait", "provider trait", "provider", "named implementation", and "component
-name", each introduced when it becomes necessary, matching
+**Vocabulary.** "Context", "consumer trait", "provider trait", "provider", "named implementation",
+and "wiring", each introduced when it becomes necessary, matching
 [vocabulary.md](../../communication-strategy/vocabulary.md).
 
 Checking and Debugging extends the contract in one way, deliberately. `CanUseComponent` and
 `IsProviderFor` appear there because the diagnostics it quotes name them, and a page about reading
-errors cannot hide the errors' words. They arrive last, in the optional desugaring, framed as
-machinery that lets a failure explain itself. `DelegateComponent` is still never named.
+errors cannot hide the errors' words. The optional desugaring says only that CGP generates both, and
+links the concept page for the reason. `DelegateComponent` is still never named.
 
 ## How it relates to the knowledge base
 
@@ -126,46 +132,35 @@ two in step. The Scala comparison rests on
 playbook in [formats.md](../../communication-strategy/formats.md) for the working developer in
 [readers.md](../../communication-strategy/readers.md).
 
-## Where it diverges from CGP v0.8.0
+## Where it diverges from current CGP
 
-The code is current: the series was written for v0.7.0, and nothing it uses changed in v0.8.0.
-Checking and `cargo-cgp` are covered by `checking.md`. Two smaller points:
-
-- **Owned implicit arguments are described for v0.8.0.** Context-Generic Functions says that CGP
-  calls `.clone()` on the field, whose type must be `Clone`. Since `cgp` v0.9.0, a bare owned
-  argument [copies its field](../../cgp/reference/attributes/implicit.md), whose type must be
-  `Copy`.
-- **`#[cgp_impl]` appears in both forms.** Static Dispatch shows
-  `impl<Context> AreaCalculator for Context where Self: RectangleArea` before simplifying to
-  `impl AreaCalculator`, which is deliberate, and says after the simplification that the short form
-  with `#[uses]` is the one to write, as
-  [writing-providers](../../cgp/guides/writing-providers.md) teaches.
+**Nothing.** One form needs care in a revision. Static Dispatch shows
+`impl<Context> AreaCalculator for Context where Self: RectangleArea` before it simplifies to
+`impl AreaCalculator`. This is deliberate. The page then says that the short form with `#[uses]` is
+the one to write, as [writing-providers](../../cgp/guides/writing-providers.md) teaches.
 
 ## Maintaining it
 
-The author wrote the index, Context-Generic Functions, and Static Dispatch, so their content and
-examples stay as written. A revision to them is minor: front matter, the name in the opening, a
-short note such as Static Dispatch's on the idiomatic provider form, or a correction of a typo,
-link, or stale fact. Each carries a written `title` and `description`, with a `sidebar_label`
-keeping the heading's text, and names Context-Generic Programming where it first mentions the
-project. An agent wrote Checking and Debugging, which takes ordinary revisions.
+The author wrote the first version of the index, Context-Generic Functions, and Static Dispatch. By
+the author's decision of 2027-01-01, their examples, the order of their steps, and their key moments
+stay, and the wording may change freely. Checking and Debugging takes ordinary revisions.
 
-Preserve the two orderings above all; they make the series work, and they are what an unwary
-addition breaks.
+Preserve the two orderings above all. They make the series work, and an addition can break them
+without looking wrong.
 
-The series is sequential, and Checking and Debugging depends on it. Its code blocks are fragments of
-the program Static Dispatch ends with, and the line numbers in its quoted errors refer to that file,
-which the page says in its opening. The [tutorial guide](../writing-guides/tutorial.md) asks
-tutorials to stand alone; this series does not. The index describes all three tutorials, and Static
-Dispatch routes forward to Checking and Debugging, whose summary routes on to the [storage-backend
+The series is sequential up to Static Dispatch, which continues the file of Context-Generic
+Functions. Checking and Debugging brings its own program, with the version of the providers that
+uses `RectangleArea` and `CircleArea`. Static Dispatch keeps the same version, because its later
+steps call the two functions directly. The last page routes on to the [storage-backend
 tutorial](storage-backend.md) for the same constructs on an application context.
 
-Checking and Debugging's diagnostics are quoted output. A revision that changes its program re-runs
-all three rather than editing the text: `cargo check` at the call site, `cargo check` with the
-assertion, and `cargo cgp check`. The program and the mis-wired fixture are in the website's
-`example-code` crate, at `tests/tutorials/` and `tests/compile_fail/tutorials/`, so the checked
-error is pinned by a blessed `.stderr`; rustc abbreviates the `Chars` list differently by
-invocation, so the quote matches the pinned fixture rather than any one local run.
+**The code and the output are checked.** The website's [`example-code`
+crate](../site.md#the-example-code-crate) has a file for each page under `tests/tutorials/`, with
+one module for each step, and two fixtures under `tests/compile_fail/tutorials/`: the overlapping
+implementations and the mis-wired circle. The quoted errors of Checking and Debugging come from runs
+of the page's program: `cargo check` at the call, `cargo check` with the check, and
+`cargo cgp check`. A revision that changes the program takes all three again. A plain `cargo check`
+abbreviates the `Chars` list, and the blessed `.stderr` spells it out.
 
 **A further tutorial on namespaces**, drawn from the
 [social media app example](../../examples/social-media-app.md), is the natural next step. Namespaces

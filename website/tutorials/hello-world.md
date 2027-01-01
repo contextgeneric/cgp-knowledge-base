@@ -8,21 +8,25 @@ payoff.
 - **Source**: [docs/tutorials/hello.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/docs/tutorials/hello.md)
 - **Pages**: one, at `sidebar_position: 2` in the tutorials category
 - **Status**: Current
+- **How it was made**: drafted by the author and revised by an agent; level two of the four in
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), with the provenance line for a
+  drafted tutorial
 
 ## What it teaches
 
-The tutorial adds the `cgp` crate and imports the prelude, defines a `greet` function with `#[cgp_fn]`
-taking `&self` and one `#[implicit] name: &str` argument, and defines a `Person` struct with
-`#[derive(HasField)]` so `person.greet()` works with no wiring, trait impl, or configuration. A second
-struct, `PersonWithAge`, then makes the point the tutorial exists for: `greet` works unchanged on both,
-because it depends on a *field* rather than a type.
+The tutorial starts a project with the `cgp` crate, imports the prelude, defines a `greet` function
+with `#[cgp_fn]` taking `&self` and one `#[implicit] name: &str` argument, and defines a `Person`
+struct with `#[derive(HasField)]` so `person.greet()` works with no wiring, trait impl, or
+configuration. A second struct, `PersonWithAge`, then makes the point the tutorial exists for:
+`greet` works unchanged on both, because it depends on a *field* rather than a type.
 
-An explicitly optional **"Behind the Scenes"** section shows the plain-Rust equivalent (a `HasName`
+An explicitly optional ***Behind the scenes*** section shows the plain-Rust equivalent: a `HasName`
 getter trait, a `Greet` trait with a blanket impl over any `T: HasName`, and a hand-written
-`HasName for Person`), then makes three points: the macros are sugar over ordinary trait machinery with
-no hidden compile-time or runtime logic; an implicit argument is a plain field read, so zero cost; and
-the real machinery uses the general `HasField` trait rather than a per-trait getter, which lets a
-function and a struct in unrelated crates fit together in a third.
+`HasName for Person`. Two short parts follow. *What it costs to run* says that the macros write
+ordinary traits, which the compiler resolves, so an implicit argument is a plain field read. *One
+trait for every field* says that the real machinery uses the general `HasField` and not a getter for
+each function, so a function and a struct from unrelated crates fit together in a third. The area
+series links both parts instead of explaining them again.
 
 ## The teaching contract
 
@@ -30,9 +34,9 @@ function and a struct in unrelated crates fit together in a third.
 has rather than its type, so one function serves many structs. Components, providers, and wiring are
 not goals.
 
-**Prerequisites.** Basic Rust and adding a dependency. It assumes no CGP knowledge and no comfort with
-blanket implementations or generics: the optional section that uses them links an external explanation
-of blanket impls. It does not assume the reader has read the Introduction.
+**Prerequisites.** Basic Rust and adding a dependency. It assumes no CGP knowledge and no comfort
+with blanket implementations or generics: the optional section that uses them links the glossary. It
+does not assume the reader has read the Introduction.
 
 **Register and shape.** First-principles, on a **value context** whose component targets `Self`:
 `Person` is the thing being greeted.
@@ -45,12 +49,12 @@ motivation, later loses the reader.
 
 **Level of explanation.** Shallow in the body and moderate in the appendix. The body never mentions
 consumer traits, provider traits, `Symbol!`, or `PhantomData`. The appendix shows a *simplified*
-desugaring, a bespoke `HasName` trait rather than `HasField`, and says it is a simplification and why.
-That two-level split is the tutorial's main craft; pushing real desugaring into the body breaks the
-contract.
+desugaring, a bespoke `HasName` trait rather than `HasField`, and says it is a simplification and
+why. That two-level split is the main design of the tutorial; pushing real desugaring into the body
+breaks the contract.
 
-**Vocabulary.** "Context-generic method", "implicit argument", and "zero cost"; "wiring" once in
-passing; "component" and "provider" only in the closing paragraph, as the next tutorials' subject,
+**Vocabulary.** "Implicit argument" alone is new in the body. "Context", "component", "provider",
+and "wiring" do not appear, and the last section speaks of a trait with several implementations,
 consistent with [vocabulary.md](../../communication-strategy/vocabulary.md).
 
 ## How it relates to the knowledge base
@@ -64,32 +68,29 @@ arguments](../../cgp/concepts/implicit-arguments.md), and the appendix's blanket
 getter trait, reads a context's own field.
 
 Its reader is the first-contact skimmer in [readers.md](../../communication-strategy/readers.md),
-and its "no hidden logic, no unsafe, no runtime cost" claims are the zero-cost strength in
+and its claim that an implicit argument costs as little as a field read is the zero-cost strength in
 [claims.md](../../communication-strategy/claims.md#the-strengths-worth-advertising). The nearest
 verified code is the first function of the [area calculation
 example](../../examples/area-calculation.md).
 
-## Where it diverges from CGP v0.8.0
+## Where it diverges from current CGP
 
-**Nowhere**: the page pins `cgp = "0.8.0"`, and its code is written against
-[v0.8.0](../../releases/v0-8-0.md). `#[cgp_fn]`, `#[implicit]`, and `#[derive(HasField)]` are
-unchanged, and the appendix remains an accurate simplification.
-
-**One caveat**: the appendix's `HasName` returns `&str` from a `String` field, as
-`#[cgp_auto_getter]` supports, but presents it as hand-written code. Before adding any claim about
-how values are fetched, check the access rules in
-[`#[implicit]`](../../cgp/reference/attributes/implicit.md): an owned argument copies its field,
-which must be `Copy`, a `&str` is read from a `String` field through `AsRef::as_ref`, and a plain
-`&T` is borrowed with no conversion.
+**Nothing.** The appendix's `HasName` returns `&str` from a `String` field, as hand-written code.
+The macro reads such a field through `AsRef::as_ref`, as
+[`#[implicit]`](../../cgp/reference/attributes/implicit.md) says.
 
 ## Maintaining it
 
-The author wrote this page, so its content and example stay as written. A revision is minor: front
-matter, the name in the opening, a short note, or a correction of a typo, link, or stale fact. The
-page carries a written `title` and `description`, its `sidebar_label` keeps the heading's text, and
-its opening names Context-Generic Programming.
+The author wrote the first version. By the author's decision of 2027-01-01, its examples, the order
+of its steps, and its key moments stay, and the wording may change freely.
 
-Update the version pin, and resist additions. The tutorial's value is that it is short enough to
-finish; anything larger belongs in the [area calculation series](area-calculation.md), which the
-closing paragraph points to, promising components and providers "in the next tutorials". Preserve
-the second context, which is the payoff, and the two-level split between the body and the appendix.
+- **Resist additions.** The tutorial's value is that it is short enough to finish. Anything larger
+  belongs in the [area calculation series](area-calculation.md) or the [storage
+  tutorial](storage-backend.md), which the last section links.
+- **Keep the second context,** which is the payoff, and the two-level split between the body and the
+  appendix.
+- **Keep the two headings that the area series links:** *What it costs to run* and *One trait for
+  every field*.
+- **The code and the output are checked.** `tests/tutorials/hello.rs` in the website's
+  [`example-code` crate](../site.md#the-example-code-crate) has one module for each step, and one
+  for the appendix.

@@ -257,6 +257,7 @@ page for that arrangement:
 | Projects | The same, with "the project's source" |
 | Comparisons | "This page was written by an AI agent from the CGP knowledge base. Its CGP code was verified against the library's source, and its other snippets were verified against the toolchains named in its Sources section." |
 | Release notes | "This page was written by an AI agent from the release's source changes and the CGP knowledge base. Its content was verified against the library's source at the release's tag." A `cargo-cgp` page says "the tool's source", and a Hypershell page "the project's source". |
+| Tutorials that the author drafted | "This page was drafted by the author and revised by an AI agent from the CGP knowledge base. Its examples were verified by compiling them." The link goes to *Blog posts and tutorials*. |
 | Tooling | "This page was written by an AI agent from the CGP knowledge base.", then a sentence for each check made against the tool |
 | Orientation and AI pages | "This page was written by an AI agent from the CGP knowledge base.", then the check that was made, if any |
 
