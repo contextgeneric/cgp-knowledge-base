@@ -136,8 +136,8 @@ error records a location, and eyre's `wrap_err` takes none.
 
 The dispatch adds one lookup when reading a raise provider: from the source type to its `Kind`, then
 to the per-kind impl, which sits beside the provider in the same file. A source that is neither a
-standard error nor a message lacks a kind, so `cargo cgp check` names `ErrorImplKind` as the unmet
-bound, as [the debugging guide](guides/debugging.md#a-plain-message-routed-to-the-raise-provider) shows.
+standard error nor a message lacks a kind, and `cargo cgp check` says so, as [the debugging
+guide](guides/debugging.md#a-plain-message-routed-to-the-raise-provider) shows.
 
 The per-kind traits are public, because the providers' public impls name them in their bounds, and a
 crate registers a type of its own with a backend by declaring the type's kind `IsUnimplemented` and
