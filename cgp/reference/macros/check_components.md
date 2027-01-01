@@ -100,8 +100,9 @@ Two attributes can stand on a table, each at most once:
   `E0428`, and when the context is not a path, as `&'a Person`.
 - **`#[check_providers(A, B)]`** checks that each provider in the list serves the context, whether
   or not the context is wired to it. This finds the broken layer of a
-  [higher-order provider](../../concepts/check-traits.md#checking-higher-order-providers), and it
-  covers the providers that a [`UseDyn`](../providers/use_dyn.md) field may hold.
+  [higher-order provider](../../concepts/check-traits.md#checking-higher-order-providers). When the
+  inner provider lacks something, rustc marks each provider that needs it, and `cargo cgp check` the
+  inner one alone. The attribute also covers the providers that a [`UseDyn`](../providers/use_dyn.md) field may hold.
 
 The same check twice in one table fails with `E0119`. This includes two that overlap, as
 `[Vec<u8>, <T> Vec<T>]`.
@@ -231,6 +232,10 @@ that `Person` has no `HasField` impl for the name, which it prints as `Symbol<4,
 - **A context without a name gives an unclear error.** Severity: low. Confidence: confirmed. A
   reference, a slice, or a tuple as the context fails with "expected identifier", and the message
   should name `#[check_trait(Name)]`. The name comes from `derive_check_trait_ident`.
+- **rustc warns about the parentheses around a type that begins with `<`.** Severity: low.
+  Confidence: confirmed. For `AreaCalculatorComponent: (<App as HasShape>::Shape)`, the lint
+  `unused_parens` calls them unnecessary, and its fix breaks the check. Name the type with an alias,
+  as `type AppShape = <App as HasShape>::Shape;`. A fix would let `CheckParam` read a qualified path.
 - **A misspelled context is reported at the components.** Severity: medium. Confidence: confirmed.
   In a table `check_components! { Ap { GreeterComponent } }` for a context `App`, the error
   ``E0425: cannot find type `Ap` in this scope`` stands on `GreeterComponent`, once for each

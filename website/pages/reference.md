@@ -41,7 +41,7 @@ when a page is added or split.
 
 - **The sidebar's order** is the order of the table.
 - **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
-  `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`, and
+  `checking/`, `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`, and
   `extensible-data/builder-functions/` have the form of the guide,** and are the examples for the
   other groups. The code of a group page is in `tests/reference/`, in a file with the name of the
   group, such as `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`,
@@ -64,6 +64,9 @@ when a page is added or split.
   table, and the other two share `PlanComponents`. The group page owns the way a lookup ends and the
   shared table, and the page of `delegate_components!` owns each form. That page lists the refused
   forms with their messages, and each one has a fixture `delegate_components_errors_*`.
+- **`Person` is the context of `checking/`,** with a provider that reads the field `name`. The group
+  page owns the reason for a check, and the choice between the two macros. The page of
+  `check_components!` has a table of the entries that compile and check nothing.
 - **The pages of `UseDelegate` and `#[derive_delegate]` are for existing code.** The first shows how
   to replace a nested table with `open`, and the second the keys and the wrappers.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
