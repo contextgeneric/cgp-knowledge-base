@@ -9,7 +9,9 @@ code does not compile, and every change lands as a test fixture before any code.
 
 - **Never hard-code logic for an example's code.** Reason only about core CGP constructs, anchored by
   `DefId` to the `cgp` crates. A fix that matches on a name, type, or module from the example project is
-  a defect even when today's message is perfect.
+  a defect even when today's message is perfect. [The tool's
+  rules](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md#what-the-tool-is-for) say
+  which constructs count as core.
 - **Keep every explanation generalized.** A knowledge-base document, an inline comment, and a UI fixture
   are framed around the core CGP concept, not around the project that exhibited it. Name the project at
   most as a passing aside the explanation does not depend on.
