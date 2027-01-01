@@ -505,9 +505,10 @@ updates that page in the same change.
 
 The public page distinguishes proposal syntax from runnable Rust and identifies the declarations
 omitted from its CGP fragments. Its dictionary analogy describes dependency organization, not a
-runtime table. Provider selection is fixed per context and dispatch key; lexical imports do not
-select providers. A different context or context adapter can supply another selection without
-introducing dynamically scoped wiring.
+runtime table. Only a component wired to [`UseDyn`](../cgp/reference/providers/use_dyn.md) stores
+function pointers, in the vtable of the trait object that its field holds. Provider selection is
+fixed per context and dispatch key; lexical imports do not select providers. A different context or
+context adapter can supply another selection without introducing dynamically scoped wiring.
 
 The account of the related work draws on the Rust Reference and RFCs, the specialization tracking
 issue, the design posts by Boxy, Nadrieril, and Tyler Mandry, and the knowledge

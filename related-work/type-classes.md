@@ -456,7 +456,9 @@ The public page distinguishes explicit provider selection from Rust's continuing
 Separate marker types permit alternative providers while preserving Rust's coherence rules. Keep the
 value-context example's single choice separate from the environmental contexts' independent choices
 for the same value type. Wiring assertions check the listed components and parameters; a delegation
-entry alone does not establish that the provider's dependencies are satisfied.
+entry alone does not establish that the provider's dependencies are satisfied. Calls need no runtime
+dictionary, except through a component wired to [`UseDyn`](../cgp/reference/providers/use_dyn.md),
+whose field holds a trait object.
 
 The account of the related work draws on the primary literature on type classes and their
 coherence, the official documentation of GHC, Agda, and Lean, and cited community writing for

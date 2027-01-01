@@ -27,8 +27,9 @@ with the entry below for the page you change.
 - **The context shape is stated beside the code.** The encoder contexts (`ApiServer`, `Firmware`,
   `AppA`, `AppB`), the reflection page's `App`, and the serializer's `App` on *Traits without
   coherence* are environmental and parameter-targeted. The error and storage examples, and the
-  greeters on `App`, are environmental and self-targeted. The area, rectangle, person, and cast
-  examples wire value contexts.
+  greeters on `App`, are environmental and self-targeted. The formatter on *Row polymorphism* is
+  environmental and parameter-targeted. The area, rectangle, person, and cast examples wire value
+  contexts.
 - **Each page's Sources separates examples that were compiled** from those checked against
   documentation or taken from a proposal, as the index promises.
 - **The Concepts pages link the relevant comparison** at the end of *Where to go next*, labelled
@@ -61,12 +62,16 @@ Each entry gives the limits of the analogy, which a revision keeps beside the re
 - **Modular implicits select by scope.** They do not require one global instance.
 - **The Functoria analogy covers provider assembly alone.**
 - **`ScaledArea` needs an explicit inner provider,** because `new` adds no `UseContext` default.
+- **A CGP module is not an ML structure.** Its opaque struct resembles an abstract type, but the
+  importing code decides whether it stays opaque.
 
 ### Implicit parameters
 
 - **Three mechanisms stay apart:** Scala's scoped givens, Haskell's named implicit parameters, and
   global type-class instances.
 - **CGP keeps Rust's coherence checks,** and Scala can express a choice per scope.
+- **`#[implicit(in request)]` takes a value from an earlier argument.** A Scala `using` clause takes
+  only the type from one.
 
 ### Algebraic effects
 
@@ -74,6 +79,8 @@ Each entry gives the limits of the analogy, which a revision keeps beside the re
   declare.
 - **A provider returns normally,** without a guarantee of termination. The comparison is with
   handlers that resume in place, and CGP captures no continuation.
+- **The error example raises with `#[handle_error]` and wires `anyhow` once.** The same entry
+  carries the part on abstract types.
 - **The coeffect reading is the project's analysis,** without a claim of a coeffect calculus.
 
 ### Row polymorphism
@@ -81,11 +88,15 @@ Each entry gives the limits of the analogy, which a revision keeps beside the re
 - **CGP follows the design that uses predicates,** without a row kind, a row variable, or row
   inference.
 - **Matching fields do not select a provider,** except through a `#[cgp_fn]` blanket implementation.
+- **`UseDispatch` shows branching.** The dispatch combinators stay on the Concepts page that it
+  links.
 
 ### Dependency injection
 
-- **Selecting a provider is not constructing an object.** The page leaves lifecycles to the
-  application.
+- **Selecting a provider is not constructing an object.** Builder functions construct a context, and
+  the page leaves scopes and lifetimes to the application.
+- **A choice at startup uses the page's storage providers** in place of the configured notifier, so
+  that the page keeps one example.
 - **Plain Rust traits and generics already inject dependencies,** which the page shows before CGP.
 
 ### Dynamic dispatch
@@ -97,12 +108,14 @@ Each entry gives the limits of the analogy, which a revision keeps beside the re
   types with different fields. C++ and multiple dispatch stay in the internal document.
 - **CGP answers each piece of it:** the consumer trait, providers that read `#[implicit]` fields, a
   table on the context, checks that reject the wrong greeter and the missing entry, and an aggregate
-  provider as the prototype.
+  provider as the prototype. A `UseDyn` entry, whose provider changes on a live value, closes the
+  part on CGP.
 - **The page supports the front page's zero-cost feature,** which links it.
 
 ### Reflection
 
 - **The vocabulary maps roles,** without equating language features.
+- **Zig constructs types with `@Struct` and its siblings since 0.16,** which removed `@Type`.
 - **The example is a local field writer,** `WriteFields` over a `FieldsWriter` recursion, modeled on
   `cgp-serde`'s `SerializeRecordFields` and linking it.
 - **Rust's `type_info` API is unstable.** A revision rereads [tracking issue
@@ -160,10 +173,5 @@ shape](../writing-guides/related-work.md#the-page-shape):
 
 ## What is owed
 
-- *ML modules* and *Policy-based design* describe `cargo cgp check` in words of their own, where the
-  [vocabulary](../../communication-strategy/vocabulary.md#terms-to-use) asks for the full
-  qualification unchanged.
-- *Dynamic dispatch* and *Dependency injection* do not cover a provider chosen at runtime through
-  `UseDyn`, which their internal documents do.
-- *Dependency injection* and its internal document say nothing of builder functions, which
-  [claims.md](../../communication-strategy/claims.md#building-an-application) offers its reader.
+- The author has not read the changed parts of the two judging sections on *Dependency injection*,
+  *Dynamic dispatch*, *ML modules*, and *Policy-based design*.

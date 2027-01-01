@@ -255,6 +255,99 @@ verified before the program runs, reached through the trait system instead of an
 processor. CGP wiring is [lazy](../cgp/concepts/check-traits.md), so this check is what turns a
 latent gap into an early, readable error.
 
+### Choosing an implementation at startup
+
+A container can also pick a binding from configuration while it assembles the graph, for example
+through Spring's
+[profiles](https://docs.spring.io/spring-framework/reference/core/beans/environment.html). In CGP, a
+component takes part in such a choice once it has the attribute
+[`#[derive_dyn]`](../cgp/reference/attributes/derive_dyn.md). The attribute generates a trait, here
+`DynStorageObjectFetcher`, whose trait objects a context can hold in a field. The entry
+[`UseDyn`](../cgp/reference/providers/use_dyn.md) wires the component to that field:
+
+```rust
+use std::sync::Arc;
+
+use cgp::core::component::UseDyn;
+
+#[cgp_component(StorageObjectFetcher)]
+#[derive_dyn]
+pub trait CanFetchStorageObject {
+    fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>>;
+}
+
+#[derive(HasField)]
+pub struct ConfiguredApp {
+    pub s3_bucket: String,
+    pub gcloud_bucket: String,
+    pub storage: Arc<dyn DynStorageObjectFetcher<ConfiguredApp>>,
+}
+
+delegate_components! {
+    ConfiguredApp {
+        StorageObjectFetcherComponent: UseDyn<Symbol!("storage")>,
+    }
+}
+
+check_components! {
+    #[check_trait(CheckSelectableStorage)]
+    #[check_providers(FetchS3Object, FetchGCloudObject)]
+    ConfiguredApp { StorageObjectFetcherComponent }
+}
+```
+
+`ConfiguredApp` is one type for both storage services. When it starts, the application reads a name
+from its configuration and stores the matching provider in `storage`, as
+`Arc::new(AsDyn::<FetchS3Object>::new())` or the same with `FetchGCloudObject`. Here
+[`AsDyn`](../cgp/reference/providers/as_dyn.md) turns a provider into a value. The providers
+themselves do not change, and each still reads its own bucket from the context.
+
+The check names both providers. If `ConfiguredApp` had no `gcloud_bucket`, the build would fail,
+even if no installation chooses Google Cloud Storage. The choice has two limits: it covers only
+providers that the program was built with, and each call of this component goes through a vtable.
+[Choosing a provider at runtime](../cgp/concepts/runtime-choice.md) develops the form.
+
+### Constructing the application
+
+A container also creates the objects, and passes each one to those that need it. In CGP, [builder
+functions](../cgp/concepts/application-builders.md) can divide this work. Each function supplies one
+field of the context, and reads the fields that were set before it:
+
+```rust
+use cgp::core::field::traits::FinalizeBuild;
+
+#[cgp_fn]
+#[builder(config => init_config)]
+pub fn load_config(region: &str) -> Config {
+    Config { region: region.to_owned() }
+}
+
+#[cgp_fn]
+#[builder(storage_client => build_storage_client)]
+pub fn connect_storage(&self, #[implicit] config: &Config) -> StorageClient {
+    StorageClient { endpoint: format!("https://s3.{}.amazonaws.com", config.region) }
+}
+
+#[derive(CgpData)]
+pub struct App {
+    pub config: Config,
+    pub storage_client: StorageClient,
+}
+
+let app = App::init_config("eu-west-1")
+    .build_storage_client()
+    .finalize_build();
+```
+
+`connect_storage` plays the part of a factory method whose parameter the container fills. It asks
+for a `Config`, and receives the one that `load_config` made. Neither function names `App`, so
+another application with these fields can use them too.
+
+The application writes the order of the steps itself, where a container finds it from the graph. The
+compiler then checks the chain. Without `.build_storage_client()`,
+[`cargo cgp check`](../cargo-cgp/reference/usage.md) reports "field `storage_client` of `App` is not
+set". The result is an ordinary struct, which CGP does not manage afterwards.
+
 ## What users like and dislike
 
 Dependency-injection frameworks are among the most widely adopted tools in enterprise software, and
@@ -301,8 +394,9 @@ objects, inside or alongside that wiring. A component marked
 object in a context field, through [`UseDyn`](../cgp/reference/providers/use_dyn.md), so a service
 can pick its implementation from configuration at startup, as a container's binding would. The
 choice is among providers compiled into the program, each checked against the context, and the
-application still builds the value it stores. CGP also leaves object construction and lifecycle
-management to the application.
+application still builds the value it stores. Builder functions divide the construction of a
+context, but the application still writes the order of the steps. CGP has no scopes, and it leaves
+the lifetimes of the objects to the application.
 
 CGP's raw errors can be difficult to read because they include generated traits and types.
 [`cargo cgp check`](../cargo-cgp/reference/usage.md) leads with the root cause for the classes it
@@ -312,10 +406,10 @@ against plain traits, generics, and other alternatives.
 
 ### Where the other approach fits
 
-A DI framework fits applications that rely on its object lifecycle support, runtime configuration,
-or surrounding ecosystem. A JVM application built around Spring's bean model already has reasons to
-use that model beyond selecting implementations. Dagger is an option when that application wants
-compile-time graph validation.
+A DI framework fits applications that rely on its object lifecycle support, such as scopes and
+objects created on demand, on its configuration model, or on the surrounding ecosystem. A JVM
+application built around Spring's bean model already has reasons to use that model beyond selecting
+implementations. Dagger is an option when that application wants compile-time graph validation.
 
 Plain Rust traits and generics fit dependencies that can be expressed without extensive parameter
 propagation or overlapping implementations. CGP becomes useful when reusable providers need
@@ -325,8 +419,9 @@ build-time dependency graph alone does not make CGP necessary.
 ## Presenting CGP
 
 Map a provider's declared requirements to constructor dependencies and its wiring to configuration.
-Distinguish selecting an implementation from constructing and managing runtime objects: CGP handles
-the former through traits, while ordinary Rust code handles values and lifetimes.
+Distinguish three jobs of a container. CGP selects implementations through traits. Builder functions
+construct a context from one function per field, with the order checked by the compiler. Managing
+the objects afterwards, with scopes and lifetimes, stays with ordinary Rust code.
 
 Compare frameworks individually. Dagger already validates graphs at compile time, and DI frameworks
 can support multiple graphs or configurations. Do not imply that per-application choice belongs only
@@ -354,6 +449,9 @@ community writing. The CGP snippets are taken from the
 - [Spring Framework reference: Dependency Injection](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html):
   the authoritative description of the IoC container, beans, and the constructor and setter
   injection mechanisms.
+- [Spring Framework reference: Environment
+  Abstraction](https://docs.spring.io/spring-framework/reference/core/beans/environment.html):
+  profiles, which choose bean definitions from configuration.
 - [Baeldung: Inversion of Control and Dependency Injection in Spring](https://www.baeldung.com/inversion-control-and-dependency-injection-in-spring):
   the distinction between IoC and DI and the `@Autowired` autowiring-by-type behavior.
 - [Comparing Dependency Injection Frameworks: Spring, Guice, Dagger, and Micronaut](https://medium.com/@AlexanderObregon/comparing-dependency-injection-frameworks-spring-guice-and-dagger-a614dccd5859)

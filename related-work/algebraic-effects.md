@@ -264,7 +264,8 @@ against a context type, without dynamic handler installation. The
 ### Raising errors
 
 CGP's error components choose how to construct an error, while Rust's `Result` controls propagation.
-This provider can produce an error without fixing the context's concrete error type:
+With [`#[handle_error]`](../cgp/reference/attributes/handle_error.md), this provider can produce an
+error without fixing the context's concrete error type:
 
 ```rust
 #[cgp_component(Loader)]
@@ -274,47 +275,45 @@ pub trait CanLoad {
 }
 
 #[cgp_impl(new LoadOrFail)]
-#[uses(CanRaiseError<String>)]
-#[use_type(HasErrorType.Error)]
+#[handle_error]
 impl Loader {
     fn load(&self, path: &str) -> Result<String, Error> {
         if path.is_empty() {
-            return Err(Self::raise_error("empty path".to_owned()));
+            return Err(raise_error!("empty path"));
         }
+
         Ok(format!("contents of {path}"))
     }
 }
 ```
 
-The context chooses both the error type and the provider used for each source error type:
+The context chooses the error type, and how a message or another error becomes a value of it. One
+entry makes both choices for `anyhow`:
 
 ```rust
-use cgp::core::error::{ErrorRaiserComponent, error_type_provider};
-use cgp::extra::error::RaiseFrom;
+use cgp_error_anyhow::UseAnyhowError;
 
 delegate_components! {
     App {
-        open ErrorRaiserComponent;
-        type error_type_provider::Error = String;
+        namespace DefaultNamespace;
 
+        @cgp.core.error: UseAnyhowError,
         LoaderComponent: LoadOrFail,
-
-        @ErrorRaiserComponent.String: RaiseFrom,
     }
 }
 ```
 
-`Self::raise_error(...)` returns an error value; the surrounding `return Err(...)` exits `load`. A
-caller can then propagate that result with `?`. An aborting effect handler instead abandons the
-captured continuation. CGP's wiring supplies error-construction behavior without adding that
-control-flow mechanism. [Modular error handling](../cgp/concepts/modular-error-handling.md) explains
-the error components in detail.
+`raise_error!` returns an error value, and the surrounding `return Err(...)` exits `load`. A caller
+can then propagate that result with `?`. An aborting effect handler instead abandons the captured
+continuation. CGP's wiring supplies error-construction behavior without adding that control-flow
+mechanism. [Modular error handling](../cgp/concepts/modular-error-handling.md) explains the error
+components in detail.
 
 ### Checking provider dependencies
 
 A provider's impl-side dependencies state the traits and fields it needs from a context. For
-example, `LoadOrFail` requires `CanRaiseError<String>`. A check verifies those requirements
-transitively for the selected implementation:
+example, `LoadOrFail` requires a context that can turn a message into its error. A check verifies
+those requirements transitively for the selected implementation:
 
 ```rust
 check_components! {
@@ -332,18 +331,11 @@ page explains the guarantee.
 
 ### Configuring abstract types through the same wiring
 
-CGP wiring can select associated types as well as operation implementations. This independent
-configuration chooses the context's error type:
-
-```rust
-use cgp::core::error::error_type_provider;
-
-delegate_components! {
-    App {
-        type error_type_provider::Error = anyhow::Error;
-    }
-}
-```
+CGP wiring can select associated types as well as operation implementations. The entry for
+`UseAnyhowError` above already does both. It chooses how errors are constructed, and it makes
+`anyhow::Error` the `Error` type of `App`, so `App.load(path)` returns an `anyhow::Result<String>`.
+An application that wires [another backend](../projects/error/README.md) gets another return type
+from the same provider.
 
 The same table can therefore select error-construction behavior and the concrete `Error` type. This
 follows from Rust's associated types and CGP's
@@ -445,7 +437,9 @@ divergence remain possible. Do not describe this as an enforced exactly-once gua
 
 Keep dependency checking distinct from effect typing. `check_components!` verifies declared
 transitive dependencies, not every effect performed by a method body. Reader-style field access
-resembles supplying an environment, but CGP does not install dynamically scoped handlers.
+resembles supplying an environment, but CGP does not install dynamically scoped handlers. A
+component wired to [`UseDyn`](../cgp/reference/providers/use_dyn.md) calls the provider that a field
+of the context holds, so its choice is still found in the context and not on the call stack.
 
 Separate one-shot suspension from multi-shot resumption. Schedulers and generators can use one-shot
 continuations; backtracking may require multiple resumptions. CGP wiring supplies neither mechanism,

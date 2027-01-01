@@ -188,16 +188,16 @@ what every reflection system stores and of CGP's `Tag::VALUE`. A real recursive 
 switch on `@typeInfo(field.type)` to decide how to write each field; this one formats every field
 with `{any}`.
 
-#### `@Type`
+#### `@Struct` and its siblings
 
-Zig's introspection runs in both directions, which most reflection facilities lack. `@Type`
-*constructs* a type from a `std.builtin.Type` value. Where `@typeInfo` reads a type into data,
-`@Type` writes data back into a type, so a program can compute a new struct's field list at compile
-time and materialize it as a real type
-([Zig language reference](https://ziglang.org/documentation/master/#Type)). This is compile-time
-type synthesis, the analogue of C++26's splicers, and CGP cannot do it. CGP can build type-level
-*lists* and partial-record companions, but it cannot synthesize a new nominal type from computed
-structure.
+Zig's introspection runs in both directions, which most reflection facilities lack. Where
+`@typeInfo` reads a type into data, builtins such as `@Struct`, `@Enum`, and `@Union` write data
+back into a type, so a program can compute a new struct's field names and types at compile time and
+materialize it as a real type. Zig 0.16 has these builtins in place of `@Type`, which built any type
+from a `std.builtin.Type` value ([Zig 0.16 release
+notes](https://ziglang.org/download/0.16.0/release-notes.html)). This is compile-time type
+synthesis, the analogue of C++26's splicers, and CGP cannot do it. CGP can build type-level *lists*
+and partial-record companions, but it cannot synthesize a new nominal type from computed structure.
 
 #### Zero cost and late checking
 
@@ -526,7 +526,7 @@ it cannot inspect a value whose type is known only at runtime, downcast a `dyn` 
 type discovered from a plugin loaded at startup, or drive an editor over types registered in a
 runtime table. Those are exactly what `bevy_reflect` exists to do, and Bevy's runtime reflection,
 not CGP, is the right tool for them. CGP also cannot *construct* an arbitrary new nominal type the
-way Zig's `@Type` or C++26's splicers can. Its type-level `Product!` and `Sum!` lists and
+way Zig's `@Struct` or C++26's splicers can. Its type-level `Product!` and `Sum!` lists and
 partial-record companions are a constrained, closed form of type construction, not open type
 synthesis. And CGP's structural machinery is **opt-in per type**. It works only for types that
 `#[derive(HasFields)]` or [`#[derive(CgpData)]`](../cgp/reference/derives/derive_cgp_data.md), so it
@@ -622,10 +622,10 @@ descriptor to query, a value to walk. It does not. There is no `TypeInfo` to hol
 iterate imperatively, no `TypeId::of::<T>()` to call. The structure is a type that trait impls
 dispatch on, so "reflecting" over it means writing a recursive impl, not calling `fields()`. For the
 Zig or C++26 reader, the sharp framing is that CGP's `Product!` and `Sum!` are the `@typeInfo`
-result reified as types and its trait recursion is the `inline for`, but CGP cannot
-`@Type`-construct arbitrary new types and cannot introspect a type that did not derive the shape, a
-real limit against a true reflection facility. For the Rust reflection reader, the precise point is
-that CGP carries a field's *type as a type* where the MVP's `FieldId` carries it as an opaque
+result reified as types and its trait recursion is the `inline for`, but CGP cannot construct
+arbitrary new types, as `@Struct` does, and cannot introspect a type that did not derive the shape,
+a real limit against a true reflection facility. For the Rust reflection reader, the precise point
+is that CGP carries a field's *type as a type* where the MVP's `FieldId` carries it as an opaque
 `TypeId`, which is why CGP can recurse into a typed, checked serializer for each field and the raw
 MVP cannot yet. The two encode the same shape but project it into different domains, values versus
 types. For the Bevy or Java reader, the pitch is the pair of things runtime reflection makes them
@@ -674,12 +674,14 @@ snippet, whose paths follow the library source; the CGP snippets are taken from 
   `Reflect`/`PartialReflect` traits, `TypeInfo`, the runtime `TypeRegistry` and `AppTypeRegistry`,
   `#[derive(Reflect)]`, downcasting, `TypeData`, and scene serialization that make Bevy the Rust
   runtime-reflection exemplar.
-- [Zig language reference](https://ziglang.org/documentation/master/),
-  [Comptime (zig.guide)](https://zig.guide/language-basics/comptime/), and
-  [*Compile-Time Reflection with @typeInfo*](https://hive.blog/hive-196387/@scipio/learn-zig-series-32-compile-time-reflection-with-typeinfo):
-  `comptime` values and parameters, `@typeInfo` and `@Type`, `std.meta.fields`, `inline for`,
-  `@field`, the lowercase `std.builtin.Type` tags, and the zero-runtime-cost, instantiation-checked
-  model that inspired the other systems languages.
+- [Zig language reference](https://ziglang.org/documentation/master/), [Comptime
+  (zig.guide)](https://zig.guide/language-basics/comptime/), and [*Compile-Time Reflection with
+  @typeInfo*](https://hive.blog/hive-196387/@scipio/learn-zig-series-32-compile-time-reflection-with-typeinfo):
+  `comptime` values and parameters, `@typeInfo`, `std.meta.fields`, `inline for`, `@field`, the
+  lowercase `std.builtin.Type` tags, and the zero-runtime-cost, instantiation-checked model that
+  inspired the other systems languages.
+- [Zig 0.16 release notes](https://ziglang.org/download/0.16.0/release-notes.html): `@Struct` and
+  the other builtins that replace `@Type`.
 - [Rust tracking issue #146922 (`type_info`)](https://github.com/rust-lang/rust/issues/146922),
   [tracking issue #142577 (reflection, closed as duplicate)](https://github.com/rust-lang/rust/issues/142577),
   the source at

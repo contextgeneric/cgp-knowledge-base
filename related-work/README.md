@@ -94,7 +94,8 @@ policy-based design and the comparison of trait systems without coherence.
   than a built-in row kind.
 - [Dependency injection](dependency-injection.md): the IoC-container and constructor-injection model
   of Spring, Guice, Dagger, and their kin, and how CGP's impl-side dependencies and per-context
-  wiring inject dependencies without a container, reflection, or runtime graph.
+  wiring inject dependencies without a container, reflection, or runtime graph. Builder functions
+  construct the context, and a `UseDyn` entry makes a choice at startup.
 - [Dynamic dispatch](dynamic-dispatch.md): how a call finds its implementation, through one
   greeting: name lookup in JavaScript and Python objects and prototypes, method tables in Java, Rust
   `dyn`, Go, and C++, and multiple dispatch. CGP's consumer and provider traits, wiring, field

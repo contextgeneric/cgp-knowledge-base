@@ -370,12 +370,12 @@ specification](../website/pages/comparisons.md#traits-without-coherence); a chan
 page in the same change.
 
 The Cairo snippets were compiled and run with Cairo 2.21.0 (`cairo-run`, from nixpkgs), and the
-`Serde` trait is quoted from that release's corelib, which also states the field modulus. The Haskell
-snippet is the [type classes](type-classes.md) comparison's, compiled there with GHC 9.10; the Scala
-snippet is the [implicit parameters](implicit-parameters.md) comparison's, compiled there with Scala
-3.8.4. The modular-implicits snippet follows the proposal paper and cannot run on released OCaml. The
-CGP snippets were compiled and run against `cgp`
-0.8.0, with a `check_components!` assertion on `App`.
+`Serde` trait is quoted from that release's corelib, which also states the field modulus. The
+Haskell snippet is the [type classes](type-classes.md) comparison's, compiled there with GHC 9.10;
+the Scala snippet is the [implicit parameters](implicit-parameters.md) comparison's, compiled there
+with Scala 3.8.4. The modular-implicits snippet follows the proposal paper and cannot run on
+released OCaml. The CGP snippets were compiled and run against `cgp` 0.9.0, with a
+`check_components!` assertion on `App`.
 
 - [Cairo Book: *Traits in Cairo*](https://www.starknet.io/cairo-book/ch08-02-traits-in-cairo.html)
   and [*Generic Data Types*](https://www.starknet.io/cairo-book/ch08-01-generic-data-types.html):

@@ -289,7 +289,8 @@ Gaster and Jones qualified-types style [described above](#rows-as-a-kind-versus-
 carried by Rust's traits. The two halves are deliberately dual, mirroring the record/variant duality
 of row theories. The snippets below come from the knowledge base's casting and builder references,
 and the structs and enums they derive are **value contexts**: the record being built or the enum
-being cast is the type that carries the shape.
+being cast is the type that carries the shape. The dispatch example is different: its `App` is an
+**environmental context**, and the enum is the value passed to it.
 
 ### Field lists and field requirements
 
@@ -313,9 +314,9 @@ pub struct Person {
 ```
 
 Where PureScript's `fullName` names its required fields with an open row
-`{ firstName :: String | r }`, a CGP provider names them as
-[impl-side dependencies](../cgp/concepts/impl-side-dependencies.md): a
-`Context: HasField<Symbol!("first_name"), Value = String>` bound, usually written as an
+`{ firstName :: String | r }`, a CGP provider names them as [impl-side
+dependencies](../cgp/concepts/impl-side-dependencies.md): a
+`Context: HasField<Symbol!("first_name"), Value: AsRef<str>>` bound, usually written as an
 [`#[implicit]`](../cgp/reference/attributes/implicit.md) argument or a getter. That bound is exactly
 the containment predicate `ρ₁ ≲ ρ₂` from the row-theory framework ("this row contains this label of
 this type"), and any context whose derived row includes the field satisfies it, with the context's
@@ -382,15 +383,58 @@ assert_eq!(wide, FooBarBaz::Foo(1));
 FooBarBaz::Baz(true).downcast(PhantomData::<FooBar>).ok();   // None: Baz has no home in FooBar
 ```
 
-Branching, the combination predicate on the sum side, is CGP's
-[extensible visitor](../cgp/concepts/extensible-variants.md). The `MatchWithValueHandlers`
-dispatcher derives one extract-and-handle step per variant from the enum's row and runs them as a
-pipeline. Because each failed extraction rules out a variant at the type level (marking it the
-uninhabited `Void`), the final match is provably exhaustive with no wildcard arm. Add a variant
-without a handler and the code stops compiling, the same static safety OCaml's polymorphic variants
-give, and CGP's answer to the expression problem the
-[expression interpreter](../examples/expression-interpreter.md) and
-[extensible shapes](../examples/extensible-shapes.md) examples work through end to end. In *Data
+Branching, the combination predicate on the sum side, is CGP's [extensible
+visitor](../cgp/concepts/extensible-variants.md). A component opts in with
+[`#[derive_dispatch]`](../cgp/reference/attributes/derive_dispatch.md). Each payload type then has a
+provider of its own, and an enum is wired to
+[`UseDispatch`](../cgp/reference/providers/use_dispatch.md), which sends a value to the provider of
+its current variant:
+
+```rust
+use cgp::core::component::UseDispatch;
+
+#[cgp_component(Formatter)]
+#[derive_dispatch]
+pub trait CanFormat<Value> {
+    fn format(&self, #[dispatch] value: &Value) -> String;
+}
+
+#[derive(CgpData)]
+pub enum Reading {
+    Temperature(u64),
+    Label(String),
+}
+
+#[derive(CgpData)]
+pub enum ExtendedReading {
+    Temperature(u64),
+    Label(String),
+    Flag(bool),
+}
+
+pub struct App;
+
+delegate_components! {
+    App {
+        open FormatterComponent;
+
+        @FormatterComponent.[u64, bool]: FormatWithDisplay,
+        @FormatterComponent.String: FormatQuoted,
+        @FormatterComponent.[Reading, ExtendedReading]: UseDispatch,
+    }
+}
+```
+
+`App.format(&ExtendedReading::Flag(true))` reaches `FormatWithDisplay`, and both enums use the same
+handlers for the variants they share.
+
+`UseDispatch` tests one variant after another. Because each failed extraction rules out a variant at
+the type level (marking it the uninhabited `Void`), the match is provably exhaustive with no
+wildcard arm. The [dispatch combinators](../cgp/concepts/dispatching.md), such as
+`MatchWithValueHandlers`, do the same for the handler components. Add a variant without a handler
+and the code stops compiling, the same static safety OCaml's polymorphic variants give, and CGP's
+answer to the expression problem the [expression interpreter](../examples/expression-interpreter.md)
+and [extensible shapes](../examples/extensible-shapes.md) examples work through end to end. In *Data
 types à la carte* terms, `CanUpcast` is `inj` and `CanDowncast` is `prj`. But where à la carte's
 `prj` returns a `Maybe` with no exhaustiveness check, CGP's branching consumes the whole sum and
 proves it covered every case, so the projection that à la carte leaves partial CGP makes total.

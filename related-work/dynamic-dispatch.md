@@ -590,10 +590,9 @@ change.
 
 The foreign snippets ran as written with Node 25.4.0, Python 3.14.10, OpenJDK 25.0.5, and Go 1.27.4,
 the last from nixpkgs; the C++ size claim was checked with GCC 15.3.1 (`-std=c++23`). The Rust
-snippets ran with rustc 1.100.0, and the CGP snippets against `cgp` 0.8.0, with a
-`check_components!` assertion per wired context, in the website's `example-code` mirror, apart from
-the `UseDyn` snippet, which ran against `cgp` 0.9.0; the `cargo cgp check` reports come from
-`cargo-cgp` 0.1.0.
+snippets ran with rustc 1.100.0, and the CGP snippets against `cgp` 0.9.0, with a
+`check_components!` assertion per wired context, in the website's `example-code` mirror; the
+`cargo cgp check` reports come from `cargo-cgp` 0.1.0.
 
 - [*Dynamic dispatch* (Wikipedia)](https://en.wikipedia.org/wiki/Dynamic_dispatch): late binding, single and multiple
   dispatch, and Smalltalk's method-dictionary send.
