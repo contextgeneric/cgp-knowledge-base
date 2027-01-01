@@ -390,6 +390,12 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   `E0425`. So does an entry of `check_components!`. Its suggestion is right for a misspelled key
   there. For a key that a dependency keeps private, rustc says only that the name is not found,
   and can suggest another component of a similar name. No fixture shows this.
+- **A misspelled context of a check:** the macro gives the context of a check the place of the key,
+  so rustc marks the key, and its edit would replace the key with the similar type.
+  `check_components! { Ap { GreeterComponent } }` gives this error alone, which no fixture shows.
+  Under `delegate_and_check_components!`, it follows the error on the context itself
+  (`tests/ui/wiring/unresolved-wiring-name/misspelled_context_checked.rs`). A table with
+  `#[check_providers]` has the error on the context.
 - **A misspelled provider under a path:** for `@app.GreeterComponent: GreetHelo` and
   `@ShowerComponent.u8: ShowAnny`, the `[CGP-E043]` has no `help`, since the tool looks for a
   similar provider only under a component's own key. rustc's suggestion of the similar struct,

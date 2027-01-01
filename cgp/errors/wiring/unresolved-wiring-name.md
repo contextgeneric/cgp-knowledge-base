@@ -13,6 +13,7 @@ suggestions of rustc often do not fit wiring.
 | `E0277` "is not the key of an abstract type" | [a `type` statement for another key](#a-type-statement-for-another-key) |
 | `E0425` at the value of an entry, or at the provider in `#[cgp_impl(..)]` | [a provider that is not declared](#a-provider-that-is-not-declared) |
 | `E0425` at a segment of an `@`-path | [a type in a path](#a-type-in-a-path) |
+| `E0425` at the context of a table, or at a key with the name of the context | [a misspelled context](#names-that-keep-the-error-of-rustc) |
 | `E0425` at the trait in a provider's header, with the trait's name and `Component` behind it | [a provider header without its key](#a-provider-header-without-its-key), or [with another key](#a-provider-header-with-another-key) |
 | `E0107` or `E0726` at the trait in a provider's header, or `E0277` on `UnitArea: IsProviderFor<AreaKey, __Context__>` | [a provider header with another key](#a-provider-header-with-another-key) |
 
@@ -268,6 +269,9 @@ Under the nightly of `cargo-cgp`, an unresolved name can also make a call or a c
 - **A name that another module declares,** such as a provider without its import. rustc suggests the
   import.
 - **A short name that two abstract types have.** rustc lists the import of each.
+- **A misspelled context,** as `delegate_components! { Ap { .. } }` for `App`. rustc suggests the
+  type with a similar name. In a table that checks, it reports the context at each checked key as
+  well, and its edit there would replace the key. Correct the context instead.
 - **A name written by a path,** such as `parts::GreeterComponet`. rustc names the module that lacks
   it.
 - **A component of the program in a private module or in the body of a function.** rustc knows the

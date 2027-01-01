@@ -197,7 +197,7 @@ unknown name gets.
 | `E0423`, `E0532` | ``found type alias `Fee` ``, on a tuple struct of a module | `found type alias` | [Module type use](lowering/module-type-uses.md) |
 | `E0425` | a bare `Error` or another abstract type | ``type `Error` `` for that type | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0425` | the `…Component` of a consumer trait, or of a trait that is no component, beside an `E0107` or an `E0119` | – | [Wrong component half](lowering/wrong-component-half.md) |
-| `E0425` | a key, a provider, or a type of a wiring entry, or the `…Component` of a provider trait | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
+| `E0425` | a key, a provider, or a type of a wiring entry, the context of a table, or the `…Component` of a provider trait | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |
 | `E0425` | a parameter of `#[impl_generics]` alone in a signature, a type that a body declares, in a turbofish of `#[handle_error]`, or an opened type | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
 | `E0428` | `__CheckApp` or `__CanUseApp`, or the name in `#[check_trait(...)]` | ``the name `__C`` | [Mistakes in a check table](checks/check-tables.md#two-tables-of-one-name) |
 | `E0428` | a name "is defined multiple times" | – | [Conflicting wiring](wiring/conflicting-wiring.md) |
