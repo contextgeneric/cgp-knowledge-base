@@ -182,9 +182,9 @@ requirement is recorded before the name is judged. A value that is declared else
 a component to import, keeps its own report, and the overflow is dropped all the same
 (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`).
 
-**What the pass does not record is left to the walk.** At a method call and at a check, [the walk
-behind an overflow](../typed-resolution/endless-lookups.md#an-overflow-at-a-caret) ends at the
-unresolved type, and the overflow is dropped there. These are the cases:
+**The walk drops the overflows that the pass does not record.** At a method call and at a check,
+[the walk behind an overflow](../typed-resolution/endless-lookups.md#an-overflow-at-a-caret) ends at
+the unresolved type, which shows that the overflow follows from the name. These are the cases:
 
 - **A component whose provider requires that of the key**
   (`tests/ui/wiring/unresolved-wiring-name/required_component_key_misspelled.rs`).
@@ -205,9 +205,8 @@ the key's name counts (`tests/ui/wiring/unresolved-wiring-name/component_keys_un
 **A context with parameters stands for each of its instances,** so an entry of `App<T>` explains
 an overflow on `App<u32>`. Only the text of the overflow names the context, so its type is
 compared with the entry's as a text, by the comparison that a bound with parameters has
-([trait misuse](trait-misuse.md)). An entry of `App<Vec<T>>` therefore does not explain one on
-`App<u32>`
-(`tests/ui/wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs`).
+([trait misuse](trait-misuse.md)). An entry of `App<Vec<T>>` therefore does not explain one
+on `App<u32>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs`).
 
 **Another entry of the context can wire the same component,** and an overflow can then be a cycle
 of that entry. The stage that drops an overflow runs before the walk that finds a cycle, so the

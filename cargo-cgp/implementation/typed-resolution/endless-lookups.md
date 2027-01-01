@@ -175,10 +175,10 @@ These points belong to the second rule:
 
 ## An overflow at a caret
 
-**An `E0275` is treated by its reason, which its text does not say.** With the next-generation
-solver, rustc writes the same message for a lookup that loops and for one that has two possible
-answers, as beside a key that does not resolve. `explain_overflow` finds a requirement at the caret
-and walks it for the reason alone:
+**The reason of an `E0275` decides what the tool does with it, and its text does not say it.** With
+the next-generation solver, rustc writes the same message for a lookup that loops and for one that
+has two possible answers, as beside a key that does not resolve. `explain_overflow` finds a
+requirement at the caret and walks it for the reason alone:
 
 - **At a check**, it is the requirement of the entry.
 - **At a method call**, it is that of the consumer trait that the overflow's requirement names,
@@ -191,9 +191,9 @@ and walks it for the reason alone:
 1. **A cut: the lookup never resolves** (`OverflowReason::NeverResolves`). This comes first, so a
    real cycle beside an unresolved name keeps its message
    (`tests/ui/wiring/wiring-cycle/cycle_beside_unresolved_key.rs`).
-2. **A complete walk without a cause, of which a branch [ended at a `{type
-   error}`](walk.md#ending-a-branch-early): the overflow follows from that error**
-   (`OverflowReason::FollowsFromError`). The resolver drops it, since the compiler makes such a type
+2. **A complete walk that found no cause and ended at a `{type error}`: the overflow follows from
+   that error** (`OverflowReason::FollowsFromError`). [One branch](walk.md#ending-a-branch-early)
+   with such an end is enough. The resolver drops the overflow, since the compiler makes such a type
    only once it has an error to report
    (`tests/ui/wiring/unresolved-wiring-name/required_component_key_misspelled.rs`). A mistake behind
    that type shows once the name is right.

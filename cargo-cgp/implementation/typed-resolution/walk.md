@@ -353,8 +353,8 @@ The result remembers such an end (`SubResult.unresolved`), also where it is kept
 has a `{type error}` for its key, which can stand for any key. The solver then finds two entries for
 a component that the context wires, and answers neither yes nor no. The walk reports a missing entry
 only where the answer is a no. It still reaches the provider of a wired component, [by the bound
-beside the look-up](#an-entry-beside-an-unresolved-one). A component without an entry holds there by
-the unresolved one, and the walk does not reach its look-up
+beside the look-up](#an-entry-beside-an-unresolved-one). For a component without an entry, the
+unresolved one answers the look-up, so the requirement holds and the walk does not reach it
 (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
 
 **Guards stop a branch whose lookup never ends,** or whose end is too far away. [Lookups that

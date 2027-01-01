@@ -251,15 +251,16 @@ and has the attribute to write in its `help`.
 
 Under the nightly of `cargo-cgp`, an unresolved name can also make a use of the context overflow
 (`E0275`), because the compiler cannot resolve the entry. Both errors go once the name resolves. The
-overflow can be on the component of the entry, or on one whose provider requires it:
+overflow can be on the component of the entry, or on another one whose provider requires it. The use
+decides whether it shows:
 
 - **At a method call on the context and at a check,** the tool leaves the overflow out, so the error
   on the name stands alone. It stays at a method call when the wiring has a second mistake, such as
   a missing field. That mistake shows once the name is right.
-- **At another use,** such as `run(&App)` for a function with a bound, rustc's overflow on a
-  component that requires the other one stays. So does one on the abstract type itself, as
-  `<App as HasErrorType>::Error == _` after a missing import for `type Error = String;`. [The tool's
-  issues](../../../cargo-cgp/issues/usability.md#names-in-the-wiring) have the cases.
+- **At another use,** such as `run(&App)` for a function with a bound, rustc's overflow on the
+  component whose provider requires that of the entry stays. So does one on the abstract type
+  itself, as `<App as HasErrorType>::Error == _` after a missing import for `type Error = String;`.
+  [The tool's issues](../../../cargo-cgp/issues/usability.md#names-in-the-wiring) have the cases.
 
 A `[CGP-E020]` or a `[CGP-E021]` beside the error on a name is [a mistake of its
 own](wiring-cycle.md), since the lookup of that component loops or grows whatever the name is.

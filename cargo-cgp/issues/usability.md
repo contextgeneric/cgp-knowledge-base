@@ -414,16 +414,15 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
 - **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows from
   the name at a method call and at an entry of `check_components!`. At a method call, it stays when
-  a provider behind the call has a mistake of its own, such as a missing field, which the error then
-  does not name. At another use, it stays when it is about a component whose provider requires the
-  one of the name, or when the entry has the name in a form that [the tool does not
-  record](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open). Examples of such
-  uses are `run(&App)` for a function with a bound, a method call on a field, a call of a
-  `#[cgp_fn]`, a `where` clause, a call by path, and an entry of `#[check_providers]`. No fixture
-  shows these cases. A call whose signature has an abstract type with an unresolved key, as
-  `type Error = String;` without the import, leaves an overflow on
-  `<App as HasErrorType>::Error == _`
-  (`tests/ui/wiring/unresolved-wiring-name/type_statement_not_imported_called.rs`).
+  a provider behind the call has a mistake of its own, such as a missing field. The error then does
+  not name that mistake. At another use, it stays for a component whose provider requires that of
+  the entry. It also stays where the entry has the name in a form that [the tool does not
+  record](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open). Such uses are
+  `run(&App)` for a function with a bound, a method call on a field, a call of a `#[cgp_fn]`, a
+  `where` clause, a call by path, and an entry of `#[check_providers]`. No fixture shows these
+  cases. A call whose signature has an abstract type with an unresolved key, as
+  `type Error = String;` without the import, leaves an overflow on `<App as HasErrorType>::Error ==
+  _` (`tests/ui/wiring/unresolved-wiring-name/type_statement_not_imported_called.rs`).
 - **A cycle hidden by an undeclared provider:** a context wires one component twice, once with a
   provider that is not declared, and the other entry leads back to itself. The tool drops the
   overflow as the consequence of the first entry, so the cycle shows only once the entries no longer
@@ -606,8 +605,8 @@ simplest repair is often to leave the error to rustc.
   name in two blocks of one function or in two `const _` items. The same happens to an enum that
   derives `ExtractField` alone, and so lacks `HasFields` too. It shows once the derive's error is
   fixed (`tests/ui/data/extensible-data/auto_dispatch_rejected_derive_by_macro.rs`).
-- **A repeat of rustc's that stays or goes by another error:** rustc reports a name that does not
-  resolve twice when it is nested in a wiring value, as `UseDelegate<Missing>`. The tool [merges the
+- **A repeat of rustc's that depends on another error:** rustc reports a name that does not resolve
+  twice when it is nested in a wiring value, as `UseDelegate<Missing>`. The tool [merges the
   two](../implementation/emitter/merging.md#errors-that-rustc-repeats) only when the program also
   has an error after name resolution that no stage takes. Without one, both show
   (`tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`). For a wrong name
