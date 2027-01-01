@@ -64,9 +64,10 @@ check_components! {
 }
 ```
 
-`cargo cgp check` reports `[CGP-E001]` with the root cause `[CGP-E113]`, both reading "missing wiring
-for `ErrorTypeProviderComponent` on `App`". The tree shows the missing `HasErrorType` twice, once as the consumer trait's supertrait and once as
-the provider's pin. Add `ErrorTypeProviderComponent: UseAnyhowErrorType`.
+`cargo cgp check` reports `[CGP-E001]` with the root cause `[CGP-E113]`, both reading "the
+abstract type `Error` of `HasErrorType` is not bound on `App`". The tree shows the missing
+`HasErrorType` twice, once as the consumer trait's supertrait and once as the provider's pin. Add
+`ErrorTypeProviderComponent: UseAnyhowErrorType`.
 
 ## Two backends on one context
 

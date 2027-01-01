@@ -181,13 +181,14 @@ own Rust code (`E0277` here) is always kept, so `rustc --explain` still works an
 reclassified away from rustc; the CGP code rides inside the message as a tag on the sentence it
 classifies. Errors the tool does not recognize pass through as the compiler wrote them.
 
-A rewritten error that can name its fix does so in a `help` line, and two codes also attach the fix
-as an edit: `CGP-E041`'s import of a component not in scope, and `CGP-E042`'s name in place of a
-misspelled key. The terminal shows the edited lines with their changes marked, and an editor running
-the check offers the edit as a quick fix. The import is marked machine-applicable only when one path
-imports the component, as the [error-code catalog](../error-code.md) says, and the similar name
-never is. `cargo fix` applies the edits only with the driver set by hand as cargo's workspace
-wrapper, since `cargo cgp` has no `fix` subcommand.
+A rewritten error that can name its fix does so in a `help` line, and two codes also attach the
+fix as an edit: `CGP-E041`'s import of a component or an abstract type not in scope, and
+`CGP-E042`'s name in place of a misspelled one. The terminal shows the edited lines with their
+changes marked, and an editor running the check offers the edit as a quick fix. The import is
+marked machine-applicable only when one path imports the component, as the [error-code
+catalog](../error-code.md) says, and the similar name never is. `cargo fix` applies the edits only
+with the driver set by hand as cargo's workspace wrapper, since `cargo cgp` has no `fix`
+subcommand.
 
 **The errors come in the order of the code they point at:** by file, then by position, with an
 error on an expression ahead of one on the expression around it, and errors without a location

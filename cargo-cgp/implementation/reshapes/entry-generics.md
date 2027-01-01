@@ -38,6 +38,9 @@ These corners need care:
   (`tests/ui/wiring/unconstrained-generic/default_impl_parameter_kinds.rs`).
 - **A provider is quoted only when its text shows the lifetime.** The compiler prints a reference
   without its lifetime, so for `GreetWith<&'a u8>` the help points at where the entry uses it.
+- **A `type` statement is quoted by its type,** as `Vec<T>` for `type <T> Scalar = Vec<T>;`, since
+  the program does not write the `UseType` around it. A type that is the parameter alone has
+  nothing to quote, so the help points at where the entry uses it. No fixture shows this.
 - **A redirect is never named as a provider,** since the program does not write `RedirectLookup`
   (`tests/ui/wiring/unconstrained-generic/namespace_redirect_unused_generic.rs`).
 - **A bound on the entry itself binds nothing.** An entry by hand can ask for its own `Delegate`,

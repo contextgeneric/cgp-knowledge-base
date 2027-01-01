@@ -140,6 +140,7 @@ The `help`s read as follows, for `CGP-E115` where the row names no code:
 | Case | `help` |
 | --- | --- |
 | The type provides other components | `` `SayBye` provides `Farewell`: wire it under `FarewellComponent`, or wire a provider of `Greeter` here `` |
+| `UseType` makes a type the provider of an abstract type | `` import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = f64;` in place of the entry `` |
 | An adapter makes it a provider | `` wire `WithProvider<ReadDisplayName>` in place of `ReadDisplayName`, with `use cgp::core::component::WithProvider;` in scope `` |
 | `UseField` on a getter of several methods | `` wire `UseFields` in place of `UseField<Symbol!("width")>`, which reads each method's field by the method's name `` |
 | `UseDelegate` without `#[derive_delegate]` | `` dispatch with `open AreaCalculatorComponent;` and one `@AreaCalculatorComponent.Shape: <provider>` entry per type, in place of `UseDelegate<AreaTable>` `` |
@@ -156,3 +157,12 @@ For a context with a lifetime, the `help` of `CGP-E128` writes `View<'_>`, which
 
 **No adapter is known by its name.** An impl of the provider trait counts when its `Self` is a type
 with one argument, and that argument is a type parameter that the impl bounds by a trait.
+
+**A `type` statement takes the place of `UseType`** where it wires what the entry with the adapter
+would (`tests/ui/checks/check-trait-failure/types/abstract_type_wired_to_a_type.rs`). `UseType`
+has to be the only adapter, and the context has to map the plain key to that very type. An entry
+by a path or in another table keeps the help on `UseType`, since a statement on the plain key
+would stand beside that entry. The same help stays in a generic context and for a type that
+borrows, where the entry has another type than the one that the check names. Like any adapter,
+`UseType` is found only for an abstract type with a bound. Several contexts that share the cause
+keep the statement only when it is the same for all.

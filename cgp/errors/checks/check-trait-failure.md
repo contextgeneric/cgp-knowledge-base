@@ -93,6 +93,7 @@ look that one up:
   rustc's notes in place of a tree, which name the missing requirement.
 - **`[CGP-E003]`:** another trait over a consumer trait, such as that of a `#[cgp_fn]`.
 - **`[CGP-E004]` and `[CGP-E005]`:** a field, or an abstract type, that has another type.
+- **`[CGP-E006]`:** an abstract type whose type misses a bound.
 
 These leaves are mistakes in the wiring that need no more than the catalog's entry: a component
 without an entry (`[CGP-E113]`), a table without an entry that it needs (`[CGP-E114]`), a type
@@ -128,6 +129,92 @@ although the provider never names `Postgres`.
 The tool says both,
 ``[CGP-E004] field `database` on `App` has type `Pool<Sqlite>`, but `Pool<<App as HasDbType>::Db>` (`Pool<Postgres>`) is required``.
 The first form shows which wiring asks for the type. Change the field, or the type that is wired.
+
+### Unbound abstract type
+
+A provider or a trait uses an [abstract type](../../concepts/abstract-types.md), and the context
+does not choose one. A new context has this error until each type that its components need is
+bound:
+
+```rust
+#[cgp_type]
+pub trait HasScalarType {
+    type Scalar;
+}
+
+#[cgp_component(Doubler)]
+#[use_type(HasScalarType.Scalar)]
+pub trait CanDouble {
+    fn double(&self, value: Scalar) -> Scalar;
+}
+
+#[cgp_impl(new ReturnValue)]
+#[use_type(HasScalarType.Scalar)]
+impl Doubler {
+    fn double(&self, value: Scalar) -> Scalar {
+        value
+    }
+}
+
+pub struct App;
+
+delegate_and_check_components! {
+    App {
+        // no `type Scalar = ..;`
+        DoublerComponent: ReturnValue,
+    }
+}
+```
+
+The `help:` of the `E0277` says that `DelegateComponent<ScalarTypeProviderComponent>` is not
+implemented for `App`, and a second error names `IsProviderFor` with the same key. Both have the
+key in place of the type. A call hides the key too, and its `E0599` ends at `App: HasScalarType`.
+
+The tool names the type and its trait,
+``[CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `App` ``, and its
+`help` says to ``write `type Scalar = ..;` in the wiring of `App` ``, with the path by which to
+import the short name. The import is left out where the short name is in scope, and the statement
+has the whole path where another item has the name. Several types share one headline and one
+`help`. Beside another missing component, the headline keeps the keys, as
+`` missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `App` ``, and the
+root causes name the type. In [a table of types](../../concepts/aggregate-providers.md) that the
+context delegates to, the message reads
+``[CGP-E114] the abstract type `Scalar` of `HasScalarType` is not bound in provider `Types` ``.
+
+**An entry with the type in place of a provider,** as `ScalarTypeProviderComponent: f64`, is a
+similar slip. rustc says that `f64: IsProviderFor<…>` is not satisfied and lists other providers.
+The tool says `` [CGP-E115] `f64` is not a provider of `ScalarTypeProvider` ``. Where the abstract
+type has a bound, the `help` of that message has the statement to write in place of the entry. For
+an entry by a path, and for one in another table, it names `UseType<f64>`.
+
+Bind the type with a [`type`
+statement](../../reference/macros/delegate_components.md#binding-an-abstract-type-with-type), as
+`type Scalar = f64;`.
+
+### Abstract type without its bound
+
+The type that a context chooses has to meet the bounds of the abstract type.
+`type Scalar = String;` fails where the trait declares `type Scalar: Copy;`.
+
+rustc gives an `E0277`, `` the trait bound `String: Copy` is not satisfied ``, whose first note
+says that the bound is required for `UseType<String>` to implement
+`IsProviderFor<ScalarTypeProviderComponent, App>`. For a component that uses the type, an error on
+`UseType<String>: ScalarTypeProvider<App>` comes before it. The headlines name neither the
+abstract type nor its trait.
+
+The tool names both,
+``[CGP-E006] the abstract type `Scalar` of `HasScalarType` is bound to `String` on `App`, but it requires `Copy` ``.
+In a call, and beside other causes, the same sentence is the root cause `[CGP-E134]`. When a
+provider also reads a field of that type by value, the field gets [no error of its
+own](#field-read-by-value), since a clone would leave the cause in place.
+
+**`type Scalar = Scalar;` binds the type to its own key,** where only the short name is in scope.
+The tool then says that `Scalar`
+``is bound to its own key `ScalarTypeProviderComponent` on `App` ``. Without a bound on the
+abstract type, the table compiles, and the mistake shows at a use as an `E0308`.
+
+Choose a type that meets the bound, or implement the bound for it. Write a type of your own by its
+path where it has the name of the abstract type.
 
 ### Pinned abstract type
 

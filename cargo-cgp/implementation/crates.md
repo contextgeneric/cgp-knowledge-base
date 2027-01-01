@@ -66,7 +66,7 @@ table, and only the last names the providers that word a cause:
 
 | Crate | Holds | Documented in |
 | --- | --- | --- |
-| `cargo-cgp-leaf` | The enum `Leaf` of every root cause, the answers for the whole enum to the questions that concern one kind of cause, the `Resolved` model of a failure with its class, and the coalescing of underived fields | [Root causes](causes/README.md#the-leaf-shapes), [Dependency-graph rendering](dependency-graph-rendering.md#one-cause-per-distinct-leaf) |
+| `cargo-cgp-leaf` | The enum `Leaf` of every root cause, the answers for the whole enum to the questions that concern one kind of cause, the `Resolved` model of a failure with its class, the coalescing of underived fields, and the reads that another cause explains | [Root causes](causes/README.md#the-leaf-shapes), [Dependency-graph rendering](dependency-graph-rendering.md#one-cause-per-distinct-leaf) |
 | `cargo-cgp-diagnosis-plan` | The message of a failure: its class sentence and code, its headline, its `help`s, its note, and the groups of failures that share a cause | [The transformed diagnostic](typed-resolution/output.md), [De-duplicating and coalescing](emitter/merging.md#groups-by-shared-cause) |
 | `cargo-cgp-wording-wiring` | `SharedWordings`, the table that gives each cause, each class of mistake, and each class of failure its provider | [Root causes](causes/README.md#the-leaf-shapes), [Diagnostic reshapes](reshapes/README.md) |
 
@@ -91,7 +91,7 @@ classifier. None names the enum `Leaf`, which holds the causes of every domain:
 | --- | --- | --- |
 | `cargo-cgp-wiring` | An entry that a context or a table lacks, and what its fix names | [Missing wiring](causes/wiring.md) |
 | `cargo-cgp-providers` | A wired type that does not provide its component, what its fix names, and the cause of an unmet `DelegateComponent` | [Provider problems](causes/providers.md) |
-| `cargo-cgp-bounds` | An unmet bound, what the field of a `UseDyn` component must hold, and an associated type of the wrong type | [Unmet bounds](causes/bounds.md) |
+| `cargo-cgp-bounds` | An unmet bound, one that an abstract type asks for, what the field of a `UseDyn` component must hold, and an associated type of the wrong type | [Unmet bounds](causes/bounds.md) |
 | `cargo-cgp-fields` | A field that is absent, underived, of another type, or not `Copy` | [Fields](causes/fields.md) |
 | `cargo-cgp-data` | The state of a builder or an extractor, an enum's variants, and a missing data derive | [Extensible data](causes/data.md) |
 | `cargo-cgp-dispatch` | A dispatched variant's payload without the trait, and what gives a variant's associated type | [Dispatched payloads](causes/dispatch.md) |
@@ -109,7 +109,7 @@ which [ask the compiler through facts](architecture.md#the-compilers-context).
 | `cargo-cgp-wiring-conflicts` | Wiring entries that collide, and a registration that the orphan rule rejects | [Wiring conflicts](reshapes/wiring-conflicts.md) |
 | `cargo-cgp-check-tables` | The mistakes in a check table | [Check tables](reshapes/check-tables.md) |
 | `cargo-cgp-entry-generics` | The generic parameters that an entry's key does not use | [Entry generics](reshapes/entry-generics.md) |
-| `cargo-cgp-wiring-names` | The wiring names that do not resolve, with the texts of their fixes | [Wiring names](reshapes/wiring-names.md) |
+| `cargo-cgp-wiring-names` | The wiring names that do not resolve, with the texts of their fixes, and a `type` statement on a wrong key | [Wiring names](reshapes/wiring-names.md) |
 | `cargo-cgp-trait-misuse` | A consumer or a provider trait in the other's place, and a provider without its macro | [Trait misuse](reshapes/trait-misuse.md) |
 | `cargo-cgp-undeclared-traits` | A trait or an inner provider that a body uses without declaring it | [Undeclared traits](reshapes/undeclared-traits.md) |
 | `cargo-cgp-undeclared-requirements` | A requirement or an abstract type that a definition does not declare, and the help on a misspelled import | [Undeclared requirements](reshapes/undeclared-requirements.md) |
@@ -165,7 +165,7 @@ crate that they use, reaches the emitter, a stage, or the edits of a diagnostic:
 | `cargo-cgp-rustc-import-paths` | The path by which a program can import an item, the name that a module has for one, and the short names called by one name | [Wiring names](reshapes/wiring-names.md) |
 | `cargo-cgp-rustc-ambiguous-names` | The names that a program imports with a `*`, and the items behind them | [Path strips](path-strips.md#what-the-driver-reads-for-a-strip) |
 | `cargo-cgp-rustc-partial` | The state of a builder or an extractor, read from its type | [Extensible data](causes/data.md) |
-| `cargo-cgp-rustc-wiring-entries` | The entries of a wiring table, and what each maps its key to | [Recognizers](typed-resolution/recognizers.md#the-entries-of-a-table) |
+| `cargo-cgp-rustc-wiring-entries` | The entries of a wiring table, what each maps its key to, and which one a `type` statement wrote | [Recognizers](typed-resolution/recognizers.md#the-entries-of-a-table) |
 | `cargo-cgp-rustc-check-impls` | The impl that a check macro writes for an entry, found by the entry's place | [Check tables](reshapes/check-tables.md) |
 | `cargo-cgp-rustc-borrow-shape` | How a type is borrowed in place of a copy | [Fields](causes/fields.md#helps), [Getters](reshapes/getters.md) |
 | `cargo-cgp-rustc-wiring` | What the decisions on a missing entry ask of the compiler | [Missing wiring](causes/wiring.md) |

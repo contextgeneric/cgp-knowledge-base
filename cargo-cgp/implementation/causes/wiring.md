@@ -1,8 +1,8 @@
 # Missing wiring
 
-A context or a delegation table that lacks an entry is the cause, named by the component marker or
-by the whole path of the key. The fixtures cited here are under
-[`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
+A context or a delegation table that lacks an entry is the cause, named by the component marker,
+by the whole path of the key, or by the abstract type that the key binds. The fixtures cited here
+are under [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
 
@@ -50,6 +50,21 @@ and one in a table does not meet the bound, so the walk leaves it as an ordinary
   requirement, the bound is the provider's
   (`tests/ui/checks/unregistered-namespace-path/type_lookup_in_provider_bound.rs`).
 
+**The key of an abstract type gives the type.** The leaf names the type with the arguments of its
+key, as `Value<NameTag>`, and the trait with those that a path gives after the key, as
+`HasLabelType<u64>` (`tests/ui/checks/check-trait-failure/types/abstract_type_unbound.rs`,
+`tests/ui/checks/check-trait-failure/types/abstract_type_unbound_in_namespace.rs`). On a context,
+it does so only where the wiring can write the [`type` statement](#helps). Otherwise it names the
+key:
+
+- **A key without a short name,** as each one of `cgp` 0.8.0, and the key of `HasType`.
+- **A short name that the module of the wiring cannot import.**
+- **A path that a type starts,** as `@MyApp.Error`, since the statement would take `MyApp` for its
+  key.
+
+In a provider's table the leaf proposes nothing, so it names the type for every key with a short
+name (`tests/ui/checks/check-trait-failure/types/abstract_type_missing_in_bundle.rs`).
+
 **The causes are named without the compiler.** `cargo-cgp-wiring` builds each cause of this
 document. It asks its context for what it needs to know of the program, as [the compiler's
 context](../architecture.md#the-compilers-context) describes. Its own questions are how a path is
@@ -63,12 +78,22 @@ The leads read as follows:
 | Leaf | Code | Reads as |
 | --- | --- | --- |
 | Missing wiring, by marker or path | `CGP-E113` | `` missing wiring for `BarProviderComponent` on `App` `` |
+| Abstract type without an entry | `CGP-E113` | `` the abstract type `Error` of `HasErrorType` is not bound on `App` `` |
 | Missing dispatch entry | `CGP-E114` | `` missing entry for `Tagged<Bytes>` in provider `SinkHandlers` `` |
+| The same for an abstract type | `CGP-E114` | `` the abstract type `Scalar` of `HasScalarType` is not bound in provider `Types` `` |
 
 A missing redirect reads the same whether it came from a namespace or from `open`. Its key is the
 whole path rather than the flattened item name, and each `RedirectLookup` hop names its own table
 (`tests/ui/checks/unregistered-namespace-path/multi_redirect_missing.rs`,
 `tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs`).
+
+**Several abstract types share one headline,** as
+`` the abstract types `Scalar` and `Unit` are not bound on `TwoTypes` ``. Beside another
+component, each type is stated by its key, as
+`` missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `Loading` ``. The
+two kinds have that one sentence in common, and without it the headline would only count the
+causes. The `root cause:` lines still name the type
+(`tests/ui/checks/check-trait-failure/types/abstract_type_unbound.rs`).
 
 ## Helps
 
@@ -78,8 +103,24 @@ none, since its headline names the key and the table already:
 
 | Case | `help` |
 | --- | --- |
-| Missing wiring (`CGP-E113`) | `` wire `CredentialTypeProviderComponent` to a provider in the wiring of `App` `` |
+| Missing wiring (`CGP-E113`) | `` wire `ErrorRaiserComponent` to a provider in the wiring of `Loading` `` |
+| An abstract type | `` import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `App` `` |
 | A near miss | `` a similar key exists in the wiring of `App`: `@app.GreeterComponent` `` |
+
+**The `type` statement is one that the module of the wiring can write.** That module is the one of
+the context's first entry in the crate, or else of its type
+(`tests/ui/checks/check-trait-failure/types/abstract_type_unbound.rs`):
+
+- **In scope:** the help has no import, and writes the name that the module has for the key, also
+  a renamed one.
+- **The name of another item there:** the import would clash, so the statement has the whole path,
+  as
+  ``write `type crate::types::scalar_type_provider::Scalar = ..;` in the wiring of `NameTaken` ``.
+  This case follows each wrong import, such as `use std::fmt::Error;`.
+- **A redirected key:** the statement has the path, as `type @app.types.Unit = ..;`.
+- **Several types** share one help, with their imports in front. Two whose short names are equal
+  cannot both be imported, so the help asks to import them under different names, and to write a
+  statement for each type. No fixture shows this.
 
 **Only the entries of the context's own instance count,** for a near miss and for the statements
 below. An entry of `<T> Store<T>` is one of `Store<u8>`, and one of `Store<u16>` is not

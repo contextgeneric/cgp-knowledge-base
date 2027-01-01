@@ -14,6 +14,8 @@ rewrites the errors. The fixtures cited here are under
 | A key whose name without `Component` names one consumer | `CGP-E042` | A guessed key |
 | A key close to the name of a component | `CGP-E042` | A misspelled key |
 | A key that names a consumer trait | `CGP-E040` | The trait in place of its component |
+| The key of a `type` statement, when it does not resolve | `CGP-E041` or `CGP-E042` | An abstract type not in scope, or a misspelled one |
+| The key of a `type` statement that resolves | `CGP-E063` | Another type, another component, or a trait |
 | A value | `CGP-E043` | An undeclared provider, with a near miss among the component's providers |
 | A `#[cgp_impl]` header's provider | `CGP-E038` | A provider never declared; a value naming it is dropped as the consequence |
 | A provider header's trait name, whose trait is a provider trait | `CGP-E041` or `CGP-E070` | The derived component not in scope, or not in the module the header names, or private in its crate, or a derived name that is not the trait's component, or that lacks its lifetimes |
@@ -50,6 +52,8 @@ The other errors arrive at these times:
   takes it.
 - **A consumer trait as a key, as an `E0782`,** while the compiler lowers the impl's header. A
   `TyCtxt` is in scope then, so a stage recognizes it as it arrives.
+- **A wrong key in a `type` statement, as an `E0277`,** in the analysis, or as the `E0782` of a
+  trait. [A stage of its own](#a-wrong-key-in-a-type-statement) takes both.
 
 ## What stays of rustc's error
 
@@ -64,8 +68,10 @@ The plan gives each error one of these actions:
   whole segment, since a type inside a segment's arguments has no lowercase form to become a
   symbol.
 - **Dropped,** for a repeat and for a consequence. A repeat has the name and the span of an
-  earlier error, or is a type in a path that another path has reported. A consequence is a value
-  that names a provider which a `#[cgp_impl]` header fails to declare.
+  earlier error, or is a type in a path that another path has reported. The short name in a `type`
+  statement is no such repeat, and is reported in each statement, since each module needs an
+  import of its own. A consequence is a value that names a provider which a `#[cgp_impl]` header
+  fails to declare.
 - **Left as it is,** for a name that no rule explains, and for a diagnostic outside the entries
   and headers, repeats included.
 
@@ -106,6 +112,56 @@ span of its whole call, so a path is put together from its segments, which keep 
 (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_path_keys.rs`). A lowercase segment is
 a `Symbol`, and only its arguments have the span. Describing the key by its type would lower it,
 and the compiler would then report the other mistakes of the entry in the middle of the pass.
+
+## Keys of a `type` statement
+
+A [`type`
+statement](../../../cgp/reference/macros/delegate_components.md#binding-an-abstract-type-with-type)
+names a key by its [short name](../typed-resolution/recognizers.md#a-components-traits), so its
+errors speak of the abstract type. The macro writes the bound `TypeKey<Key>: Sized` on the impl,
+which no `:` entry has. The tool knows a statement by that bound, and its key by the place of the
+argument. In a path, the key is the first segment that is a type.
+
+### A short name that does not resolve
+
+**The plan looks among the short names before the components.** It lists the short name of each
+abstract type that the statement's module has in scope or can import, whatever the module of the
+key is called. Then it decides
+(`tests/ui/wiring/unresolved-wiring-name/type_statement_not_imported.rs`):
+
+- **One short name of that name** is `CGP-E041`, with the import as a fix.
+- **Several of that name** keep rustc's error, which lists the import of each.
+- **The closest name** is `CGP-E042`, by [the comparison of every near
+  miss](../causes/README.md#the-fix-helps). It is an edit under the conditions of [a misspelled
+  key](#fixes).
+- **None** leaves the name to the rules for components, so a full key reads as it does in a `:`
+  entry.
+
+A type of that name elsewhere in the program does not count here, as it does for a `:` entry. The
+statement can bind a key alone, so rustc's import of such a type would lead to the next error.
+
+### A wrong key in a `type` statement
+
+**`CGP-E063` is read from the bound that fails.** For a type, it is the `E0277` with the text that
+`IsTypeComponent` sets, and for a trait the `E0782`. The component of a consumer trait gets a
+sentence of its own (`tests/ui/wiring/unresolved-wiring-name/type_statement_other_type.rs`,
+`tests/ui/wiring/unresolved-wiring-name/type_statement_component.rs`,
+`tests/ui/wiring/unresolved-wiring-name/type_statement_trait.rs`).
+
+**Another `E0277` on the same key is dropped,** such as that of the check in
+`delegate_and_check_components!`, since the compiler always reports the bound
+(`tests/ui/wiring/unresolved-wiring-name/type_statement_wrong_key_checked.rs`). Only the message
+tells the two apart, because both stand on the key. One macro of the program can write several
+statements at one place. The error is then dropped only when each of them has a wrong key, since a
+right key can fail for a reason of its own. The stage comes before those of the check tables,
+which would take the error by its place, and before that of `CGP-E040`, whose `help` names the
+full key.
+
+**The `help` finds a key by the ending of its path.** It searches the program and its direct
+dependencies for the name that the statement has, in a module that `#[cgp_type]` names by default,
+as `error_type_provider`. The compiler is asked only about the items whose path fits. The short
+name of a provider trait with a name of its own is therefore not found
+(`tests/ui/wiring/unresolved-wiring-name/type_statement_user_type.rs`).
 
 ## What an entry leaves open
 
@@ -267,6 +323,8 @@ unchanged as a second part.
   names a public re-export or says that the key is inaccessible
   (`tests/ui/wiring/unresolved-wiring-name/component_in_private_module.rs`). `[CGP-E070]` keeps
   its headline there, and has no `help` unless the key is in scope.
+- **The short name of a key** has the path through its module, which no message
+  [shortens](../path-strips.md#what-a-strip-keeps-of-a-path).
 - **The key of an abstract type in the program** has the path beside its trait. `#[cgp_type]`
   declares the key in [a module of its
   own](../typed-resolution/recognizers.md#a-components-traits) and re-exports it there, and a path

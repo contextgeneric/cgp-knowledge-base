@@ -24,6 +24,7 @@ naming the trait off its `DefId`, so it stays exact when two components share a 
 | `[CGP-E003]` | A trait that is no consumer: a hand-written wrapper or a blanket trait | `` the trait `W` is not implemented for … `` |
 | `[CGP-E004]` | An `E0271` traced to a `HasField` projection, or to an owned read's `ValueGetter` projection | none: the cause is the headline |
 | `[CGP-E005]` | An `E0271` traced to any other associated type | none: the cause is the headline |
+| `[CGP-E006]` | An `E0277` whose only cause is [a bound that an abstract type asks for](../causes/bounds.md#leaves) | none: the cause is the headline |
 | `[CGP-E050]` | A call to an extensible-data operation | as `[CGP-E003]` |
 | `[CGP-E051]` | A call to a builder step | `` the builder step `S` cannot run on the builder of `X` with no field set `` |
 
@@ -43,12 +44,15 @@ class.
   entry use.
 - **Several causes of one kind on one owner** are stated together: fields missing from a struct
   (`` missing fields `first_name` and `last_name` on `Person` ``), wiring missing from a context,
-  entries missing from a table, data traits a type lacks, dispatched payloads that lack one trait,
-  or fieldless variants that lack one. A list longer than four names its first three and counts the
-  rest, while the note lists every cause
-  (`tests/ui/checks/check-trait-failure/fields/many_missing_fields.rs`). Causes that would name one
-  item twice, such as two variants that hold one payload type, are not stated together
-  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs`).
+  abstract types that a context or a table does not bind, entries missing from a table, data
+  traits a type lacks, dispatched payloads that lack one trait, or fieldless variants that lack
+  one. A list longer than four names its first three and counts the rest, while the note lists
+  every cause (`tests/ui/checks/check-trait-failure/fields/many_missing_fields.rs`). Causes that
+  would name one item twice, such as two variants that hold one payload type, are not stated
+  together
+  (`tests/ui/hidden/unsatisfied-dependency/auto_dispatch_shared_payload_missing_impl.rs`). An
+  abstract type beside another missing component is [stated by its
+  key](../causes/wiring.md#leads), so that the two share one sentence.
 - **Mixed causes** keep the class sentence with their count:
   `` [CGP-E001] the consumer trait `CanCalculateVolume` is not implemented for context `Shape`: 2 root causes ``.
 

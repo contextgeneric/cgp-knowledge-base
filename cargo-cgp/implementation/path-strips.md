@@ -27,6 +27,10 @@ These parts of a message stay as they are:
   extensible-data `help` that names a method's import, with
   `use cgp::core::field::impls::CanDowncastFields;`, keeps its path
   (`tests/ui/data/extensible-data/downcast_on_remainder.rs`).
+- **The path of an abstract type's short name,** such as
+  `cgp::core::error::error_type_provider::Error`. It names the key, and a bare `Error` would read
+  as the type. Only a `help` writes it, for the reader to copy
+  (`tests/ui/wiring/unresolved-wiring-name/type_statement_other_type.rs`).
 
 Identifiers are scanned by byte as ASCII, and every other character is copied whole, so text such
 as the `└─` of a rendered dependency tree is never split. A path with a letter outside ASCII, or
@@ -60,7 +64,7 @@ item that a `use` brings to the root does not start such a path. The module that
 writes for a key often comes to the root that way, with the glob that imports the key, and the key
 still reads bare (`tests/ui/checks/unregistered-namespace-path/qualified_prefix_path.rs`).
 
-**Two kinds of path always collapse:**
+**Two kinds of path always collapse,** apart from those of a short name:
 
 - **One rooted at the `cgp` crate,** since rustc qualifies a CGP name by the module that re-exports
   it, `cgp::prelude` or `cgp::macro_prelude`.

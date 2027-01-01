@@ -61,13 +61,18 @@ clue. Its `help:` puts a `where` clause into the entry, which does not compile.
 
 `cargo-cgp` names the mistake,
 ``[CGP-E060] the check of `AreaCalculatorComponent` on `App` names no parameters, so it checks the component at the unit parameters `()` ``.
-Its `help` has the parameters that the wired provider serves on this context. Without any to
-offer, the error is a `[CGP-E002]` over rustc's "expected `(_, _)`, found `()`" or "expected
-`Life<'_>`, found `()`".
+Its `help` has the parameters that the wired provider serves on this context. A provider that
+serves all parameters has none to offer, so a check of a component with two parameters or a
+lifetime has the message without a `help`. Two mistakes have a message of their own in place of
+this one. A provider such as `impl<T> Shower<Vec<T>>` does not serve `()`, and its message says
+what it serves. A component that the context does not wire lacks its entry. An `open` statement
+counts as wiring, so a check of `JoinerComponent` beside `open JoinerComponent;` alone shows the
+missing entry only once it names parameters.
 
 **Name the parameters that the context uses:** `AreaCalculatorComponent: Rectangle` in
 `check_components!`, and `#[check_params(Rectangle)]` on an entry of
-`delegate_and_check_components!`. For the key with a parameter, write `#[check_params(I)]`.
+`delegate_and_check_components!`. For the key with a parameter, write `#[check_params(I)]`. The
+attribute stands before a `type` statement too, as `#[check_params((u8, u16))] type Pair = u8;`.
 
 ## An entry that is no component
 

@@ -118,7 +118,8 @@ same mistake does. Beyond the leaves that class lists, these shapes are specific
 - **A `#[cgp_auto_dispatch]` call** whose enum has a payload without the trait:
   [`[CGP-E130]`](../checks/enum-dispatch.md#under-cgp_auto_dispatch), which names the variant.
 - **A provider's own method called through its path** (`Add::try_compute(&App, …)`), classed as a
-  `#[check_providers]` entry is: ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``.
+  `#[check_providers]` entry is:
+  ``[CGP-E002] the abstract type `Error` of `HasErrorType` is not bound on `App` ``.
 - **A hand-written `DelegateComponent` impl** without `IsProviderFor` beside it, which passes a check but fails every
   call: ``[CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl ``.
 - **A consumer method on an unbounded type parameter,** which is a missing bound rather than missing wiring:

@@ -87,8 +87,9 @@ The first stage only records the span of a variant that a derive rejected, for
    provider trait named in `#[uses]`:
    [a wrong component half](trait-misuse.md#a-wrong-component-half) and
    [an unresolved wiring name](wiring-names.md).
-2. An overflow that follows from an unresolved wiring name, then a consumer trait used as a wiring
-   key: [an unresolved wiring name](wiring-names.md).
+2. An overflow that follows from an unresolved wiring name, then a wrong key in a `type`
+   statement, then a consumer trait used as a wiring key: [an unresolved wiring
+   name](wiring-names.md).
 3. [A duplicate-key conflict](wiring-conflicts.md#duplicate-keys), then
    [an orphan-rule namespace registration](wiring-conflicts.md#orphan-registrations),
    then [an impl beside a `#[cgp_auto_dispatch]` blanket impl](dispatch-overlaps.md).
@@ -118,6 +119,9 @@ claim one diagnostic. The list has a comment on each:
 - **An undeclared trait comes before an unimported inner provider.** One macro of the program can
   write a call on the context and one on an inner provider at one place. Only the first stage reads
   which type the error is on.
+- **A wrong key in a `type` statement comes before a consumer trait as a key, and before the check
+  tables.** The one takes the same `E0782`, and its `help` names the full key. The others take
+  [the failed check of that key](wiring-names.md#a-wrong-key-in-a-type-statement) by its place.
 
 The first stage claims nothing and has to see every diagnostic, so it stays first. No other two
 stages are known to claim one diagnostic. A new stage can therefore go anywhere after the first,

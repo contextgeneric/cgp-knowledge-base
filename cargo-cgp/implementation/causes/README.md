@@ -22,7 +22,7 @@ their `help`s:
 | --- | --- | --- |
 | [Provider problems](providers.md) | `CGP-E115`, `CGP-E127`, `CGP-E128` | a wired type that does not provide the component, or a hand-written entry without `IsProviderFor` |
 | [Missing wiring](wiring.md) | `CGP-E113`, `CGP-E114` | an entry that a context or a table lacks |
-| [Unmet bounds](bounds.md) | `CGP-E116`, `CGP-E117`, `CGP-E129` | an ordinary bound, a bound that a type parameter lacks, or an associated type of another type |
+| [Unmet bounds](bounds.md) | `CGP-E116`, `CGP-E117`, `CGP-E129`, `CGP-E134` | an ordinary bound, a bound that an abstract type asks for or a type parameter lacks, or an associated type of another type |
 | [Fields](fields.md) | `CGP-E110` to `CGP-E112`, `CGP-E131` | a field that is absent, underived, of another type, or not `Copy` |
 | [Extensible data](data.md) | `CGP-E118` to `CGP-E126`, `CGP-E133` | a builder's or an extractor's state, and a missing data derive |
 | [Dispatched payloads](dispatch.md) | `CGP-E130` | a variant's payload that lacks the dispatched trait |
@@ -110,6 +110,7 @@ call a mismatch:
 | `ClassifyRemainingMismatch` | a mismatch on `HasField` whose tag names no field |
 | `ClassifyPayload` | a dispatched payload without the trait |
 | `ClassifySource` | a source error without an error kind |
+| `ClassifyAbstractTypeBound` | a bound of an abstract type, on the type that a context binds it to |
 | `ClassifyOrdinaryBound` | anything else |
 
 Some obligations fit two cases, so these places in the order are fixed:
@@ -125,6 +126,7 @@ Some obligations fit two cases, so these places in the order are fixed:
 - **A lookup in a table comes before one in a namespace.** CGP's `DelegateComponent` has the form of
   a namespace. A [dead-end](providers.md#leaves) is therefore dropped, and not passed on.
 - **A field that is not set comes before one that is missing.** The struct declares it.
+- **A bound of an abstract type comes before an ordinary one,** which takes every bound.
 - **A mismatch on a field comes to `ClassifyField` before `ClassifyRemainingMismatch`,** which words
   what the first declines. Its cause has the trait with its arguments, since the tag alone tells two
   such fields apart.
@@ -146,10 +148,11 @@ scaffolding fails.
 **A `help` appears only when its premise holds, because a fix that does not compile is worse than
 none.** A resolved block ends with a `help` for each fix, after the note. The fixes of one kind on
 one owner merge into one `help` with no cap: the fields one struct lacks, the derive it needs, the
-components one context does not wire, the entries one table lacks, the data derives one type needs,
-and the payloads of one enum that lack a dispatched trait. Every other fix is worded whole.
-`merge_helps` merges them in the order the causes are listed, for the per-block plan and for the
-emitter's coalesced block alike, so a merged block carries the same fixes.
+components one context does not wire, the abstract types it does not bind, the entries one table
+lacks, the data derives one type needs, and the payloads of one enum that lack a dispatched trait.
+Every other fix is worded whole. `merge_helps` merges them in the order the causes are listed, for
+the per-block plan and for the emitter's coalesced block alike, so a merged block carries the same
+fixes.
 
 These premises hold in every domain:
 
@@ -188,13 +191,15 @@ extractor's state names the variants to handle. An ordinary bound, apart from a 
 and a provider for other arguments have no single entry to name.
 
 **A cause that shares a `help` names the group itself.** It gives the group's kind and owner, the
-item it adds, and the function that words the whole group. `merge_helps` then joins equal groups and
-lists no kinds of its own. A cause can also say that its part of a group cannot be written, and the
-group then has no `help`, since one with the other parts alone would pass for the whole fix. A
-headline that states several causes together works the same way, over the groups that
-`CanGroupCause` gives. A cause's `help` and its headline can therefore group differently: a missing
-field always shares its headline, but shares a `help` only when adding the field is confirmed to fix
-the cause.
+item it adds, and the function that words the whole group. `merge_helps` then joins equal groups
+and lists no kinds of its own. A cause can also say that its part of a group cannot be written,
+and the group then has no `help`, since one with the other parts alone would pass for the whole
+fix. A headline that states several causes together works the same way, over the groups that
+`CanGroupCause` gives. There a cause can have several groups, from the narrowest to the widest,
+and the headline takes the first one that all of its causes have. [An abstract type without an
+entry](wiring.md#leads) needs this. A cause's `help` and its headline can therefore group
+differently: a missing field always shares its headline, but shares a `help` only when adding the
+field is confirmed to fix the cause.
 
 Several `help`s read a fact from the hop above the leaf, such as those of
 [a type that is not a provider](providers.md#helps), [a `UseDyn` field's value](bounds.md#helps),

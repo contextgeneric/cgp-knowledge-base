@@ -96,6 +96,21 @@ keep the walk going:
   bound as the leaf
   (`tests/ui/checks/check-trait-failure/fields/implicit_clone_field_not_clone.rs`).
 
+**A read that an abstract type explains is no cause.** A function can read a field as an abstract
+type, as `#[implicit] scalar: Scalar`. When that type of the same context lacks the `Copy` that
+[its trait asks for](bounds.md#leaves), the read fails too, and its `help` to clone the field
+would leave the error in place. The read therefore goes, and the cause in the type stays
+(`tests/ui/checks/check-trait-failure/types/abstract_type_misses_copy_of_field.rs`).
+`without_explained_reads` decides this over the causes of a whole failure, and compares the type's
+name, its trait, and the context. The leaf takes the type that the field is read as from the impl
+that asks for the read. These reads stay:
+
+- **A field that is read as a plain type,** such as a `String`, also where another function reads
+  it as the abstract type.
+- **A field that holds the abstract type inside another one,** as `Option<Scalar>`.
+- **A type whose `Copy` only the provider asks for,** whose advice [then
+  fails](../../issues/usability.md#wired-providers).
+
 A field of another type fails instead on the `Value` projection of that `ValueGetter`, or of
 `CloneField<UseContext>`'s for `#[implicit(CloneField)]`. The leaf reads it as a `HasField`
 projection's: the field type mismatch, `[CGP-E112]` under `[CGP-E004]`

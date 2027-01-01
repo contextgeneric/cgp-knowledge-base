@@ -124,6 +124,10 @@ merges: an absent field is its own fix, so a struct missing several keeps severa
 fieldless struct's derive, which emits no impls, reads as absent fields. Fields on different structs
 stay apart, and a lone underived field keeps its single-field wording.
 
+[The read of a field that the cause in an abstract type explains](causes/fields.md#leaves) is the
+one cause that goes with its paths. Each message leaves it out, that of one failure and that of a
+merged block alike, so neither its heading nor its tree has the read.
+
 ## Roots and rendering
 
 **A path head is a top-level root only if it is no node's child,** and subsumption follows from that

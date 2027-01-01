@@ -4,10 +4,10 @@ A name in the wiring is not what its position takes. A `delegate_components!` en
 something that does not exist where the wiring is written (a component not in scope, a key guessed
 from a trait's name or misspelled, a provider never declared, a type in an `@`-path never
 declared), or a consumer trait where a component belongs. A `type` statement names something else
-than the key of an abstract type. A provider header derives a component that is not in scope
-there. The compiler reports the name itself (`E0425` "cannot find type", `E0782` "expected a type,
-found a trait", or `E0277` "is not the key of an abstract type"), with suggestions that do not fit
-wiring.
+than the key of an abstract type, or a short name that is not in scope. A provider header derives
+a component that is not in scope there. The compiler reports the name itself (`E0425` "cannot find
+type", `E0782` "expected a type, found a trait", or `E0277` "is not the key of an abstract type"),
+with suggestions that do not fit wiring.
 
 ## What triggers it
 
@@ -112,7 +112,8 @@ The name resolves, to a type that is no key. The key of another component, as
 `type GreeterComponent = GreetHello;`, fails in the same way, and a trait of that name, such as
 `std::error::Error`, as [a consumer trait](#a-consumer-trait-as-a-key) does. The macro adds a
 bound that requires [`IsTypeComponent`](../../reference/traits/is_type_component.md) of the key,
-so the mistake is found here and not at a use of the abstract type.
+so the mistake is found here and not at a use of the abstract type. A short name that is not
+imported, or misspelled, names nothing, as any other key.
 
 ### A provider that is never declared
 
@@ -232,8 +233,9 @@ diagnostic names it. Each shape adds suggestions of its own:
   and a `help:` lists some keys. For a trait, it is the `E0782` above, with the proposal of `dyn`,
   and for a short name that is not in scope the `E0425`. rustc then proposes the import for a key
   of the same crate, and not for one of `cgp`. Later uses of the abstract type fail too, since the
-  context still lacks it. Under `delegate_and_check_components!`, the check adds an unmet
-  `IsProviderFor` at the key.
+  context still lacks it. For a name that is not in scope, rustc also offers each other type of
+  that name, and it edits a misspelled short name to the similar one where that is in scope. Under
+  `delegate_and_check_components!`, the check adds an unmet `IsProviderFor` at the key.
 - **A type in an `@`-path:** the same `E0425`, reported at each use of the path, so the redirect
   and the key above each report it. The first gets a `help:` to add a type parameter to the entry's
   key (`GreeterComponent<Missing> => …`), which no wiring entry can take, and a similarly named
@@ -288,7 +290,9 @@ catalog](../../../cargo-cgp/error-code.md):
   of a component without its key. The code then reads
   ``the component `SealerComponent` is private in `library` ``, for a header, a key, and a segment
   of an `@`-path, with a `help` that asks that crate to export the key. A header reads so also
-  when a type of the program has the name that it derives.
+  when a type of the program has the name that it derives. In a `type` statement, the message
+  reads ``the abstract type `Scalar` is not in scope``, with `help: import the abstract type` and
+  the `use` line of its short name.
 - **`[CGP-E070]`** for a provider header that derives another component's name:
   ``the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaComponent` ``,
   and ``help: name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]` ``. A
@@ -311,7 +315,23 @@ catalog](../../../cargo-cgp/error-code.md):
   ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. A
   misspelled key has the same message, with `help: a component with a similar name exists` and the
   edit that writes the name, or the name in the `help` where the component is not in scope, a
-  macro of the program writes the key, or the same table has the right key already.
+  macro of the program writes the key, or the same table has the right key already. A misspelled
+  short name reads ``the name `Scaler` in a `type` statement names no abstract type``, with
+  `help: an abstract type with a similar name exists` under the same rules.
+- **`[CGP-E063]`** for a `type` statement on another key, which says what the statement names:
+  - **Another type:**
+    `` `std::fmt::Error` is not the key of an abstract type, but a `type` statement binds one ``.
+  - **Another component:**
+    `` `GreeterComponent` is the component of `CanGreet`, which is not an abstract type ``.
+  - **A trait:**
+    `` `Error` is a trait, but a `type` statement binds the key of an abstract type ``.
+
+  The `help` has the key with that short name,
+  ``name the key of `HasErrorType` instead: `cgp::core::error::error_type_provider::Error` ``, or
+  each of several keys with its trait. It is left out for a type whose module has another name, as
+  with `#[cgp_type { provider: ProvideScalar }]`. The further errors on the same key are dropped,
+  unless a macro of the program writes a statement with a right key at the same place. A later use
+  of the abstract type keeps its `[CGP-E113]`, since the context still lacks the type.
 - **`[CGP-E043]`** for an undeclared provider in a value:
   ``the provider `GreetHi` wired for `GreeterComponent` is not declared``, with a `help` only when a
   provider of that component has a similar name, and rustc's suggestion of a trait dropped. The key
@@ -336,15 +356,15 @@ parameters. A component that the context also wires by another entry keeps its o
 be a cycle of its own. So does one whose name the tool does not find in the entry.
 
 A name reported twice at one span prints once, and so does a type of one name reported at several
-places in `@`-paths, also where two modules lack one import. Some names keep `rustc`'s error by
-design, since its text already leads to the fix:
+places in `@`-paths, also where two modules lack one import. A short name in a `type` statement is
+reported in each statement. Some names keep `rustc`'s error by design, since its text already
+leads to the fix:
 
 - **A name declared elsewhere but not imported,** such as a provider that some module of the crate,
   or a public module of a dependency, declares. The fix is `rustc`'s suggestion to import it, when
   it gives one
   ([`names_not_imported`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/names_not_imported.rs)).
-- **A type that is no key, in a `type` statement.** The error marks the name and gives its full
-  path.
+- **A short name that two abstract types have.** `rustc` lists the import of each.
 - **A name written by a path,** such as `parts::GreeterComponet`. `rustc` names the module that
   lacks it, and the similar name there.
 - **A component of the program in a private module or in the body of a function.** No import of its
@@ -363,9 +383,9 @@ Name what the position takes, in scope:
   where the table is written when it lives elsewhere, as in
   `use cgp::core::error::ErrorTypeProviderComponent;`.
 - **The key of a `type` statement:** the short name from the module that `#[cgp_type]` writes, as
-  `use cgp::core::error::error_type_provider::Error;`. When another type has the name in that
-  module, name the key by its path, `type error_type_provider::Error = String;`, or by its full
-  name. For a component that is no abstract type, write an entry with `:`.
+  `use cgp::core::error::error_type_provider::Error;`. When another type has the name in the
+  module of the wiring, name the key by its path, `type error_type_provider::Error = String;`, or
+  by its full name. For a component that is no abstract type, write an entry with `:`.
 - **A value:** a declared provider, written with `#[cgp_impl(new GreetHello)]` or declared as its
   own struct, spelled as declared.
 - **A provider header:** the component's key imported beside its provider trait, the trait named by

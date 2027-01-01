@@ -104,12 +104,16 @@ nested lookup bound. So only a check reveals which path is empty.
 `[CGP-E101]` consumer hop, a `[CGP-E103]` redirect hop naming the path, then the leaf. The path reads in its surface
 `@` notation throughout.
 
-The shape scales with how the redirect fails. A deep prefix renders its whole path
-(`@app.finance.types.QuantityTypeProviderComponent`), a chain of redirects prints one `[CGP-E103]` hop per link
-(`@start.GreeterComponent`, `@middle`, `@end`), and an `open` dispatch missing a key names the type in the path
-(`@ItemEncoderComponent.Vec<u8>`). A path missing from an aggregate provider, which `open`s the component in its own
-table or joins the namespace itself, ends on the `[CGP-E114]` leaf instead,
-`` missing entry for `@ComputerComponent.Sink.Digest` in provider `ByteSink` ``, and the hop above reads `` in `ByteSink` ``.
+The shape scales with how the redirect fails. A deep prefix renders its whole path, as in the hop
+``redirect lookup to `@app.finance.types.QuantityTypeProviderComponent` in `App` ``, a chain of
+redirects prints one `[CGP-E103]` hop per link (`@start.GreeterComponent`, `@middle`, `@end`), and
+an `open` dispatch missing a key names the type in the path (`@ItemEncoderComponent.Vec<u8>`). For
+an abstract type, the headline and the leaf name [the type and its
+trait](check-trait-failure.md#unbound-abstract-type), the redirect hop has the path, and the
+`help` writes `type @app.types.Unit = ..;`. A path missing from an aggregate provider, which
+`open`s the component in its own table or joins the namespace itself, ends on the `[CGP-E114]`
+leaf instead, `` missing entry for `@ComputerComponent.Sink.Digest` in provider `ByteSink` ``, and
+the hop above reads `` in `ByteSink` ``.
 
 The table of an aggregate provider can also take its entries from a `for` loop over registered
 types. A type that nothing registers then reads as such a missing entry,

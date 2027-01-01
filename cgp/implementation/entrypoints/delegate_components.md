@@ -133,7 +133,9 @@ to the whole call. Two more places settle that:
 - **`UseType` stands on the `=`.** An unsized type is therefore marked there. The span is set when
   the value is built, because a namespace does not read `delegate_span`.
 
-No fixture holds these two places yet.
+The fixture `type_statement_other_type`, under `tests/ui/wiring/unresolved-wiring-name/` of
+`cargo-cgp`, holds the first place, for a plain key, in a list, and in a path. No fixture holds
+the second.
 
 The fixtures of `cargo-cgp` hold the line and column of each error, so a change of a place shows
 there: `duplicate_key_same_block`, `delegate_duplicate_path_key`, and `duplicate_open_key` under

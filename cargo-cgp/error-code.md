@@ -124,6 +124,22 @@ block takes no new code.
 - **More:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md), and
   [the unmet bounds](implementation/causes/bounds.md) for how the tool decides.
 
+### `CGP-E006`: abstract type bound to a type without its bound
+
+- **Message:**
+  `` [CGP-E006] the abstract type `<assoc>` of `<Trait>` is bound to `<type>` on `<Context>`, but it requires `<Bound>` ``.
+  Where the type is the component's own key, it reads
+  `` … is bound to its own key `<Marker>` on `<Context>` … ``.
+- **Means:** the trait declares the type with a bound, as `type Scalar: Copy;`, and the type that
+  the context chose does not meet it. `type Scalar = Scalar;` binds the type to its own key, since
+  both names are the short name. `type Error = UseType<String>;` binds it to `UseType<String>`.
+- **Fix:** choose a type that meets the bound, or implement the bound for the type. In a `type`
+  statement, write the type alone, and by its path where it has the name of the abstract type, as
+  `type Scalar = units::Scalar;`.
+- **More:** [an abstract type without its
+  bound](../cgp/errors/checks/check-trait-failure.md#abstract-type-without-its-bound), and [the
+  unmet bounds](implementation/causes/bounds.md) for how the tool decides.
+
 ### `CGP-E010`: duplicate wiring
 
 - **Message:** `` [CGP-E010] conflicting wiring: `<Context>` wires <key> twice ``. The key reads as
@@ -248,8 +264,9 @@ block takes no new code.
   `` [CGP-E019] the entry for `<key>` in the wiring of `<Context>` binds `<T>`, but its key does not use it ``,
   or `` … in the namespace `<Namespace>` … ``. Several parameters read
   `` binds `T` and `U`, but its key does not use them ``.
-- **Means:** an entry can declare generic parameters, as `<T> Key<T>: Provider<T>`, but the lookup
-  knows only what the key holds. A lifetime counts only where the value of the entry uses it.
+- **Means:** an entry can declare generic parameters, as `<T> Key<T>: Provider<T>`, and so can a
+  `type` statement, as `type <T> Scalar = Vec<T>;`. The lookup knows only what the key holds. A
+  lifetime counts only where the value of the entry uses it.
 - **Fix:** write a concrete type, value, or lifetime where the entry uses the parameter, and remove
   the parameter. Or use it in the key.
 - **More:** [unconstrained generic](../cgp/errors/wiring/unconstrained-generic.md), and
@@ -457,25 +474,30 @@ block takes no new code.
 ### `CGP-E041`: component not in scope
 
 - **Message:** `` [CGP-E041] the component `<Component>` is not in scope ``. At a provider header
-  that names its trait by a path, it reads `` … is not in module `<module>` ``. For a component that
-  its crate does not export, it reads `` … is private in `<crate>` ``.
-- **Means:** the component exists, but not under that name at that place. A wiring key names it, or
-  the header of a provider does without showing it: `#[cgp_impl]` and `#[cgp_provider]` derive
+  that names its trait by a path, it reads `` … is not in module `<module>` ``. For a component
+  that its crate does not export, it reads `` … is private in `<crate>` ``. In a `type` statement,
+  it reads `` [CGP-E041] the abstract type `<Type>` is not in scope ``.
+- **Means:** the component exists, but not under that name at that place. A wiring key names it,
+  or the header of a provider does without showing it: `#[cgp_impl]` and `#[cgp_provider]` derive
   `GreeterComponent` from `impl Greeter`, and `crate::facade::GreeterComponent` from
-  `impl crate::facade::Greeter`.
-- **Fix:** import the component beside its trait. An editor offers the import as a fix. For a header
-  with a path, name the trait through the module that defines its component, or export the component
-  from the module in the path. A private component has to be exported by its own crate.
+  `impl crate::facade::Greeter`. A `type` statement names the component by [a short
+  name](../cgp/reference/macros/cgp_type.md#the-key-and-its-short-name).
+- **Fix:** import the component beside its trait, or the short name from the module that the
+  message names. An editor offers the import as a fix. For a header with a path, name the trait
+  through the module that defines its component, or export the component from the module in the
+  path. A private component has to be exported by its own crate.
 - **More:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md), and
   [the wiring names](implementation/reshapes/wiring-names.md) for how the tool decides.
 
 ### `CGP-E042`: wiring key names no component
 
-- **Message:** `` [CGP-E042] the wiring key `<Key>` names no component ``.
+- **Message:** `` [CGP-E042] the wiring key `<Key>` names no component ``. In a `type` statement,
+  it reads `` [CGP-E042] the name `<Name>` in a `type` statement names no abstract type ``.
 - **Means:** the key was guessed from the consumer trait, as `HasScalarTypeComponent` for
-  `ScalarTypeProviderComponent`, or it misspells a component.
-- **Fix:** write the component that the `help` names, or remove the entry when the table already
-  has one for that component. A component is named after its provider trait.
+  `ScalarTypeProviderComponent`, or it misspells a component or an abstract type.
+- **Fix:** write the name that the `help` gives, and import it where it is not in scope. Remove
+  the entry when the table already has one for that component. A component is named after its
+  provider trait.
 - **More:** [unresolved wiring name](../cgp/errors/wiring/unresolved-wiring-name.md), and
   [the wiring names](implementation/reshapes/wiring-names.md) for how the tool decides.
 
@@ -529,11 +551,13 @@ block takes no new code.
 
 - **Message:**
   `` [CGP-E060] the check of `<entry>` on `<Context>` names no parameters, so it checks the component at the unit parameters `()` ``.
-- **Means:** the component takes parameters, its own or those of its key, and the entry gives none.
-  The check then asks for the component at `()`, which the provider need not serve.
+- **Means:** the component takes parameters, its own or those of its key, and the entry gives
+  none. The check then asks for the component at `()`, which the provider need not serve. None
+  serves it for a component with two parameters or a lifetime.
 - **Fix:** name the parameters that the context uses: `` `<entry>: <P>` `` in `check_components!`,
   and `#[check_params(<P>)]` in `delegate_and_check_components!`. A lifetime is written as
-  `Life<'a>`.
+  `Life<'a>`. Without a `help`, the tool knows no particular parameters, so take those at which
+  the program uses the component.
 - **More:**
   [a check that names no parameters](../cgp/errors/checks/check-tables.md#an-entry-without-parameters),
   and [the check tables](implementation/reshapes/check-tables.md) for how the tool decides.
@@ -547,6 +571,28 @@ block takes no new code.
 - **More:**
   [a check that names no component](../cgp/errors/checks/check-tables.md#an-entry-that-is-no-component),
   and [the check tables](implementation/reshapes/check-tables.md) for how the tool decides.
+
+### `CGP-E063`: `type` statement on another key
+
+- **Message:** three forms, by what the statement names:
+  - **A type:**
+    `` [CGP-E063] `<Type>` is not the key of an abstract type, but a `type` statement binds one ``.
+  - **The key of a component that is no abstract type:**
+    `` [CGP-E063] `<Component>` is the component of `<Consumer>`, which is not an abstract type ``.
+  - **A trait:**
+    `` [CGP-E063] `<Trait>` is a trait, but a `type` statement binds the key of an abstract type ``.
+- **Means:** a [`type`
+  statement](../cgp/reference/macros/delegate_components.md#binding-an-abstract-type-with-type)
+  binds an abstract type, and the name on its left side stands for something else. Another type of
+  that name is often in scope, as `std::fmt::Error` for `type Error = AppError;`.
+- **Fix:** import the short name that the `help` gives, or write its path in the statement, as
+  `type error_type_provider::Error = AppError;`. For a component that is no abstract type, write
+  an entry with `:`. Without a `help`, no abstract type has that name in a module with the name
+  that `#[cgp_type]` chooses, so look up the trait of the type.
+- **More:** [a `type` statement for another
+  key](../cgp/errors/wiring/unresolved-wiring-name.md#a-type-statement-for-another-key), and [the
+  wiring names](implementation/reshapes/wiring-names.md#a-wrong-key-in-a-type-statement) for how
+  the tool decides.
 
 ### `CGP-E070`: derived component names no component
 
@@ -733,8 +779,14 @@ entry has the fix.
 
 ### `CGP-E113`: missing delegate entry
 
-- **Message:** `` missing wiring for `<key>` on `<Context>` ``. The key is a component, or the whole
-  path that the lookup reads.
+- **Message:** `` missing wiring for `<key>` on `<Context>` ``. The key is a component, or the
+  whole path that the lookup reads.
+  - **An abstract type:**
+    `` the abstract type `<assoc>` of `<Trait>` is not bound on `<Context>` ``, or
+    `` the abstract types `<A>` and `<B>` are not bound on `<Context>` `` in a headline.
+  - **Beside another missing component:** the headline has the key of the type, as
+    `` missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `<Context>` ``,
+    and the root cause names the type.
 - **Means:** the context wires no provider for the component, or its entries stand where the lookup
   does not reach them.
 - **Fix:** wire the key to a provider. When the context has entries for the component already,
@@ -743,6 +795,9 @@ entry has the fix.
   a generic one, as in `@ComputerComponent.<Code> Code.Shape`, where no other entry overlaps it. A
   path that ends in `Nil` belongs to a variant without fields, and `Nil` is in
   `cgp::core::field::types`.
+- **For an abstract type:** choose the type with `type Scalar = f64;`, after an import of its
+  short name, or with the path of a namespace, as `type @app.types.Unit = u8;`. Where two types
+  have one short name, import each under a name of its own.
 - **Providers for `cgp`'s own calls:** these components are easy to miss, since a macro makes the
   call:
   - **`ErrorRaiserWithContextComponent` and `ErrorWrapperWithContextComponent`:**
@@ -758,13 +813,15 @@ entry has the fix.
 
 ### `CGP-E114`: missing dispatch entry
 
-- **Message:** `` missing entry for `<key>` in provider `<T>` ``.
+- **Message:** `` missing entry for `<key>` in provider `<T>` ``. For an abstract type it reads
+  `` the abstract type `<assoc>` of `<Trait>` is not bound in provider `<T>` ``.
 - **Means:** a table other than the context's lacks the entry: an [aggregate
   provider](../cgp/concepts/aggregate-providers.md), a table that a `->` entry forwards to, or one
   that `UseDelegate` dispatches through. A `for` loop over registered types gives that table no
   entry for a type that nothing registers. In a pipeline, the key is often the output of the stage
   before, which no later stage handles.
-- **Fix:** add the entry to that table, or give the stage a type that the table covers.
+- **Fix:** add the entry to that table, which for an abstract type is a `type` statement. Or give
+  the stage a type that the table covers.
 - **More:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md), and
   [the missing wiring](implementation/causes/wiring.md).
 
@@ -778,6 +835,8 @@ entry has the fix.
   the program confirms it:
   - **A provider of another component:** wire it under its own key.
   - **A provider that needs an adapter,** such as `WithProvider<…>`: wire the adapter around it.
+  - **A type under the key of an abstract type,** as `ScalarTypeProviderComponent: f64`: write
+    `type Scalar = f64;` in place of the entry, or wire `UseType<f64>`.
   - **`UseField` for a getter with several methods:** wire `UseFields`.
   - **`UseDelegate` for a component without `#[derive_delegate]`:** dispatch with `open`.
   - **`UseDispatch` or `UseDyn`:** add `#[derive_dispatch]` or `#[derive_dyn]` to the component.
@@ -969,6 +1028,12 @@ variant, so make every other variant give that one.
   `to_optional`.
 - **More:** [extensible data](../cgp/errors/data/extensible-data.md), and
   [the data causes](implementation/causes/data.md).
+
+### `CGP-E134`: bound of an abstract type
+
+This is the cause behind [`CGP-E006`](#cgp-e006-abstract-type-bound-to-a-type-without-its-bound),
+in the same words. That entry has the fix. In a call, and beside other causes, the headline has
+the code of the trait that fails, as `[CGP-E003]`.
 
 ## Uncoded rewrites
 

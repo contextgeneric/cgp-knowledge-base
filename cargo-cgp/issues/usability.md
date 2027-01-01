@@ -91,6 +91,10 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   turn. It names no cause, and rustc's error stays, whose notes name the bound. A bound on any other
   key gets the `[CGP-E114]`
   (`tests/ui/checks/check-trait-failure/missing-wiring/provider_asks_for_its_own_component.rs`).
+- **The advice to clone a field whose type the provider itself asks to be `Copy`:** the abstract
+  type has no bound, the provider asks for `where Scalar: Copy` and reads a field as `Scalar`, and
+  the context binds the type to `String`. The `[CGP-E131]` proposes `#[implicit(CloneField)]`,
+  which leaves the provider's own bound unmet. No fixture shows it.
 - **A matcher where a handler or an enum belongs:** a value matcher wired as a `Handler` names its
   expansion, `MatchWithHandlers<Product![ExtractFieldAndHandle<…>, …]>`, as the type that is not a
   provider, and one applied to a struct names bounds on the internal `HasFieldHandlers` traits.
@@ -360,21 +364,24 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   wiring entry.
 - **A name in a place that the tool does not read:** a type nested in a value's generic arguments,
   as `UseDelegate<Missing>`
-  (`tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`), a type in a tuple of
-  an `@`-path (`tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs`), an entry of
-  `cgp_namespace!` (`tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs`), and
-  an undeclared provider with arguments, under a header that names its context, or under
-  `#[cgp_provider]` (`tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`)
-  keep rustc's `E0425`. So does an entry of `check_components!`. Its suggestion is right for a
-  misspelled key there. For a key that a dependency keeps private, rustc says only that the name is
-  not found, and can suggest another component of a similar name. No fixture shows this.
+  (`tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`), a type in a tuple
+  of an `@`-path (`tests/ui/wiring/unresolved-wiring-name/path_segment_shapes.rs`), an entry or a
+  `type` statement of `cgp_namespace!`
+  (`tests/ui/wiring/unresolved-wiring-name/namespace_names_not_declared.rs`), the key of a
+  statement with arguments, as `type Value<NameTag> = String;`, and an undeclared provider with
+  arguments, under a header that names its context, or under `#[cgp_provider]`
+  (`tests/ui/wiring/unresolved-wiring-name/provider_not_declared_other_shapes.rs`) keep rustc's
+  `E0425`. So does an entry of `check_components!`. Its suggestion is right for a misspelled key
+  there. For a key that a dependency keeps private, rustc says only that the name is not found,
+  and can suggest another component of a similar name. No fixture shows this.
 - **A misspelled provider under a path:** for `@app.GreeterComponent: GreetHelo` and
   `@ShowerComponent.u8: ShowAnny`, the `[CGP-E043]` has no `help`, since the tool looks for a
   similar provider only under a component's own key. rustc's suggestion of the similar struct,
   which is right, is dropped with the rest of its text. No fixture shows it.
 - **A component that two modules lack in a path:** each module needs its own import, and only the
   first is reported, since a type of one name in the paths is reported once. The second shows once
-  the first is fixed. A key is reported in each module. No fixture shows it.
+  the first is fixed. A key is reported in each module, and so is the short name in a `type`
+  statement. No fixture shows it.
 - **One misspelled component in a key and in a path:** in
   `open GreeterComponet; @GreeterComponet.u8: Hello`, the first name gets a `[CGP-E042]`, and the
   second a `[CGP-E044]` on an undeclared type. No fixture shows it.
@@ -384,6 +391,9 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). It is also
   offered where a struct of the module hides the component behind a glob, or where only the body
   of a function declares it. No fixture shows these two.
+- **A wrong key that a macro of the program joins from two places,** as `type wrong::$key = T;`:
+  the caret covers a part of the key alone, so the tool does not find the statement, and rustc's
+  text on the marker trait stays. No fixture shows it.
 - **A key guessed from a consumer trait, beside the right key:** in
   `GreeterComponent: GreetHello, CanGreetComponent: GreetHello`, the `help` on the second key says
   to name `GreeterComponent` instead, which wires the component twice and gives a `[CGP-E010]`. The
@@ -399,17 +409,19 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   names the provider of the unresolved entry and a type error
   (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`). With an
   entry for the component, the [cause is hidden](hidden-root-cause.md#open-cases).
-- **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows from
-  an entry, for each type that the entry is for. Where another entry, or a joined namespace, can
-  wire the component for one of these types, it keeps the overflow on each instance. It does not
-  tell the types apart, so an overflow on `Shop<u8>` stays beside an entry of `Shop<u32>`
+- **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows
+  from an entry, for each type that the entry is for. Where another entry, or a joined namespace,
+  can wire the component for one of these types, it keeps the overflow on each instance. It does
+  not tell the types apart, so an overflow on `Shop<u8>` stays beside an entry of `Shop<u32>`
   (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). An overflow
   also stays after a key or a provider that the entry names through a module, as
   `parts::GreetHallo`, and after a type inside a provider's arguments
-  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`). An entry keyed by a type
-  or by an `@`-path records no component, so a call through it keeps its overflow too
-  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`). So does a call after
-  a misspelled `use` of the key, which rustc reports at the import. No fixture shows that one.
+  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`). An entry keyed by a
+  type or by an `@`-path records no component, so a call through it keeps its overflow too
+  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`). So does a call
+  after a misspelled `use` of the key, which rustc reports at the import. A call that uses an
+  abstract type whose key is misspelled, as `type Scaler = f64;`, leaves two overflows that name
+  no key, such as one on `<App as HasScalarType>::Scalar == f64`. No fixture shows these two.
 - **A cycle hidden by an undeclared provider:** a context wires one component twice, once with a
   provider that is not declared, and the other entry leads back to itself. The tool drops the
   overflow as the consequence of the first entry, so the cycle shows only once the entries no longer

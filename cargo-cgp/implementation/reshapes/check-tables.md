@@ -147,9 +147,20 @@ Each stays only when `CanUseComponent` holds for it in the environment of the ch
 counts too: a provider for `'static` alone gives `Life<'static>`, and one for every lifetime gives
 nothing (`tests/ui/checks/check-tables/check_at_a_lifetime_parameter.rs`).
 
-**Without any to offer, the decision declines,** since the parameters are then not known to be
-what the entry lacks. The error of a provider that is generic over a parameter therefore stays
-with the resolver (`tests/ui/checks/check-tables/check_without_a_parameter_to_offer.rs`).
+**Without any to offer, two facts decide,** and the message then has no `help`
+(`tests/ui/checks/check-tables/two_parameters_checked_without_any.rs`). The unit type cannot be
+the component's parameters, and the context has an entry for the component. The first fact is read
+from the `IsProviderFor` supertrait of the provider trait. Two or more parameters are a tuple, a
+lifetime is a `Life`, and a key such as `KeyedComponent<u8>` fixes its parameter.
+
+In every other case the decision declines, since the parameters are not known to be what the entry
+lacks:
+
+- **One type parameter** can be `()`, so the check is a real one. A provider that is generic over
+  it, or a type without its bound, keeps its own cause
+  (`tests/ui/checks/check-tables/check_without_a_parameter_to_offer.rs`).
+- **A component without an entry** has the missing wiring as its cause. An `open` statement and
+  the path of a joined namespace count as an entry, also where nothing is wired at the path.
 
 **The context comes from the message** where one macro of the program writes the tables of several
 contexts. The first check at the key can then be one that passes
