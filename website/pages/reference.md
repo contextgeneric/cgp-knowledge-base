@@ -24,7 +24,7 @@ when a page is added or split.
 | Directory | Construct pages |
 | --- | ---: |
 | `components/` | 4 |
-| `functions/` | 2 |
+| `functions/` | 5 |
 | `dependencies/` | 5 |
 | `fields/` | 16 |
 | `abstract-types/` | 5 |
@@ -40,9 +40,9 @@ when a page is added or split.
 | `type-level/` | 14 |
 
 - **The sidebar's order** is the order of the table.
-- **`runtime-choice/`, `error-handling/`, and `logging/` have the form of the guide,** and are the
-  examples for the other groups. The code of a group page is in `tests/reference/`, in a file with
-  the name of the group, such as `runtime_choice.rs`.
+- **`functions/`, `runtime-choice/`, `error-handling/`, and `logging/` have the form of the guide,**
+  and are the examples for the other groups. The code of a group page is in `tests/reference/`, in a
+  file with the name of the group, such as `runtime_choice.rs`.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
   the providers show only the wiring and the changed output. `serve` does the same in `logging/`,
   where the test function `printed` reads the lines of `tracing` from a run.
@@ -125,9 +125,9 @@ moves.
 
 ## What is owed
 
-- **The pages have the form of v0.8.0,** apart from those in `runtime-choice/`, `error-handling/`,
-  and `logging/`. Each explains its construct in six sections, often with a long overview before the
-  code, and repeats what its neighbours say. The guide asks for 15 [group
+- **The pages have the form of v0.8.0,** apart from those in `functions/`, `runtime-choice/`,
+  `error-handling/`, and `logging/`. Each explains its construct in six sections, often with a long
+  overview before the code, and repeats what its neighbours say. The guide asks for 15 [group
   pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
   pages](../writing-guides/reference.md#the-construct-page). Each other group has only a first page
   that lists its constructs, apart from `handlers/monads/`, which has the earlier overview of the
@@ -135,9 +135,9 @@ moves.
   the commit before the move, for the facts that a group page needs.
 - **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
   yet.
-- **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** CGP modules, builder
-  functions, `#[derive_dispatch]`, and the field providers among them. The rustdoc already links
-  some of those pages.
+- **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** builder functions,
+  `#[derive_dispatch]`, and the field providers among them. The rustdoc already links some of those
+  pages.
 - **The pages for what v0.9.0 changes describe v0.8.0.** They say that an owned implicit argument or
   getter clones its field, use the monads' old names, and show the earlier `#[cgp_auto_dispatch]`.
   `map_field`, `append_product`, `concat_product`, `contains_value`, and `lift_value` are the pages

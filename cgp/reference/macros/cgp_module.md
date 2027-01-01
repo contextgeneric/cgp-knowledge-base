@@ -294,6 +294,9 @@ context names the alias:
   `<__Context__ as Transfers>::Amount`.
 - **An [open import](../attributes/use_type_open.md),** as `#[use_type(Transfers.{open Amount})]`,
   also lets the definition build the struct and read its fields.
+- **A literal outside the module** names the context, as `Amount::<App> { currency, quantity }`. The
+  compiler cannot infer it from a plain `Amount { .. }`, also where the type is annotated
+  (`E0284`).
 - **A field of a context** has the alias as its type, as `pub balance: Amount<App>`. When an
   abstract type of the module has `Send` as a supertrait of its trait, the field needs
   [another form](../../guides/abstract-types-in-fields.md).
