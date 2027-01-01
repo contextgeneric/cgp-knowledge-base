@@ -102,7 +102,8 @@ Two attributes can stand on a table, each at most once:
   or not the context is wired to it. This finds the broken layer of a
   [higher-order provider](../../concepts/check-traits.md#checking-higher-order-providers). When the
   inner provider lacks something, rustc marks each provider that needs it, and `cargo cgp check` the
-  inner one alone. The attribute also covers the providers that a [`UseDyn`](../providers/use_dyn.md) field may hold.
+  inner one alone. The attribute also covers the providers that a
+  [`UseDyn`](../providers/use_dyn.md) field may hold.
 
 The same check twice in one table fails with `E0119`. This includes two that overlap, as
 `[Vec<u8>, <T> Vec<T>]`.
