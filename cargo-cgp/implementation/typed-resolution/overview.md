@@ -164,9 +164,12 @@ The stages run in order, and each has a document:
    settles.
 
 The stages fill rustc-free types with owned `String`s, so the wording needs no compiler. The
-obligation and its causes come from typed lookups. Message text plays a smaller part: it tells the
-`E0599` forms and the `?` cascade apart, the provider-check anchor reads which component it names,
-and the headline decision reads the bound that rustc stated.
+obligation and its causes come from typed lookups. Message text plays a smaller part. It tells the
+`E0599` forms and the `?` cascade apart, and the headline decision reads the bound that rustc
+stated. It also chooses among what the compiler knows: the provider-check anchor reads which
+component it names, the use-site anchors [which type needs the
+trait](anchors.md#the-failing-type), and the walk of an overflow [which requirement it is
+about](endless-lookups.md#the-requirement-behind-an-overflow).
 
 Two facts hold across every stage:
 

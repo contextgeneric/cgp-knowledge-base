@@ -301,10 +301,11 @@ lacks the trait, and an error also marks types that do not need it:
 
 Each of these would be blamed for wiring that it does not need. So a type counts for the three
 anchors only where a text says that it has to implement the trait. That is a note such as
-``required for `App` to implement `CanGreet` ``, or any bound in quotes, such as the
+``required for `App` to implement `CanGreet` ``, a `help` such as
+``the trait `CanGreet` is not implemented for `App` ``, or any bound in quotes, such as the
 `App: CanGreet` in the headline or in the label of an `E0599`. A bound `App: Greeter<App>` on the
-provider trait says it too. rustc can write the type in the first form as an associated type, which
-the second one resolves
+provider trait says it too. rustc can write the type of the consumer's bound as an associated
+type, which the provider's bound resolves
 (`tests/ui/checks/check-trait-failure/use-type/use_type_nested_unsatisfied.rs`).
 
 `is_required_of` compares the paths of the type and of the trait with those that rustc prints, and

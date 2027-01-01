@@ -285,6 +285,7 @@ block takes no new code.
   a provider's name can have these reasons:
   - **The loop closes inside a higher-order provider.** Look at its inner provider, which can be a
     default `UseContext`.
+  - **An entry names an aggregate provider,** whose own table has the provider that loops.
   - **The component, or one that it needs, is wired twice,** which a `[CGP-E010]` also says. At
     least one of the two entries loops, so keep one that does not.
 - **More:** [wiring cycle](../cgp/errors/wiring/wiring-cycle.md),

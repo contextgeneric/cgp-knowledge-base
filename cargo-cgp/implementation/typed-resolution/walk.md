@@ -104,9 +104,10 @@ handler. A type that the solver settles stays as it is, and one that leads back 
 open.
 
 **An open provider can also come from two entries for one component.** Both keys resolve, so this
-rule does not apply. In the programs that were tried, rustc reported an overflow there only when one
-of the two entries loops. The walk cuts at the open provider, and the `[CGP-E020]` is right, without
-the name of a provider. No fixture shows it.
+rule does not apply. In the programs that were tried, rustc reported an overflow there only when
+one of the two entries loops. The walk cuts at the open provider, and the `[CGP-E020]` is right,
+without the name of a provider
+(`tests/ui/wiring/unresolved-wiring-name/undeclared_provider_beside_cycle_of_component.rs`).
 
 ## Recovering a later pipeline stage
 

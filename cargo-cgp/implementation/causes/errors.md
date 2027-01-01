@@ -7,10 +7,12 @@ raiser does so for its source. The fixtures cited here are under
 ## Leaves
 
 `source_cause` in `cargo-cgp-errors` names this leaf, `[CGP-E132]`. It asks its context for [each
-fact](../architecture.md#the-compilers-context), so it needs no compiler. A bound on `ErrorImplKind`
-gives the leaf, whatever requirement is above it: a component of the program
+fact](../architecture.md#the-compilers-context), so it needs no compiler. A bound on
+`ErrorImplKind` gives the leaf below each of these requirements: a component of the program
 (`tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs`), a `#[cgp_fn]`
 (`tests/ui/hidden/unsatisfied-dependency/error_kind_bound_in_cgp_fn.rs`), or CGP's `ErrorRaiser`.
+Where an abstract type itself asks for the kind, [that cause](bounds.md#leaves) comes first, since
+only its message names the abstract type.
 
 **Without a raiser, the leaf names the type to change.** A `Box<ConfigError>` lacks `Error` only
 because `ConfigError` does, so the leaf is on `ConfigError`
