@@ -98,8 +98,10 @@ unresolved entry in the program, nothing is filled in.
 provider that is chosen by the type, as `CanShow<Scalar>` is by an entry for `u8`, would stay
 unknown, also in a table whose keys all resolve. So the same step reads the type off the impl that
 gives it, one look-up after the other
-(`tests/ui/wiring/unresolved-wiring-name/provider_by_abstract_type_beside_misspelled_key.rs`). It
-leaves a type that the solver settles as it is, and one that leads back to itself open.
+(`tests/ui/wiring/unresolved-wiring-name/provider_by_abstract_type_beside_misspelled_key.rs`). Any
+other associated type that goes through the table is read in this way too, such as the `Output` of a
+handler. A type that the solver settles stays as it is, and one that leads back to itself stays
+open.
 
 **An open provider can also come from two entries for one component.** Both keys resolve, so this
 rule does not apply. In the programs that were tried, rustc reported an overflow there only when one
