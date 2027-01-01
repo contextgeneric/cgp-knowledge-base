@@ -139,5 +139,4 @@ transform.
 - **A missing impl is an `E0277`,** which names the field by its type. Without the impl from
   `IsPresent`, `local` fails with
   "`FillFallback: TransformMap<IsPresent, IsPresent, u16>` is not satisfied". When the field stands
-  before another one, as `host` does, rustc prints an `E0271` on `UpdateField` first, which
-  misleads.
+  before another one, as `host` does, rustc first prints a misleading `E0271` on `UpdateField`.

@@ -79,8 +79,8 @@ never holds.
 
 **A bound fixes the tag and the state.** In a function with
 `Partial: BuildField<Symbol!("name"), Value = String>`, a bare `PhantomData` is enough as the
-argument. With a bound on `UpdateField`, its method call compiles too, which rustc otherwise cannot
-resolve.
+argument. With a bound on `UpdateField`, its method call compiles too. Without the bound,
+rustc cannot resolve that call.
 
 ## Calls that are rejected
 
