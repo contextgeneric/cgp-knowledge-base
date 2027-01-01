@@ -127,7 +127,8 @@ The trait's module gets the public module `scalar_type_provider` and a
   one trait.
 - **A glob import of an outer module with a `#[cgp_type]` trait of the same name,** as
   `use super::*;` beside a second `HasScalarType` (`E0659`, "`__has_scalar_type` is ambiguous").
-  Rename the trait, or import names one by one. Another provider name does not help. A glob of any
+  Rename the trait, or import names one by one. Another provider name does not help, and
+  neither does the proposal of rustc to write `self::__has_scalar_type`. A glob of any
   other module, or of another crate, compiles.
 - **A glob import that brings in another `scalar_type_provider`.** The trait compiles, and so does a
   statement with the path, `type scalar_type_provider::Scalar = f64;`. An import of the short name

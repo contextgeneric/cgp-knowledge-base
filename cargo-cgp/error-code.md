@@ -103,7 +103,7 @@ block takes no new code.
   [abstract type](../cgp/concepts/abstract-types.md) is shown as written, with what it stands for in
   parentheses: `` but `Pool<<App as HasDbType>::Db>` (`Pool<Postgres>`) is required ``. The first
   form leads to the wiring entry, and the second is the type to compare with the field's.
-- **Fix:** change the type of the field, wire the abstract type to the type that the field has, or
+- **Fix:** change the type of the field, bind the abstract type to the type that the field has, or
   change the provider to accept it.
 - **More:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md), and
   [the fields](implementation/causes/fields.md) for how the tool decides.
@@ -115,11 +115,11 @@ block takes no new code.
   It reads `associated type` for a trait that `#[cgp_type]` did not define. The required type has
   both forms, as for [`CGP-E004`](#cgp-e004-field-has-the-wrong-type).
 - **Means:** the owner supplies one type, and a provider requires another. For example, a context
-  wires `ErrorTypeProviderComponent` to `UseType<String>`, while a provider pins
+  binds `type Error = String;`, while a provider pins
   `#[use_type(HasErrorType.{Error = AppError})]`. A field whose tag is a type of your own comes here
   too, as ``associated type `Value` of `HasField<Volume>` on `App` ``.
-- **Fix:** wire the type's component to `UseType` of the required type, in the entry that wires it
-  now, or change the provider to work with the type that the owner gives. For the associated type
+- **Fix:** bind the required type, in the `type` statement or the entry that binds the type now, or
+  change the provider to work with the type that the owner gives. For the associated type
   of an ordinary trait, change the impl that sets it.
 - **More:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md), and
   [the unmet bounds](implementation/causes/bounds.md) for how the tool decides.

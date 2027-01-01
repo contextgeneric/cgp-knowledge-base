@@ -290,16 +290,21 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   components. At a method call the same cycle gets its `[CGP-E020]`, since the message names the
   trait there. No fixture shows it.
 - **An abstract type of the context as its last field:** a struct that ends in
-  `<App as HasDatabaseType>::Database` gives a dozen `E0275`s, and none says that the size of
-  `App` and the type of the field depend on each other. [Abstract
-  types](../../cgp/concepts/abstract-types.md) has the rule and the ways around. No fixture shows
-  it.
-- **A false cycle beside a name that does not resolve:** a table has an entry whose key is not
-  declared and one for `u8`, and a provider needs both `CanShow<u8>` and `CanShow<u16>`. The
-  missing name gets its own error. The component of that provider gets a `[CGP-E020]` as well,
-  although the wiring has no cycle. The entry for `u16` is missing, and the walk follows the
-  lookup of its provider until it meets it again. The false error goes with the name. No fixture
+  `<App as HasDatabaseType>::Database` gives several `E0275`s, and none says that the size of `App`
+  and the type of the field depend on each other. [The guide on abstract types in
+  fields](../../cgp/guides/abstract-types-in-fields.md) has the rule and the ways around. No fixture
   shows it.
+- **A false cycle beside a key that does not resolve:** a context has `type Error = String;`
+  without the import of the short name, and a provider that uses the error type. The name gets its
+  `[CGP-E041]`. A call of the provider's component gets a `[CGP-E020]` as well, which says that the
+  wiring leads back to itself. Its `help` asks for another provider, although the present one is
+  right. This is a common slip, and every kind of key shows it: one that is not imported or
+  misspelled, in a `type` statement or an entry with `:`. The tool [drops the
+  overflow](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open) of the component
+  that the key means, and not that of a component whose provider requires it. A check in place of
+  the call gives the error on the name alone. A provider that requires `CanShow<u8>` and
+  `CanShow<u16>`, in a table without an entry for `u16`, shows the same beside an undeclared key.
+  The false error goes once the name resolves. No fixture shows it.
 
 ## Wiring conflicts
 
@@ -426,9 +431,10 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`). An entry keyed by a
   type or by an `@`-path records no component, so a call through it keeps its overflow too
   (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`). So does a call
-  after a misspelled `use` of the key, which rustc reports at the import. A call that uses an
-  abstract type whose key is misspelled, as `type Scaler = f64;`, leaves two overflows that name
-  no key, such as one on `<App as HasScalarType>::Scalar == f64`. No fixture shows these two.
+  after a misspelled `use` of the key, which rustc reports at the import. A call whose
+  signature has an abstract type with an unresolved key, as `type Error = String;` without the
+  import, leaves an overflow on `<App as HasErrorType>::Error == _`, beside [the false
+  cycle](#cycles-and-long-lookups). No fixture shows these two.
 - **A cycle hidden by an undeclared provider:** a context wires one component twice, once with a
   provider that is not declared, and the other entry leads back to itself. The tool drops the
   overflow as the consequence of the first entry, so the cycle shows only once the entries no longer
@@ -440,6 +446,12 @@ These come from the passes that [work on names in a message's
 text](../implementation/post-processing.md), where nothing says which type a name stands for. No
 fixture shows them:
 
+- **Two abstract types whose keys have one name,** as `m::HasFooType` and `n::HasBarType` that both
+  declare `Scalar`: a key prints through the private module that `#[cgp_type]` writes, as
+  `` missing wiring for `__has_bar_type::ScalarTypeProviderComponent` and `OtherComponent` on `App` ``.
+  A program cannot name that module. The path of a redirect and the `[CGP-E006]` on a type bound to
+  its own key show it too. The key should read `n::ScalarTypeProviderComponent`, as other components
+  of one name do. The names of the types, their traits, and the `help` are right.
 - **Two types with one name of CGP's encoding:** the program's `a::Field` and `b::Field` both
   print as `Field`, so a `[CGP-E004]` reads "field `item` on `App` has type `Field`, but `Field`
   is required". Two types of any other name keep `a::` and `b::`. The names are the ones that

@@ -93,7 +93,9 @@ component, each type is stated by its key, as
 `` missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `Loading` ``. That
 sentence fits both kinds. Without it, the headline would only count the causes. The `root cause:`
 lines still name the type
-(`tests/ui/checks/check-trait-failure/types/abstract_type_unbound.rs`).
+(`tests/ui/checks/check-trait-failure/types/abstract_type_unbound.rs`). Two abstract types with one
+name are stated by their keys as well. No fixture shows that one, whose keys [print
+badly](../../issues/usability.md#types-in-a-message).
 
 ## Helps
 

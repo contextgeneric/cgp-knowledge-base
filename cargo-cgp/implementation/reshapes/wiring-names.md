@@ -175,6 +175,10 @@ requirement is recorded before the name is judged. A value that is declared else
 a component to import, keeps its own report, and the overflow is dropped all the same
 (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`).
 
+**Only the component of the key itself is recorded.** An overflow on a component whose provider
+requires that one is kept, and the walk then reads it as [a
+cycle](../../issues/usability.md#cycles-and-long-lookups), which is false.
+
 **A name is found only where it is the whole key or value, or a type in an `@`-path.** The
 overflow after `parts::GreetHallo` or `GreetTwice<GreetHallo>` therefore stays
 (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).

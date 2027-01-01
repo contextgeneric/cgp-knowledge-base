@@ -62,9 +62,12 @@ prints a path from there for that other item
 `tests/ui/checks/check-trait-failure/errors/glob_imported_error_under_crate_named_module.rs`). An
 item that a `use` brings to the root does not start such a path.
 
-**The key of an abstract type reads bare too** where rustc prints it through the private module
-that `#[cgp_type]` writes around it, as `__has_quantity_type::QuantityTypeProviderComponent`
-(`tests/ui/checks/unregistered-namespace-path/qualified_prefix_path.rs`).
+**The key of an abstract type reads bare too** where a glob import has rustc print it through the
+private module that `#[cgp_type]` writes around it, as
+`__has_quantity_type::QuantityTypeProviderComponent`
+(`tests/ui/checks/unregistered-namespace-path/qualified_prefix_path.rs`). Where two abstract types
+have keys of one name, the name is ambiguous, so the qualifier stays and [names the private
+module](../issues/usability.md#types-in-a-message).
 
 **Two kinds of path always collapse,** apart from those of a short name:
 

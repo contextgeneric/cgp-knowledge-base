@@ -355,6 +355,13 @@ name's consequence, for the component that the key means, and for each instance 
 parameters. A component that the context also wires by another entry keeps its overflow, which can
 be a cycle of its own. So does one whose name the tool does not find in the entry.
 
+**Fix the name before you read another error of the same context.** Where the program calls a
+component whose provider requires the one with the unresolved key, the call gets a false
+`[CGP-E020]`. It says that the wiring leads back to itself, and asks for another provider.
+`type Error = String;` without its import does so for each call of a component that uses the error
+type. The error goes once the name resolves. [The tool's
+issues](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) have the case.
+
 A name reported twice at one span prints once, and so does a type of one name reported at several
 places in `@`-paths, also where two modules lack one import. A short name in a `type` statement is
 reported in each statement. Some names keep `rustc`'s error by design, since its text already
