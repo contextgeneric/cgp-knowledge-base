@@ -270,8 +270,8 @@ Under the nightly of `cargo-cgp`, an unresolved name can also make a call or a c
   import.
 - **A short name that two abstract types have.** rustc lists the import of each.
 - **A misspelled context,** as `delegate_components! { Ap { .. } }` for `App`. rustc suggests the
-  type with a similar name. In a table that checks, it reports the context at each checked key as
-  well, and its edit there would replace the key. Correct the context instead.
+  type with a similar name. For a check, it reports the name of the context at each key, and the
+  edit that it suggests there would replace the key. Correct the context instead.
 - **A name written by a path,** such as `parts::GreeterComponet`. rustc names the module that lacks
   it.
 - **A component of the program in a private module or in the body of a function.** rustc knows the
