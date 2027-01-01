@@ -140,8 +140,8 @@ moves.
 
 - **Compile the code.** Every page with code has a file under `tests/reference/` in the
   [`example-code` crate](../site.md#the-example-code-crate), with a `check_components!` assertion
-  per wired context. `UseFieldRef` has none, since its wireable example is on `with_field_ref`, and
-  `use_delegated_type`'s covers only the direct form.
+  per wired context. The files of `UseFieldRef` and `UseDelegatedType` show the form without an
+  alias. The form for a table is in those of `with_field_ref` and `with_delegated_type`.
 
 ## What is owed
 
