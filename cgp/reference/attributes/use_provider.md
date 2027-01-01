@@ -40,6 +40,10 @@ impl<Inner> AreaCalculator {
   `Fn(A) -> B`, is refused.
 - **Every trait gets the context,** so an ordinary trait does not belong here. `Inner: Clone`
   fails with `E0107`, and goes into the `where` clause.
+- **The provider can be a certain one,** as `#[use_provider(RectangleArea: AreaCalculator)]` on a
+  `#[cgp_fn]`. The function then uses `RectangleArea`, whatever the context wires.
+- **On a CGP module,** a type of the module has its bare name, as `ByText: Encoder<Amount>`.
+  `Amount<Self>` fails with an `E0107`.
 - **A provider needs its colon.** `#[use_provider(Inner)]`, or a comma where a `+` was meant,
   fails with ``expected `:` ``.
 
