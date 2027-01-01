@@ -43,7 +43,8 @@ fields, introduced as a struct that stands for the program.
 second entry. Components and providers of one's own do not appear.
 
 **Payoff.** The last step: two functions raise, wrap, and log, and only the table names the
-libraries. A third function would need no further wiring.
+libraries. A third function needs no further wiring, as long as it raises messages and errors with
+the standard `Error` trait.
 
 **Level of explanation.** Shallow. `Error` gets one sentence, and so does the path
 `@cgp.core.error`. The page does not use the terms "magic method", "provider trait", or "component".

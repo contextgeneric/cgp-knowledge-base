@@ -27,11 +27,11 @@ picture and prints `Alice has a 16-byte picture`. **Combine the steps** adds
 `get_user_profile_picture`, which declares both with `#[uses]`, and notes that a context lacking
 `local_dir` cannot call it.
 
-**Add a backend for tests** is where the page pays off. One `#[cgp_fn]` has one implementation, so
-the storage step becomes the `CanFetchStorageObject` component with the `FetchLocalObject` provider.
-`App` chooses it with `delegate_components!`, a table that Rust reads at compile time, and a test
-module defines `TestApp`, the `FetchMemoryObject` provider, and its own table. The test passes
-without the disk, and `get_user_profile_picture` is unchanged.
+**Add a backend for tests** holds the payoff. One `#[cgp_fn]` has one implementation, so the storage
+step becomes the `CanFetchStorageObject` component with the `FetchLocalObject` provider. `App`
+chooses it with `delegate_components!`, a table that Rust reads at compile time, and a test module
+defines `TestApp`, the `FetchMemoryObject` provider, and its own table. The test passes without the
+disk, and `get_user_profile_picture` is unchanged.
 
 **Check the wiring** says wiring is lazy, adds `check_components!` for both contexts, deletes
 `App`'s `local_dir` field, and shows a shortened raw error, then the `cargo cgp check` report naming

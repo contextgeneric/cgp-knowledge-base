@@ -1,9 +1,8 @@
 # Area calculation tutorial series
 
-The site's only sustained teaching material: a four-page series that carries a reader from ordinary
-Rust functions, through the coherence wall, to configurable compile-time dispatch with composable
-higher-order providers, and finally to catching a wiring mistake at the line that made it, with one
-running example the whole way.
+The site's longest tutorial: a four-page series that leads a reader from ordinary Rust functions,
+through the coherence error, to compile-time dispatch with higher-order providers. Its last page
+finds a wiring mistake beside the line that made it. One running example serves all four pages.
 
 - **URL**: <https://contextgeneric.dev/docs/tutorials/area-calculation/>
 - **Source**: [docs/tutorials/area-calculation/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/tutorials/area-calculation)
@@ -28,25 +27,26 @@ construct, and a list introduces the three tutorials.
 `#[implicit]` arguments on any context with `width` and `height` fields, `#[derive(HasField)]` to
 opt a struct in, `#[uses(RectangleArea)]` so `scaled_rectangle_area` calls it without knowing its
 requirements, and a `print_rectangle_area` showing `#[cgp_fn]`'s value with no implicit arguments.
-Two contexts, `PlainRectangle` and `ScaledRectangle`, coexist without knowing about each other. An
-optional ***How it works*** section shows the desugaring (a `RectangleArea` trait, a simplified
-`RectangleFields` getter trait, and a blanket impl, with `#[uses]` as `Self: RectangleArea`), and
-borrowed against owned implicit arguments. For the cost and for the general `HasField`, it links
-[Hello World](hello-world.md). A short comparison with **Scala's implicit parameters** separates
-CGP's field of a name from Scala's search for a type, and links the comparison page.
+Two contexts, `PlainRectangle` and `ScaledRectangle`, use the same function, and neither names the
+other. An optional ***How it works*** section shows the desugaring (a `RectangleArea` trait, a
+simplified `RectangleFields` getter trait, and a blanket impl, with `#[uses]` as
+`Self: RectangleArea`), and borrowed against owned implicit arguments. For the cost and for the
+general `HasField`, it links [Hello World](hello-world.md). A short comparison with **Scala's
+implicit parameters** separates CGP's field of a name from Scala's search for a type, and links the
+comparison page.
 
-Static Dispatch is where the series earns its length. A second shape duplicates the scaled function,
-a unified `CanCalculateArea` trait is proposed, and two blanket impls fail: the tutorial **shows the
-compiler error** and explains it with a struct that has `width`, `height`, and `radius`.
-`#[cgp_component]` then introduces the provider trait and `#[cgp_impl]` names implementations, which
-are **called explicitly**, as `RectangleAreaCalculator::area(&rectangle)`, before any wiring exists,
-including both on the ambiguous struct. A hand-written consumer impl binds a provider to a context
-before `delegate_components!` replaces it, presented as a lookup table with a table in the prose.
-*What the table costs* says that a table does the same as the implementations by hand: a direct
-call, without a vtable or unsafe code. It makes no claim about compile time, which nothing has
-measured. `#[use_provider]` and `ScaledAreaCalculator<Inner>` close the page, with a note that
-composed providers are generic types that can be aliased. Once `area` includes the scale factor,
-`scaled_area` would apply it a second time, so the page lets that function go at this step.
+**Static Dispatch** is the longest part. A second shape duplicates the scaled function, a unified
+`CanCalculateArea` trait is proposed, and two blanket impls fail: the tutorial **shows the compiler
+error** and explains it with a struct that has `width`, `height`, and `radius`. `#[cgp_component]`
+then introduces the provider trait and `#[cgp_impl]` names implementations, which are **called
+explicitly**, as `RectangleAreaCalculator::area(&rectangle)`, before any wiring exists, including
+both on the ambiguous struct. A hand-written consumer impl binds a provider to a context before
+`delegate_components!` replaces it, presented as a lookup table with a table in the prose. *What the
+table costs* says that a table does the same as the implementations by hand: a direct call, without
+a vtable or unsafe code. It makes no claim about compile time, which nothing has measured.
+`#[use_provider]` and `ScaledAreaCalculator<Inner>` close the page, with a note that composed
+providers are generic types that can be aliased. Once `area` includes the scale factor,
+`scaled_area` would apply it a second time, so the page removes that function at this step.
 
 **Checking and Debugging** shows what happens when the wiring is wrong. It gives the part of the
 program that it needs, so a reader can start here and see the same line numbers. It mis-wires
@@ -65,8 +65,8 @@ conflict, wire each context to the one it needs, compose implementations with a 
 and say why each step was necessary.
 
 **Prerequisites.** Basic Rust, with "some practice with traits" per the index. It does *not* assume
-blanket implementations, coherence, or the orphan rule, and teaches coherence when it hits it. It
-does not assume [Hello World](hello-world.md), though the two overlap.
+blanket implementations, coherence, or the orphan rule, and teaches coherence at the error that it
+causes. It does not assume [Hello World](hello-world.md), though the two overlap.
 
 **Register and shape.** First-principles, on a **value context** whose component targets `Self`:
 `Rectangle` is the thing whose area is computed.
@@ -91,10 +91,10 @@ error → `#[cgp_component]` → `#[cgp_impl]` → explicit provider calls → h
 `delegate_components!` → `#[use_provider]` → higher-order providers → lazy wiring → the call-site
 failure → `check_components!` → `cargo cgp check` → *(optional desugaring)*.
 
-The two orderings of the [tutorial guide](../writing-guides/tutorial.md#the-two-orderings) carry the
-series and must not be disturbed: every step opens with code that is unsatisfactory for a stated
-reason, and providers are called by name and the consumer trait implemented by hand before
-`delegate_components!` replaces it.
+The series depends on the two orderings of the [tutorial
+guide](../writing-guides/tutorial.md#the-two-orderings), which a revision keeps: every step opens
+with code that is unsatisfactory for a stated reason, and providers are called by name and the
+consumer trait implemented by hand before `delegate_components!` replaces it.
 
 **Level of explanation.** Deeper than Hello World but gated. Desugaring lives in marked optional
 sections in Context-Generic Functions and is largely absent from Static Dispatch; `IsProviderFor`,
@@ -146,8 +146,7 @@ The author wrote the first version of the index, Context-Generic Functions, and 
 the author's decision of 2027-01-01, their examples, the order of their steps, and their key moments
 stay, and the wording may change freely. Checking and Debugging takes ordinary revisions.
 
-Preserve the two orderings above all. They make the series work, and an addition can break them
-without looking wrong.
+Preserve the two orderings above all. An addition can break them without looking wrong.
 
 The series is sequential up to Static Dispatch, which continues the file of Context-Generic
 Functions. Checking and Debugging brings its own program, with the version of the providers that

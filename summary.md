@@ -941,8 +941,8 @@ it stale.
 - [configuration-file.md](website/tutorials/configuration-file.md) — the applied tutorial on a
   provider that a configuration file names, with a test that records what was sent.
 - [area-calculation.md](website/tutorials/area-calculation.md) — the four-page series from plain
-  functions to higher-order providers and on to catching a mis-wiring, its two load-bearing
-  orderings, and the vocabulary extension its Checking and Debugging page makes.
+  functions to higher-order providers and on to catching a mis-wiring, the two orderings that it
+  depends on, and the vocabulary extension its Checking and Debugging page makes.
 
 ## `releases/`
 
