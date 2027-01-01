@@ -18,7 +18,7 @@ rewrites the errors. The fixtures cited here are under
 | The key of a `type` statement that resolves | `CGP-E063` | Another type, another component, or a trait |
 | A value | `CGP-E043` | An undeclared provider, with a near miss among the component's providers |
 | A `#[cgp_impl]` header's provider | `CGP-E038` | A provider never declared; a value naming it is dropped as the consequence |
-| The context of a table | None | Left to rustc, whose error suggests the type with a similar name |
+| The context of a table | None | Left to rustc, whose error suggests a type with a similar name when one exists |
 | A provider header's trait name, whose trait is a provider trait | `CGP-E041` or `CGP-E070` | The derived component not in scope, or not in the module the header names, or private in its crate, or a derived name that is not the trait's component, or that lacks its lifetimes |
 | A type in an `@`-path, found by its own span | `CGP-E041` or `CGP-E044` | A component not in scope or private in its crate, or a type not declared |
 
