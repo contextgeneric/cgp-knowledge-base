@@ -295,10 +295,11 @@ at the caret. In `greet_all(&server.app)`, only the type of `server` can be read
 need (`tests/ui/hidden/unsatisfied-dependency/bound_on_field_of_other_struct.rs`).
 
 `contexts_at_spans` starts from the largest expression inside the caret, or from the smallest one
-around it where the caret holds no whole expression. It adds each value that goes into that one, and
-tries the smallest first. An expression around the failing value, such as `Holder(app)` for
-`struct Holder<T: CanGreet>`, only passes the requirement on
-(`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). These values count:
+around it where the caret holds no whole expression. To the first, it adds each value that goes into
+it, and tries the smallest first. The second counts alone, since the caret is on none of its parts.
+An expression around the failing value, such as `Holder(app)` for `struct Holder<T: CanGreet>`, only
+passes the requirement on (`tests/ui/hidden/unsatisfied-dependency/consumer_struct_bound.rs`). These
+values count:
 
 - the operand of a `&`, the parts of a literal, and the arguments of a constructor
 - the result of a block, and of each branch of an `if` or a `match`
@@ -316,7 +317,7 @@ whole call. The argument is what fails there. `self_arguments_at` asks that the 
 failing trait, because a method of another trait may take any type.
 
 Where no value gives a context, the anchors decline. The error then names the provider or the bound,
-with [the missing field in a label](../../issues/usability.md#calls).
+with [the missing field below the headline](../../issues/usability.md#calls).
 
 ## The forwarding-entry anchor
 

@@ -302,16 +302,18 @@ argument, as `Index<{ 0 + 0 }>`, and one with a misspelled tag through the trait
 operations](../../../cargo-cgp/implementation/typed-resolution/call-site.md#calls-to-extensible-data-operations)
 has what the tool reads.
 
-A builder step's call takes `[CGP-E051]`. The tool recognizes the step by the marker supertrait
-that `#[builder]` and `#[cgp_builder]` give its trait. It types the builder a chain produces and
-walks the step on it. A call through the step's trait path, as
-`BuildDatabase::build_database(App::builder())`, gets the same walk. A step's source may call a
-consumer on the builder, which reaches the target's own wiring. A component the target lacks then
-reads as missing wiring on the target. A field that a step's source reads too early reads as
+A builder step's call takes `[CGP-E051]`. The tool recognizes the step by the marker supertrait that
+`#[builder]` and `#[cgp_builder]` give its trait. It types the builder a chain produces and walks
+the step on it. A call through the step's trait path, as
+`BuildDatabase::build_database(App::builder())`, gets the same walk where the tool can read the type
+of the builder. For a builder in a field of another struct, rustc's errors on the partial record
+stay, and name the unset field. A step's source may call a consumer on the builder, which reaches
+the target's own wiring. A component the target lacks then reads as missing wiring on the target. A
+field that a step's source reads too early reads as
 ``[CGP-E119] field `config` of `App` is not set``. A field that the builder holds with another type
-names the target's field type. A chain finalized early keeps `[CGP-E050]` on
-`finalize_build`, which names the unset field. Two chains ending in different builders, and an
-initializer whose function needs wiring, keep rustc's `E0599`.
+names the target's field type. A chain finalized early keeps `[CGP-E050]` on `finalize_build`, which
+names the unset field. Two chains ending in different builders, and an initializer whose function
+needs wiring, keep rustc's `E0599`.
 
 An unset field gets a `help` naming each builder step that sets it, as
 ``set `config` first, with `build_config` `` or, before a finalize,
