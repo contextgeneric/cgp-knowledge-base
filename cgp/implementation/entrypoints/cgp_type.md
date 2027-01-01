@@ -26,10 +26,20 @@ reason:
   code of a doctest into one.
 - **The re-export without the short name.** With a glob, a bare `Error` beside the trait would be
   the key, and would hide a forgotten `#[use_type]`.
+- **A re-export and not an alias of the key.** The re-export has a cost: it clashes with [a glob
+  import that brings in a module of the same
+  name](../../reference/macros/cgp_type.md#the-key-and-its-short-name). An alias,
+  `pub type ErrorTypeProviderComponent = ..;`, would avoid the clash. But rustc would then print
+  the key of a local trait through its module, in the most common error of a new context, and the
+  key would not work as a value. A path through `self` would avoid the clash as well, but it
+  misses a trait in the body of a function.
 - **No `#[doc(hidden)]`,** although each abstract type adds a module to the docs. rust-analyzer
   does not offer to import an item that another crate hides.
 - **The marker's impl over the short name.** rustc then counts the alias as used. Otherwise it
   warns in a private module, and an `allow` would fail under `#![forbid(dead_code)]`.
+- **The author's lint levels on the module,** those of the trait and of its type. The names in the
+  module repeat the author's, outside an `#[allow(non_camel_case_types)]` on the trait. `expect`
+  is left out, since it warns where the lint does not fire.
 - **Two forms of doc links.** rustdoc resolves the link of the key inside the module, so it goes
   through `super`, and that of the module beside the trait.
 
