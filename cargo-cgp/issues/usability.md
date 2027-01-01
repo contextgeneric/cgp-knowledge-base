@@ -42,6 +42,12 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   component, the tool's `[CGP-E002]` names the provider, and the missing field stands only in
   rustc's note below. For `T::Key`, rustc's `E0277` on the generated `CanUseComponent` bound stays
   (`tests/ui/checks/check-tables/check_of_associated_type.rs`).
+- **An unwired component whose parameters cannot be `()`, checked without any:** for two parameters
+  or a lifetime, rustc's text stays, as
+  `` the trait bound `Unwired: CanUseComponent<JoinerComponent>` is not satisfied ``. It names
+  neither the missing entry nor the missing parameters. With one type parameter, the message is
+  `[CGP-E113]`, and once the component is wired, it is `[CGP-E060]`
+  (`tests/ui/checks/check-tables/two_parameters_checked_without_any.rs`).
 - **A type that is no component's key beside another key of the same entry:** in
   `[NotAKey, ShowerComponent]: [u8, u16, u32]`, each parameter holds a check of both, and the tool
   does not tell which of them the error is about. It leaves rustc's `E0277` on the generated

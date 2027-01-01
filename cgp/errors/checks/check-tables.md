@@ -63,11 +63,13 @@ clue. Its `help:` puts a `where` clause into the entry, which does not compile.
 ``[CGP-E060] the check of `AreaCalculatorComponent` on `App` names no parameters, so it checks the component at the unit parameters `()` ``.
 Its `help` has the parameters that the wired provider serves on this context. A provider that
 serves all parameters has none to offer, so a check of a component with two parameters or a
-lifetime has the message without a `help`. Two mistakes have a message of their own in place of
-this one. A provider such as `impl<T> Shower<Vec<T>>` does not serve `()`, and its message says
-what it serves. A component that the context does not wire lacks its entry. An `open` statement
-counts as wiring, so a check of `JoinerComponent` beside `open JoinerComponent;` alone shows the
-missing entry only once it names parameters.
+lifetime has the message without a `help`. Two mistakes read differently. A provider such as
+`impl<T> Shower<Vec<T>>` does not serve `()`, and its message says what it serves. A component that
+the context does not wire lacks its entry. With one type parameter, the message says so. With two
+parameters or a lifetime, rustc's text stays, as
+`` the trait bound `Unwired: CanUseComponent<JoinerComponent>` is not satisfied ``. An `open`
+statement counts as wiring, so a check of `JoinerComponent` beside `open JoinerComponent;` alone
+shows the missing entry only once it names parameters.
 
 **Name the parameters that the context uses:** `AreaCalculatorComponent: Rectangle` in
 `check_components!`, and `#[check_params(Rectangle)]` on an entry of

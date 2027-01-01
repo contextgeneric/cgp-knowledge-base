@@ -159,8 +159,10 @@ lacks:
 - **One type parameter** can be `()`, so the check is a real one. A provider that is generic over
   it, or a type without its bound, keeps its own cause
   (`tests/ui/checks/check-tables/check_without_a_parameter_to_offer.rs`).
-- **A component without an entry** has the missing wiring as its cause. An `open` statement and
-  the path of a joined namespace count as an entry, also where nothing is wired at the path.
+- **A component without an entry** has the missing wiring as its cause, which the walk names for
+  one type parameter. Where `()` cannot be the parameters, [rustc's text
+  stays](../../issues/usability.md#checks). An `open` statement and the path of a joined namespace
+  count as an entry, also where nothing is wired at the path.
 
 **The context comes from the message** where one macro of the program writes the tables of several
 contexts. The first check at the key can then be one that passes

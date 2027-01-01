@@ -140,7 +140,7 @@ The `help`s read as follows, for `CGP-E115` where the row names no code:
 | Case | `help` |
 | --- | --- |
 | The type provides other components | `` `SayBye` provides `Farewell`: wire it under `FarewellComponent`, or wire a provider of `Greeter` here `` |
-| `UseType` makes a type the provider of an abstract type | `` import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = f64;` in place of the entry `` |
+| `UseType` makes a type the provider of an abstract type | `` import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = f64;` in place of the entry, before all others `` |
 | An adapter makes it a provider | `` wire `WithProvider<ReadDisplayName>` in place of `ReadDisplayName`, with `use cgp::core::component::WithProvider;` in scope `` |
 | `UseField` on a getter of several methods | `` wire `UseFields` in place of `UseField<Symbol!("width")>`, which reads each method's field by the method's name `` |
 | `UseDelegate` without `#[derive_delegate]` | `` dispatch with `open AreaCalculatorComponent;` and one `@AreaCalculatorComponent.Shape: <provider>` entry per type, in place of `UseDelegate<AreaTable>` `` |

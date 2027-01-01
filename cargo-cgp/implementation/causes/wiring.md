@@ -104,7 +104,7 @@ none, since its headline names the key and the table already:
 | Case | `help` |
 | --- | --- |
 | Missing wiring (`CGP-E113`) | `` wire `ErrorRaiserComponent` to a provider in the wiring of `Loading` `` |
-| An abstract type | `` import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `App` `` |
+| An abstract type | `` import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `App`, before its entries `` |
 | A near miss | `` a similar key exists in the wiring of `App`: `@app.GreeterComponent` `` |
 
 **The `type` statement is one that the module of the wiring can write.** That module is the one of
@@ -114,13 +114,17 @@ the context's first entry in the crate, or else of its type
 - **In scope:** the help has no import, and writes the name that the module has for the key, also
   a renamed one.
 - **The name of another item there:** the import would clash, so the statement has the whole path,
-  as
-  ``write `type crate::types::scalar_type_provider::Scalar = ..;` in the wiring of `NameTaken` ``.
-  This case follows each wrong import, such as `use std::fmt::Error;`.
+  as `type crate::types::scalar_type_provider::Scalar = ..;`. This case follows each wrong import,
+  such as `use std::fmt::Error;`.
+- **The name of a type parameter of the table,** as in `<Scalar> App<Scalar>`: the bare name would
+  mean the parameter, so the statement has the whole path here too. No fixture shows this.
 - **A redirected key:** the statement has the path, as `type @app.types.Unit = ..;`.
 - **Several types** share one help, with their imports in front. Two whose short names are equal
   cannot both be imported, so the help asks to import them under different names, and to write a
   statement for each type. No fixture shows this.
+
+**The help says that the statement stands before the entries,** as the one on `open` does. The
+macro refuses a statement after an entry, with an error that lists token kinds.
 
 **Only the entries of the context's own instance count,** for a near miss and for the statements
 below. An entry of `<T> Store<T>` is one of `Store<u8>`, and one of `Store<u16>` is not

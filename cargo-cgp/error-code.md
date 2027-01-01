@@ -799,8 +799,9 @@ entry has the fix.
 - **A path that ends in `Nil`** belongs to a variant without fields. `Nil` is in
   `cgp::core::field::types`.
 - **For an abstract type:** choose the type with `type Scalar = f64;`, after an import of its
-  short name, or with the path of a namespace, as `type @app.types.Unit = u8;`. Where two types
-  have one short name, import each under a name of its own.
+  short name, or with the path of a namespace, as `type @app.types.Unit = u8;`. The statement
+  stands before the entries of the table. Where two types have one short name, import each under a
+  name of its own.
 - **For an array in the path,** as `@LabelTypeProviderComponent.[u8; 2]`: give the array an alias,
   `type Pair = [u8; 2];`, and write the alias in its place. The macros read brackets there as a
   list of keys, so the message has no `help`.
@@ -842,7 +843,7 @@ entry has the fix.
   - **A provider of another component:** wire it under its own key.
   - **A provider that needs an adapter,** such as `WithProvider<…>`: wire the adapter around it.
   - **A type under the key of an abstract type,** as `ScalarTypeProviderComponent: f64`: write
-    `type Scalar = f64;` in place of the entry, or wire `UseType<f64>`.
+    `type Scalar = f64;` in place of the entry and before all others, or wire `UseType<f64>`.
   - **`UseField` for a getter with several methods:** wire `UseFields`.
   - **`UseDelegate` for a component without `#[derive_delegate]`:** dispatch with `open`.
   - **`UseDispatch` or `UseDyn`:** add `#[derive_dispatch]` or `#[derive_dyn]` to the component.

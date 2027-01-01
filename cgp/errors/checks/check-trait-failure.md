@@ -172,10 +172,12 @@ key in place of the type. A call hides the key too, and its `E0599` ends at `App
 
 The tool names the type and its trait,
 ``[CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `App` ``, and its
-`help` says to ``write `type Scalar = ..;` in the wiring of `App` ``, with the path by which to
-import the short name. The import is left out where the short name is in scope, and the statement
-has the whole path where another item has the name. Several types share one headline and one
-`help`. Beside another missing component, the headline keeps the keys, as
+`help` says to
+``write `type Scalar = ..;` in the wiring of `App`, before its entries ``, with the path by which
+to import the short name. The import is left out where the short name is in scope. The statement
+has the whole path where another item, or a type parameter of the table, has the name. Several
+types share one headline and one `help`. Beside another missing component, the headline keeps the
+keys, as
 `` missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `App` ``, and the
 root causes name the type. In [a table of types](../../concepts/aggregate-providers.md) that the
 context delegates to, the message reads
@@ -184,8 +186,9 @@ context delegates to, the message reads
 **An entry with the type in place of a provider,** as `ScalarTypeProviderComponent: f64`, is a
 similar slip. rustc says that `f64: IsProviderFor<…>` is not satisfied and lists other providers.
 The tool says `` [CGP-E115] `f64` is not a provider of `ScalarTypeProvider` ``. Where the abstract
-type has a bound, the `help` of that message has the statement to write in place of the entry. For
-an entry by a path, and for one in another table, it names `UseType<f64>`.
+type has a bound, the `help` of that message has the statement to write in place of the entry. The
+statement goes before all other entries, where the macro accepts it. For an entry by a path, and
+for one in another table, the `help` names `UseType<f64>`.
 
 Bind the type with a [`type`
 statement](../../reference/macros/delegate_components.md#binding-an-abstract-type-with-type), as
