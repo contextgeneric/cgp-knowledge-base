@@ -151,7 +151,7 @@ fn grow(shape: &mut Shape) {
 
 - **A bound on the borrowed extractor for every lifetime.** `for<'a> E::ExtractorRef<'a>: Trait`
   holds for an enum without lifetimes, and fails for one such as
-  `Token<'a> { Word(&'a str), Number(u64) }`. `ExtractorRef<'a>` declares `where Self: 'a`, which
+  `Token<'a> { Word(&'a str), Number(u64) }`, unless `'a` is `'static`. `ExtractorRef<'a>` declares `where Self: 'a`, which
   Rust asks for, and `for<'a>` cannot say "each `'a` that `E` outlives". Take the input as
   `&'a E`, so that `'a` is a parameter of the impl. The [borrowed
   matchers](../providers/dispatch_combinators.md#convenience-matchers) do that for an input
