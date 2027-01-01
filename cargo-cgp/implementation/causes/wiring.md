@@ -150,13 +150,12 @@ failed lookup has it erased.
   (`tests/ui/checks/unregistered-namespace-path/namespace_not_inheriting_base.rs`). So is a
   bare-key `for` loop over `DefaultImpls1<Component>`
   (`tests/ui/hidden/unsatisfied-dependency/log_paths_beside_default_impls_loop.rs`).
-- **Beside the key of a registered component,** the join is left out, since `DefaultNamespace`
-  redirects that key too. The component can be wired by its key or opened
+- **Beside the key of a component that `DefaultNamespace` has an entry for,** the join is left out,
+  since the namespace covers that key too. Its entry is a redirect to the path that the component
+  registers, or a default provider. The component can be wired by its key or opened
   (`tests/ui/checks/unregistered-namespace-path/path_entry_beside_registered_key.rs`,
-  `tests/ui/checks/unregistered-namespace-path/path_entry_beside_opened_component.rs`).
-
-The facts do not cover the default providers of `DefaultNamespace`, so [one join that
-conflicts](../../issues/usability.md#wired-providers) is still offered.
+  `tests/ui/checks/unregistered-namespace-path/path_entry_beside_opened_component.rs`,
+  `tests/ui/checks/unregistered-namespace-path/path_entry_beside_default_provider.rs`).
 
 The `help` that adds the statement takes the place of the one on the key, be it an entry or a `type`
 statement. Both statements redirect the key, so following both `help`s would give an `E0119`. The

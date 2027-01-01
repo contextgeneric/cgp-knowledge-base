@@ -135,12 +135,6 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   (`tests/ui/hidden/unsatisfied-dependency/log_paths_in_namespace_without_default.rs`), and beside
   the key of a registered component
   (`tests/ui/checks/unregistered-namespace-path/path_entry_beside_registered_key.rs`).
-- **The join of `DefaultNamespace` beside a component with a default provider:** the `help` to add
-  `namespace DefaultNamespace;` is offered although the join gives a `[CGP-E011]`. Of the keys of
-  components, only one with a path in the namespace takes it away. An attribute such as
-  `#[default_impl(GreeterComponent in DefaultNamespace)]` gives the component a provider there
-  instead, and a context that wires `GreeterComponent` by its key then conflicts. No fixture shows
-  it.
 - **Two missing components whose `help`s conflict:** each `help` is right for its own component, and
   the tool does not compare them. One component needs `namespace DefaultNamespace;`, and another one
   registers a path there as well, as the error type does. The `help` for the second one names its
