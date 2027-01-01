@@ -324,8 +324,8 @@ delegate_components! {
   }
   ```
 
-  On a `#[cgp_fn]`, the unused parameter fails with `E0207`. A parameter of a method and a type that
-  the body declares fail with a mismatch (`E0308`). Give the parameter or the type another name, or
-  import the abstract type under one, as `#[use_type(HasErrorType.{Error as ContextError})]`. The
-  macro does not compare the names, since the check would have to read every parameter list and
-  every type that a body declares.
+  On a `#[cgp_fn]`, the unused parameter fails with `E0207`. A parameter of a provider's method
+  fails with `E0053`, and a type that the body declares with a mismatch (`E0308`). Give the
+  parameter or the type another name, or import the abstract type under one, as
+  `#[use_type(HasErrorType.{Error as ContextError})]`. The macro does not compare the names, since
+  the check would have to read every parameter list and every type that a body declares.

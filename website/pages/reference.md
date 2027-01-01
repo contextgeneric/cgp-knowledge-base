@@ -27,7 +27,7 @@ when a page is added or split.
 | `functions/` | 5 |
 | `dependencies/` | 5 |
 | `fields/` | 18 |
-| `abstract-types/` | 5 |
+| `abstract-types/` | 7 |
 | `wiring/` | 12 |
 | `checking/` | 4 |
 | `runtime-choice/` | 3 |
@@ -40,9 +40,9 @@ when a page is added or split.
 | `type-level/` | 14 |
 
 - **The sidebar's order** is the order of the table.
-- **`components/`, `functions/`, `dependencies/`, `fields/`, `runtime-choice/`, `enum-dispatch/`,
-  `error-handling/`, `logging/`, and `extensible-data/builder-functions/` have the form of the
-  guide,** and are the examples for the other groups. The code of a group page is in
+- **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `runtime-choice/`,
+  `enum-dispatch/`, `error-handling/`, `logging/`, and `extensible-data/builder-functions/` have
+  the form of the guide,** and are the examples for the other groups. The code of a group page is in
   `tests/reference/`, in a file with the name of the group, such as `runtime_choice.rs`. That of
   `components/` is in `components_and_providers.rs`, because the addresses of an earlier order have
   a directory `components/` there.
@@ -55,6 +55,11 @@ when a page is added or split.
 - **`fields/` has three tables of constructs,** since its page lists 18: those that a reader writes,
   the providers, and the traits behind them. The table of the argument types is on the page of
   `#[implicit]`, and the getter pages name only their differences from it.
+- **`Window` and `Screen` are the contexts of `abstract-types/`,** one with `f64` and one with `u32`
+  for `Scalar`. The group page owns the difference between a type and its key, the types that
+  several contexts share under a prefix, and the error of a type that misses its bound. Tables use
+  the `type` statement, and name the key through its module, as
+  `type scalar_type_provider::Scalar = f64;`, since the trait stands beside the table.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
   the providers show only the wiring and the changed output. `serve` does the same in `logging/`,
   where the test function `printed` reads the lines of `tracing` from a run.
@@ -141,9 +146,10 @@ moves.
 ## What is owed
 
 - **The pages have the form of v0.8.0,** apart from those in `components/`, `functions/`,
-  `dependencies/`, `fields/`, `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`,
-  and `extensible-data/builder-functions/`. Each explains its construct in six sections, often with
-  a long overview before the code, and repeats what its neighbours say. The guide asks for 15 [group
+  `dependencies/`, `fields/`, `abstract-types/`, `runtime-choice/`, `enum-dispatch/`,
+  `error-handling/`, `logging/`, and `extensible-data/builder-functions/`. Each explains its
+  construct in six sections, often with a long overview before the code, and repeats what its
+  neighbours say. The guide asks for 15 [group
   pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
   pages](../writing-guides/reference.md#the-construct-page). Each other group has only a first page
   that lists its constructs, apart from `handlers/monads/`, which has the earlier overview of the
@@ -151,9 +157,8 @@ moves.
   the commit before the move, for the facts that a group page needs.
 - **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
   yet.
-- **Some constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** the open form of
-  `#[use_type]`, `IsTypeComponent`, `PromoteTryProducer`, and `MonadLayer`. The rustdoc already
-  links some of those pages.
+- **Some constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:**
+  `PromoteTryProducer` and `MonadLayer`, which the rustdoc already links.
 - **The pages for what v0.9.0 changes describe v0.8.0.** They use the monads' old names, for
   example. `append_product`, `concat_product`, `contains_value`, and `lift_value` are the pages of
   traits that v0.9.0 removes.
