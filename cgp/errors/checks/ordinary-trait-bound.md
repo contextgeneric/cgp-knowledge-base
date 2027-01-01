@@ -44,7 +44,8 @@ where
 
 delegate_components! {
     App {
-        ScalarTypeProviderComponent: UseType<f64>, // f64: !Eq
+        type scalar_type_provider::Scalar = f64; // f64: !Eq
+
         ScalarEqualityComponent: CompareScalars,
     }
 }
@@ -87,7 +88,7 @@ trait.
 
 The diagnostic does not say which wired type is at fault when the bound is on an abstract type. The
 leaf names `f64` and a note names `Scalar: Eq`, so connect them through the
-`ScalarTypeProviderComponent: UseType<f64>` wiring.
+statement `type scalar_type_provider::Scalar = f64;`.
 
 Exercised by calling the consumer method, the same wiring produces the
 [hidden `E0599`](../hidden/unsatisfied-dependency.md), which never mentions `f64: Eq`, because the method probe
@@ -119,8 +120,8 @@ impl with several unmet needs gives one cause for each. A blanket impl is not fo
 ``the trait bound `Cents: From<Dollars>` is not satisfied``. At a call that gives an `E0599`,
 the headline stays at the bound of the provider.
 
-The tree stops at the bound, without saying that `Scalar` resolves to `f64`, so following the
-abstract-type component to its `UseType<…>` entry remains the reader's step.
+The tree stops at the bound, without saying that `Scalar` resolves to `f64`, so finding the
+`type` statement that binds `Scalar` remains the reader's step.
 
 ## Resolving it
 

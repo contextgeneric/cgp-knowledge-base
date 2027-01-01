@@ -150,7 +150,7 @@ impl IntoMessage<IsUnimplemented> for Rejected {
 }
 ```
 
-A fieldless environmental context `App` that wires `ErrorTypeProviderComponent` to `UseType<String>`
-and `ErrorRaiserComponent` to `RaiseMessage` then raises an `io::Error` as `"error: disk full"`, a
+A fieldless environmental context `App` that binds its error type to `String` and wires
+`ErrorRaiserComponent` to `RaiseMessage` then raises an `io::Error` as `"error: disk full"`, a
 `FormattedArguments` of `format_args!("port {}", 80)` as `"message: port 80"`, and `Rejected(404)`
 as `"rejected with 404"`, all through the one wiring entry.

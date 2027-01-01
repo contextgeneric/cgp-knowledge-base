@@ -249,7 +249,8 @@ pub struct App;
 
 delegate_and_check_components! {
     App {
-        ErrorTypeProviderComponent: UseType<()>, // the function's error is a `String`
+        type error_type_provider::Error = (); // the function's error is a `String`
+
         #[check_params(((), (u64, u64)))]
         TryComputerComponent: CheckedAdd,
     }

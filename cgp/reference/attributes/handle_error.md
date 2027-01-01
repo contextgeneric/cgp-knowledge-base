@@ -267,7 +267,7 @@ error is a `String`, and its providers prefix each message with the context's na
 
 ```rust
 use cgp::core::error::{
-    ErrorRaiserWithContext, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorRaiserWithContext, ErrorRaiserWithContextComponent, error_type_provider,
     ErrorWrapperWithContext, ErrorWrapperWithContextComponent,
 };
 use cgp::prelude::*;
@@ -293,7 +293,8 @@ impl<'a> ErrorWrapperWithContext<FormattedArguments<'a>> for App {
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
+
         ErrorRaiserWithContextComponent: FormatMessage,
         ErrorWrapperWithContextComponent: WrapMessage,
     }

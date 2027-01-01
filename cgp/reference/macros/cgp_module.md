@@ -60,8 +60,8 @@ pub struct App {
 
 delegate_components! {
     App {
-        CurrencyTypeProviderComponent: UseType<String>,
-        QuantityTypeProviderComponent: UseType<u64>,
+        type currency_type_provider::Currency = String;
+        type quantity_type_provider::Quantity = u64;
     }
 }
 
@@ -296,7 +296,7 @@ context names the alias:
   also lets the definition build the struct and read its fields.
 - **A field of a context** has the alias as its type, as `pub balance: Amount<App>`. When an
   abstract type of the module has `Send` as a supertrait of its trait, the field needs
-  [another form](../../concepts/abstract-types.md#abstract-types-in-a-contexts-fields).
+  [another form](../../guides/abstract-types-in-fields.md).
 - **An impl by hand** stands beside the module, since the module holds no impl blocks. It names
   the inner item with its parameters:
 

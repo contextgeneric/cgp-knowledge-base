@@ -30,21 +30,13 @@ delegate_components! {
             ApiHandlerComponent,
         };
 
-        ErrorTypeProviderComponent: UseType<AppError>,
+        type Error = AppError;
+        type [UserId, Password, HashedPassword] = String;
+        type Quantity = u64;
+        type Currency = DemoCurrency;
 
         @HttpErrorRaiserComponent.<Code> Code.String:
             DisplayHttpError,
-
-        [
-            UserIdTypeProviderComponent,
-            PasswordTypeProviderComponent,
-            HashedPasswordTypeProviderComponent,
-        ]:
-            UseType<String>,
-        QuantityTypeProviderComponent:
-            UseType<u64>,
-        CurrencyTypeProviderComponent:
-            UseType<DemoCurrency>,
 
         [
             PasswordCheckerComponent,
@@ -100,7 +92,7 @@ since the component's crate writes it.
 **Choose a prefix by what may be wired apart, and not by today's providers.** Code in other crates
 writes the path, so it is expensive to change later. The abstract types have a path of their own
 here, although the mock could wire them beside the logic. A production context will take its
-password logic from a database, and keep `UseType<String>` for the types. It can then point
+password logic from a database, and keep `String` for the types. It can then point
 `@app.auth` and `@app.auth.types` at different providers.
 
 ### Forwarding a path to a bundle
@@ -146,22 +138,13 @@ has the prefixes:
 ```rust
 cgp_namespace! {
     new MockNamespace: DefaultNamespace {
-        @cgp.core.error.ErrorTypeProviderComponent:
-            UseType<AppError>,
+        type @cgp.core.error.Error = AppError;
+        type @app.auth.types.{UserId, Password, HashedPassword} = String;
+        type @app.finance.types.Quantity = u64;
+        type @app.finance.types.Currency = DemoCurrency;
 
         @app.error.HttpErrorRaiserComponent.<Code> Code.String:
             DisplayHttpError,
-
-        @app.auth.types.{
-            UserIdTypeProviderComponent,
-            PasswordTypeProviderComponent,
-            HashedPasswordTypeProviderComponent,
-        }:
-            UseType<String>,
-        @app.finance.types.QuantityTypeProviderComponent:
-            UseType<u64>,
-        @app.finance.types.CurrencyTypeProviderComponent:
-            UseType<DemoCurrency>,
     }
 }
 ```
@@ -206,10 +189,10 @@ where
 ```
 
 The other providers of the mock register in the same way. The entries in the body of `MockNamespace`
-cannot. The application has no provider block for `UseType`, which comes from CGP.
-`DisplayHttpError` is generic over the detail, which the key `String` does not name, and a
-registration
-[has to name every parameter](../reference/attributes/default_impl.md#known-limitations).
+cannot. The application has no provider block for a `type` statement, whose provider, `UseType`,
+comes from CGP. `DisplayHttpError` is generic over the detail, which the key `String` does not name,
+and a registration [has to name every
+parameter](../reference/attributes/default_impl.md#known-limitations).
 
 ### Limitations of `#[default_impl]`
 

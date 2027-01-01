@@ -288,7 +288,8 @@ pub struct Rectangle {
 
 delegate_components! {
     Rectangle {
-        ScalarTypeProviderComponent: UseType<f64>,
+        type scalar_type_provider::Scalar = f64;
+
         AreaCalculatorComponent: RectangleAreaCalculator,
     }
 }

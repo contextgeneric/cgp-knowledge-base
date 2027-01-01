@@ -91,7 +91,7 @@ alias reads:
   `AsRef<Value>`, as [`UseFieldRef`](use_field_ref.md) does.
 - **`WithContext`** asks the context itself, through [`UseContext`](use_context.md): for a getter it
   reads the context's `HasField` entry keyed by the component's marker, and for a type component it
-  reads the context's `HasType` keyed by the marker. So `TypeProviderComponent: UseType<String>`
+  reads the context's `HasType` keyed by the marker. So `type TypeProviderComponent = String;`
   beside `NameTypeProviderComponent: WithContext` makes `Name` resolve to `String`, and a getter
   wired to `WithContext` needs a hand-written `HasField<NameGetterComponent>` impl, since no derive
   keys a field by a component marker.

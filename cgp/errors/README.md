@@ -164,7 +164,7 @@ unknown name gets.
 | `E0271` | "expected `IntoIter<u16>` to be an iterator that yields `u8`" | `to be an iterator` | [Unsatisfied ordinary trait bound](checks/ordinary-trait-bound.md) |
 | `E0271` | `<… as HasField<…>>::Value ==`, or an abstract type that differs from the one a provider fixes | – | [Check-trait failure](checks/check-trait-failure.md) |
 | `E0275` | "overflow evaluating the requirement", at a `cgp_namespace!`, or at a check of a context that joins it | `__Key__` | [Namespace inheritance cycle](wiring/namespace-inheritance-cycle.md) |
-| `E0275` | the same at a field of a context, and at its wiring | – | [a context's field of its own abstract type](../concepts/abstract-types.md#abstract-types-in-a-contexts-fields), or of [a module's projection](../reference/macros/cgp_module.md#known-limitations) |
+| `E0275` | the same at a field of a context, and at its wiring | – | [a context's field of its own abstract type](../guides/abstract-types-in-fields.md), or of [a module's projection](../reference/macros/cgp_module.md#known-limitations) |
 | `E0275` | the same at a check of a component | – | [Wiring cycle](wiring/wiring-cycle.md) |
 | `E0277` | ``the size for values of type `Self` cannot be known``, on `#[cgp_module]` | `` values of type `Self` `` | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0277` | ``the size for values of type `[u8]` cannot be known``, on a getter macro | `values of type` | [Ill-formed generated type](lowering/ill-formed-generated-type.md) |

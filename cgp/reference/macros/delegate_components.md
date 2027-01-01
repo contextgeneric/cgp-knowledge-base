@@ -135,6 +135,24 @@ The statement means the same as the entry `ErrorTypeProviderComponent: UseType<a
 with [`UseType`](../providers/use_type.md) as the provider. Use the entry for any other provider,
 such as one of an error backend, and in the body of a `for` loop.
 
+Several contexts can share their types through an [aggregate
+provider](../../concepts/aggregate-providers.md) that holds the statements:
+
+```rust
+delegate_components! {
+    new AppTypes {
+        type Width = u32;
+        type Height = u32;
+    }
+}
+
+delegate_components! {
+    App {
+        [Width, Height]: AppTypes,
+    }
+}
+```
+
 **The left side is a [key](#keys) of any form,** by its short name, its full name, or a path of its
 module:
 
@@ -172,7 +190,8 @@ These mistakes are easy to make:
 - **A list behind the name for a parameter.** `type Value<T> = Vec<T>;` takes `T` for a type that
   exists (`E0425`). The parameter is declared in front, as `type <T> Value<T> = Vec<T>;`.
 - **A dot in place of `::`.** In a path, a dot separates the segments, and `::` stays inside one.
-  `@app.size.depth_type_provider.Depth` compiles as another path, which nothing reads.
+  With `Depth` in scope, `@app.size.depth_type_provider.Depth` compiles as another path, which
+  nothing reads.
 - **A path that begins with a type,** as `@MyApp.Error`. The first type is then `MyApp`, which is
   not the key of an abstract type. Such a path keeps the entry, `@MyApp.Error: UseType<String>`.
 
@@ -354,7 +373,7 @@ The parser refuses these forms, and its message often names another cause:
 
 | Form | Message | Write instead |
 | --- | --- | --- |
-| a statement behind an entry | ``expected `:` `` at the name behind `open`; for a loop, a list that begins with ``expected one of: identifier, `fn` `` | the statement first |
+| a statement behind an entry | ``expected `:` `` at the name behind `open`; for `type` and a loop, a list that begins with `expected one of:` | the statement first |
 | `open FooComponent, BarComponent;` | ``expected `;` `` | `open { FooComponent, BarComponent };` |
 | `type Error = String,` | ``expected `;` `` | `type Error = String;` |
 | `type app.Error = String;` | ``expected `=` `` | `type @app.Error = String;` |

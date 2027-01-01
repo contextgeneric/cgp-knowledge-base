@@ -307,7 +307,7 @@ are ordinary CGP, and each provider reads its own field from the context:
 use std::sync::Arc;
 
 use cgp::core::component::{AsDyn, UseDyn};
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+use cgp::core::error::{ErrorRaiserComponent, error_type_provider};
 use cgp::extra::error::RaiseFrom;
 use cgp::prelude::*;
 
@@ -365,8 +365,8 @@ pub struct App {
 delegate_components! {
     App {
         open ErrorRaiserComponent;
+        type error_type_provider::Error = String;
 
-        ErrorTypeProviderComponent: UseType<String>,
         @ErrorRaiserComponent.String: RaiseFrom,
         NotifierComponent: UseDyn<Symbol!("notifier")>,
     }

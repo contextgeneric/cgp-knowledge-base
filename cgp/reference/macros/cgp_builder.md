@@ -203,7 +203,7 @@ A composite without a receiver, under `#[finalize]`, builds an `App` in one call
 can fail, and its second cannot:
 
 ```rust
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+use cgp::core::error::{ErrorRaiserComponent, error_type_provider};
 use cgp::extra::error::RaiseFrom;
 use cgp::prelude::*;
 
@@ -242,7 +242,8 @@ pub struct App {
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
+
         ErrorRaiserComponent: RaiseFrom,
     }
 }

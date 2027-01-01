@@ -211,8 +211,8 @@ it stale.
   context's own consumer impl, and its circular-dependency trap.
 - [use_default.md](cgp/reference/providers/use_default.md) — select a component's default method
   bodies.
-- [use_delegated_type.md](cgp/reference/providers/use_delegated_type.md) — resolve an abstract type
-  through a lookup table.
+- [use_delegated_type.md](cgp/reference/providers/use_delegated_type.md) — resolve abstract types
+  through a table that maps keys to types.
 - [use_delegate.md](cgp/reference/providers/use_delegate.md) — dispatch on a generic parameter through
   an inner table (the legacy form of `open`).
 - [use_dispatch.md](cgp/reference/providers/use_dispatch.md) — implement a `#[derive_dispatch]`
@@ -226,8 +226,8 @@ it stale.
   `UseField`.
 - [use_fields.md](cgp/reference/providers/use_fields.md) — the getter provider keyed by the method
   name.
-- [use_type.md](cgp/reference/providers/use_type.md) — supply a concrete type for an abstract-type
-  component.
+- [use_type.md](cgp/reference/providers/use_type.md) — the provider behind a `type` statement,
+  which supplies one concrete type.
 - [with_provider.md](cgp/reference/providers/with_provider.md) — adapt a foundational provider into a
   named component, with the `WithType`/`WithField`/`WithContext` aliases.
 
@@ -285,8 +285,8 @@ it stale.
 
 - [README.md](cgp/concepts/README.md) — the list of concepts.
 - [abstract-types.md](cgp/concepts/abstract-types.md) — associated types each context chooses for
-  itself, why a determined type propagates nowhere while a parameter propagates everywhere, and how
-  a context's own field holds one.
+  itself, why a determined type propagates nowhere while a parameter propagates everywhere, how one
+  is declared, bound, and imported, and how the type and its wiring key share a name.
 - [aggregate-providers.md](cgp/concepts/aggregate-providers.md) — bundling component wirings into a
   reusable provider, why such a bundle is a provider rather than a context, and how a context
   forwards a namespace path to one.
@@ -352,6 +352,8 @@ it stale.
 - [dispatching-per-type.md](cgp/guides/dispatching-per-type.md) — prefer the `open` statement or a
   namespace over a `UseDelegate` table, and a longer path key over a `UseInputDelegate` table when
   dispatching on a later parameter.
+- [abstract-types-in-fields.md](cgp/guides/abstract-types-in-fields.md) — name a context's own
+  abstract type in its fields, the two cases that overflow with an `E0275`, and the ways out.
 - [importing-abstract-types.md](cgp/guides/importing-abstract-types.md) — prefer `#[use_type]` aliases
   over a supertrait plus `Self::Type`, and import a `#[cgp_module]`'s types plain or open.
 - [naming-a-type-dependency.md](cgp/guides/naming-a-type-dependency.md) — infer a needed type from a

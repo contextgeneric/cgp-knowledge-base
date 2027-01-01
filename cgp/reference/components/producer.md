@@ -79,7 +79,8 @@ fn default_port() -> u16 {
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
+
         [ComputerComponent, HandlerComponent]: DefaultPort,
     }
 }

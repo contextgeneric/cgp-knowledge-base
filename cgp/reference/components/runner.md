@@ -114,7 +114,7 @@ impl of `CanSendRun` above conflicts as well, and so does one of `SendRunner` fo
 proxy becomes a provider for the concrete context instead:
 
 ```rust
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 use cgp::extra::run::{CanRun, SendRunner, SendRunnerComponent};
 
 #[cgp_impl(new SendActionA)]
@@ -127,8 +127,8 @@ impl SendRunner<ActionA> for App {
 delegate_components! {
     App {
         namespace DefaultNamespace;
+        type @cgp.core.error.error_type_provider::Error = Infallible;
 
-        @cgp.core.error.ErrorTypeProviderComponent: UseType<Infallible>,
         @cgp.extra.run.RunnerComponent.ActionA: RunWithFooBar,
         @cgp.extra.run.RunnerComponent.ActionB: SpawnAndRun<ActionA>,
         @cgp.extra.run.SendRunnerComponent.ActionA: SendActionA,

@@ -10,18 +10,15 @@ provider chooses the concrete type behind it.
 
 ## Purpose
 
-`UseType` spares a context from writing a provider every time it fixes an abstract type. An abstract
-type is a trait with one associated type, such as
-`#[cgp_type] trait HasScalarType { type Scalar; }`. Without `UseType`, choosing `f64` for `Scalar`
-would take a bespoke provider whose only content is `type Scalar = f64;`, repeated for every
-abstract type and every choice.
+`UseType` is the one provider behind every choice of a concrete type, so that no provider has to be
+written for each. A table seldom names it, because the statement
+[`type Scalar = f64;`](../macros/delegate_components.md#binding-an-abstract-type-with-type) wires a
+key to `UseType<f64>`. The name appears in these places:
 
-`UseType<T>` captures that shape once. Wiring a context's type component to `UseType<f64>` sets
-the abstract type to `f64` with no custom impl. A table writes this wiring as
-[`type Scalar = f64;`](../macros/delegate_components.md#binding-an-abstract-type-with-type), and
-seldom names the provider itself. It plays the role for types that [`UseField`](use_field.md)
-plays for getters: a general provider parameterized by exactly what the context wants to supply.
-Like every provider it holds no runtime data and exists only to be named in a delegation table.
+- **In error messages,** as `String: Copy` "required for `UseType<String>`", when a type misses the
+  bound of the abstract type.
+- **In an entry where a `type` statement cannot stand,** as in the body of a `for` loop.
+- **In older code,** as the entry `ScalarTypeProviderComponent: UseType<f64>`.
 
 ## Definition
 
@@ -54,10 +51,10 @@ impl<Context, Tag, Type> TypeProvider<Context, Tag> for UseType<Type> {
 - **Every [`#[cgp_type]`](../macros/cgp_type.md) component.** The macro generates [an impl of the
   component's own provider trait](../macros/cgp_type.md#expansion) for `UseType`.
 
-The first impl ignores the tag, so a single `TypeProviderComponent: UseType<f64>` entry resolves
-`HasType<Tag>` to `f64` for every `Tag`. The second makes
-`ScalarTypeProviderComponent: UseType<f64>` set `Scalar = f64`. The statement `type Scalar = f64;`
-expands to that entry, with [a bound on the key](../macros/delegate_components.md#expansion).
+The first impl ignores the tag, so one entry with `UseType<f64>` resolves `HasType<Tag>` to `f64`
+for every `Tag`. The statement `type Scalar = f64;` expands to the entry
+`ScalarTypeProviderComponent: UseType<f64>`, with [a bound on the
+key](../macros/delegate_components.md#expansion).
 
 A bound on the associated type, such as `type Scalar: Copy`, is copied into the generated impl's
 `where` clause. Wiring is lazy, so an unsatisfied bound is not reported where the entry is
@@ -66,10 +63,9 @@ or until a [`check_components!`](../macros/check_components.md) block checks the
 reports ``error[E0277]: the trait bound `String: Copy` is not satisfied`` with the note
 ``required for `cgp::prelude::UseType<String>` to implement `IsProviderFor<ScalarTypeProviderComponent, App>` ``.
 
-[`UseDelegatedType`](use_delegated_type.md) looks the type up in a table instead, which serves
-several components with one entry. `WithType<T>` reaches the same result as `UseType<T>` by another
-route. The `WithProvider` impl that `#[cgp_type]` generates accepts any `TypeProvider` for the
-component's key, and `UseType<T>` is one through its built-in impl.
+`WithType<T>` reaches the same result as `UseType<T>` by another route. The `WithProvider` impl that
+`#[cgp_type]` generates accepts any `TypeProvider` for the component's key, and `UseType<T>` is one
+through its built-in impl.
 
 ## Examples
 

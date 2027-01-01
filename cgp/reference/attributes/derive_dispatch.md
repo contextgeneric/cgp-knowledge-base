@@ -331,7 +331,7 @@ argument, and the context wires each payload to its own provider and the enum to
 
 ```rust
 use cgp::core::component::UseDispatch;
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 use cgp::prelude::*;
 
 #[cgp_component(Encoder)]
@@ -371,8 +371,7 @@ pub struct App;
 delegate_components! {
     App {
         open EncoderComponent;
-
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
 
         @EncoderComponent.Foo: EncodeFoo,
         @EncoderComponent.Bar: EncodeBar,

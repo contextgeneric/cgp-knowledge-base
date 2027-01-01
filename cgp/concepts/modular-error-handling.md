@@ -34,9 +34,9 @@ several unrelated error types with no way to unify them; by having every fallibl
 `HasErrorType`, they all refer to the *same* `Self::Error`. The `Debug` bound is the only
 requirement the abstract error carries, enough for `.unwrap()` and logging, and it propagates to
 whatever concrete type a context eventually wires in. A context fixes that type either directly,
-`impl HasErrorType for App { type Error = anyhow::Error; }`, or, more commonly, by wiring its
-error-type component to a provider such as `UseType<AppError>`, since `HasErrorType` is an
-[abstract-type component](abstract-types.md).
+`impl HasErrorType for App { type Error = anyhow::Error; }`, or, more commonly, in its
+wiring table, `type Error = anyhow::Error;`, since `HasErrorType` is an [abstract
+type](abstract-types.md).
 
 ## Raising and wrapping as operations
 
@@ -238,8 +238,8 @@ error type:
 delegate_components! {
     App {
         open ErrorRaiserComponent;
+        type error_type_provider::Error = String;
 
-        ErrorTypeProviderComponent: UseType<String>,
         @ErrorRaiserComponent.String: RaiseFrom,
         @ErrorRaiserComponent.ParseIntError: DebugError,
     }

@@ -89,8 +89,8 @@ so one provider can stand under both keys:
 delegate_components! {
     App {
         open {ErrorRaiserComponent, ErrorRaiserWithContextComponent};
+        type error_type_provider::Error = String;
 
-        ErrorTypeProviderComponent: UseType<String>,
         @[ErrorRaiserComponent, ErrorRaiserWithContextComponent].String: RaiseFrom,
         @[ErrorRaiserComponent, ErrorRaiserWithContextComponent].ParseIntError: DebugError,
     }
@@ -119,7 +119,7 @@ ignores wrapping detail:
 ```rust
 use core::num::ParseIntError;
 use cgp::prelude::*;
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
+use cgp::core::error::{ErrorRaiserComponent, error_type_provider, ErrorWrapperComponent};
 use cgp::extra::error::{DebugError, DiscardDetail, RaiseFrom};
 
 pub struct App;
@@ -127,8 +127,8 @@ pub struct App;
 delegate_components! {
     App {
         open ErrorRaiserComponent;
+        type error_type_provider::Error = String;
 
-        ErrorTypeProviderComponent: UseType<String>,
         ErrorWrapperComponent: DiscardDetail,
         @ErrorRaiserComponent.String: RaiseFrom,
         @ErrorRaiserComponent.ParseIntError: DebugError,

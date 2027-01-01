@@ -219,18 +219,11 @@ every dependency of the module's functions.
 
 These details are easy to get wrong.
 
-**The wiring key comes from the associated type, not the trait.** `#[cgp_type]` keys the generated
-names off the associated type, so `type Db` yields `DbTypeProviderComponent` and
-`type Transaction` yields `TransactionTypeProviderComponent`, not `HasDbTypeComponent`. The short
-names are `db_type_provider::Db` and `transaction_type_provider::Transaction`.
-
-**One word on both sides binds the key.** With the short name in scope,
-`type Transaction = Transaction;` binds the abstract type to its own key, although a struct of
-that name was meant. Name the struct by its path, as `type Transaction = model::Transaction;`.
-
-**The key of the error type is not in the prelude.** Import `error_type_provider::Error` or
-`ErrorTypeProviderComponent` from `cgp::core::error`, along with any [error
-provider](../reference/providers/error_providers.md) the context wires.
+**The name of a wiring key comes from the associated type, not the trait,** and a statement with one
+word on both sides, as `type Transaction = Transaction;`, binds the type to its own key. [The names
+of a key](../reference/macros/cgp_type.md#syntax) and [the mistakes in a `type`
+statement](../reference/macros/delegate_components.md#binding-an-abstract-type-with-type) have the
+details.
 
 **An alias standing alone as an expression is not the abstract type.** `#[use_type]` substitutes the
 alias in every type position (signatures, `where` predicates, `let` annotations) and as the

@@ -79,7 +79,7 @@ implementing `ErrorRaiserWithContext` for the message, which receives the contex
 
 ```rust
 use cgp::core::error::{
-    ErrorRaiserWithContext, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorRaiserWithContext, ErrorRaiserWithContextComponent, error_type_provider,
 };
 use cgp::prelude::*;
 
@@ -97,7 +97,8 @@ impl<'a> ErrorRaiserWithContext<FormattedArguments<'a>> for App {
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
+
         ErrorRaiserWithContextComponent: RaiseWithSession,
     }
 }

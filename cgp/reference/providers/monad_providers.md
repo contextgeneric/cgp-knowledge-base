@@ -131,14 +131,15 @@ An environmental context wires the pipeline that stops at the first error under 
 through `AndThenMonadic`, and under `HandlerComponent` through `PipeHandlers`:
 
 ```rust
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 use cgp::extra::handler::{ComputerComponent, HandlerComponent};
 
 pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<&'static str>,
+        type error_type_provider::Error = &'static str;
+
         ComputerComponent: PipeMonadic<AndThenMonadic, Product![Increment, Increment, Increment]>,
         HandlerComponent: PipeHandlers<Product![Increment, Increment, Increment]>,
     }
@@ -177,7 +178,8 @@ pub struct Service;
 
 delegate_components! {
     Service {
-        ErrorTypeProviderComponent: UseType<&'static str>,
+        type error_type_provider::Error = &'static str;
+
         TryComputerComponent: TryPromote<WithFallback>,
         HandlerComponent: PromoteAsync<TryPromote<WithFallback>>,
     }

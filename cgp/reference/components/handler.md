@@ -160,7 +160,7 @@ A context answers that bound with a synchronous computer lifted in two steps:
 use core::marker::PhantomData;
 use cgp::extra::handler::{Computer, ComputerComponent, HandlerComponent};
 use cgp::prelude::*;
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 use cgp::extra::handler::{CanHandle, Promote, PromoteAsync};
 
 #[cgp_new_provider]
@@ -176,7 +176,8 @@ pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
+
         HandlerComponent: PromoteAsync<Promote<Double>>,
     }
 }
@@ -198,7 +199,7 @@ message into a context whose error type is `String`, so `RaiseFrom` raises it th
 use core::marker::PhantomData;
 use cgp::extra::handler::{CanHandleRef, HandlerRef, HandlerRefComponent};
 use cgp::prelude::*;
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+use cgp::core::error::{ErrorRaiserComponent, error_type_provider};
 use cgp::extra::error::RaiseFrom;
 
 #[cgp_impl(new NonEmptyLength)]
@@ -224,7 +225,8 @@ pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
+
         ErrorRaiserComponent: RaiseFrom,
         HandlerRefComponent: NonEmptyLength,
     }

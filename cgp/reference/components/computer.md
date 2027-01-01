@@ -137,7 +137,7 @@ use core::marker::PhantomData;
 use cgp::extra::handler::{CanCompute, CanTryCompute, PromoteComputer};
 use cgp::extra::handler::{Computer, ComputerComponent, TryComputer, TryComputerComponent};
 use cgp::prelude::*;
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 
 #[cgp_new_provider]
 impl<Context, Code> Computer<Context, Code, u64> for Double {
@@ -152,7 +152,8 @@ pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
+
         ComputerComponent: Double,
         TryComputerComponent: PromoteComputer<Double>,
     }

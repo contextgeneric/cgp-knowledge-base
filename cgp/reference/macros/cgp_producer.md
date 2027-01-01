@@ -142,8 +142,8 @@ The table gives all eight other members to the bundle
 returns `Result<T, E>` gets `PromoteTryProducer<Self>` instead, and nothing else in the expansion
 differs.
 
-The fallible members need the context to wire `ErrorTypeProviderComponent`, imported from
-`cgp::core::error`, while `produce` and `compute` do not.
+The fallible members need an error type on the context, as `type Error = String;` binds it, while
+`produce` and `compute` do not.
 
 ## Examples
 
@@ -152,7 +152,7 @@ then reads the value through each handler shape:
 
 ```rust
 use cgp::prelude::*;
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 use cgp::extra::handler::{Computer, Handler, Producer, TryComputer};
 
 #[cgp_producer]
@@ -164,7 +164,7 @@ pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<String>,
+        type error_type_provider::Error = String;
     }
 }
 

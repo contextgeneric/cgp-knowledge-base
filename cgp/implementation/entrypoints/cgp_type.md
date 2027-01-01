@@ -11,7 +11,8 @@ the macro leaves out.
 Without a name in the attribute, `cgp_type` names the provider trait after the associated type, as
 `ScalarTypeProvider`. It has to do so before the shared pipeline runs, which rejects a missing name
 with "the `provider` key must be given". The arguments are therefore parsed in their raw form first.
-The attribute's grammar and the names of the other items are those of `#[cgp_component]`.
+The attribute's grammar and the names of the other items are those of `#[cgp_component]`. The tests
+have the keyed form, with type and lifetime parameters, and no snapshot of it.
 
 ## The modules of the key
 
@@ -30,7 +31,7 @@ impl](../../reference/macros/cgp_type.md#the-modules-of-the-key). Each part has 
   private one, because rustc refuses to re-export the private one itself (`E0365`).
 - **The private module named after the consumer trait.** A glob of an outer module, as
   `use super::*;`, does bring it in, and
-  [clashes](../../reference/macros/cgp_type.md#the-key-and-its-short-name) where that module has a
+  [clashes](../../reference/macros/cgp_type.md#names-that-clash) where that module has a
   trait of the same name. A name after the provider trait would clash for any two traits whose
   types have one name.
 - **Re-exports and no alias of the key.** With `pub type ErrorTypeProviderComponent = ..;`, rustc
@@ -98,8 +99,3 @@ document on the framework](../framework.md#the-order-of-lifetimes) explains.
 
 `#[derive_dyn]` is rejected in `to_items`, before any item is emitted. The collector of attributes
 is shared with `#[cgp_component]`, and accepts it.
-
-## Gaps in the tests
-
-No test has a trait with a lifetime parameter under this macro. The keyed form of the attribute is
-tested, without a snapshot.

@@ -102,7 +102,7 @@ use core::marker::PhantomData;
 use core::num::ParseIntError;
 use cgp::extra::handler::{TryComputer, TryComputerComponent};
 use cgp::prelude::*;
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+use cgp::core::error::{ErrorRaiserComponent, error_type_provider};
 use cgp::extra::error::RaiseFrom;
 use cgp::extra::handler::CanTryCompute;
 
@@ -134,7 +134,8 @@ pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<AppError>,
+        type error_type_provider::Error = AppError;
+
         ErrorRaiserComponent: RaiseFrom,
         TryComputerComponent: ParseU64,
     }

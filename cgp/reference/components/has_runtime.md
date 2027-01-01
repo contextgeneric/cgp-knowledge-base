@@ -35,8 +35,8 @@ pub type RuntimeOf<Context> = <Context as HasRuntimeType>::Runtime;
 ```
 
 `#[cgp_type]` derives the provider name from the associated type, so `Runtime` yields the provider
-trait `RuntimeTypeProvider` and the key `RuntimeTypeProviderComponent`. `Runtime` has no bound, so
-any type may be plugged in.
+trait `RuntimeTypeProvider` and the key `RuntimeTypeProviderComponent`, whose short name is
+`runtime_type_provider::Runtime`. `Runtime` has no bound, so any sized type may be plugged in.
 
 `HasRuntime` is a getter component defined with [`#[cgp_getter]`](../macros/cgp_getter.md),
 importing the runtime type with [`#[use_type(HasRuntimeType.Runtime)]`](../attributes/use_type.md):
@@ -60,10 +60,9 @@ Neither component is in the prelude. All the names above are imported from `cgp:
 ## Behavior
 
 A context sets its runtime type as it would any `#[cgp_type]` abstract type: by implementing
-`HasRuntimeType` directly, or by wiring `RuntimeTypeProviderComponent` to
-[`UseType<TokioRuntime>`](../providers/use_type.md), after which `RuntimeOf<Context>` is
-`TokioRuntime`. The generated constructs are the usual [`#[cgp_type]`](../macros/cgp_type.md)
-expansion.
+`HasRuntimeType` directly, or with a [`type`
+statement](../macros/delegate_components.md#binding-an-abstract-type-with-type), as
+`type Runtime = TokioRuntime;`.
 
 A context supplies its runtime value as it would any `#[cgp_getter]` getter: by implementing
 `HasRuntime` directly, or by wiring `RuntimeGetterComponent` to a provider that `#[cgp_getter]`
@@ -74,9 +73,9 @@ with another field name wires [`UseField`](../providers/use_field.md), as
 `HasRuntime` without also declaring its runtime type.
 
 Both components have a [`#[prefix]`](../attributes/prefix.md) in `DefaultNamespace`. A context that
-joins it wires them at `@cgp.extra.runtime.RuntimeTypeProviderComponent` and
-`@cgp.extra.runtime.RuntimeGetterComponent`, and an entry with the bare key conflicts there
-(`E0119`). A direct impl of either trait works in every context.
+joins it writes `type @cgp.extra.runtime.Runtime = TokioRuntime;` and an entry for
+`@cgp.extra.runtime.RuntimeGetterComponent`. The bare keys conflict there (`E0119`). A
+direct impl of either trait works in every context.
 
 Providers then import the trait with [`#[uses(HasRuntime)]`](../attributes/uses.md) and call
 `self.runtime()` to get a `&RuntimeOf<Self>`, never naming the concrete runtime. The same effectful
@@ -90,7 +89,7 @@ A context declares its runtime type and the field that holds the runtime:
 use cgp::core::component::UseFields;
 use cgp::prelude::*;
 use cgp::extra::runtime::{
-    HasRuntime, HasRuntimeType, RuntimeGetterComponent, RuntimeTypeProviderComponent,
+    HasRuntime, HasRuntimeType, RuntimeGetterComponent, runtime_type_provider,
 };
 
 pub struct TokioRuntime { /* handle, clock, etc. */ }
@@ -102,7 +101,8 @@ pub struct App {
 
 delegate_components! {
     App {
-        RuntimeTypeProviderComponent: UseType<TokioRuntime>,
+        type runtime_type_provider::Runtime = TokioRuntime;
+
         RuntimeGetterComponent: UseFields,
     }
 }
@@ -115,6 +115,6 @@ pub fn current_runtime(&self) -> &Runtime {
 }
 ```
 
-`App` resolves `HasRuntimeType` to `TokioRuntime` through `UseType` and `HasRuntime` through its
-`runtime` field. `current_runtime` names neither `TokioRuntime` nor the field, so a test context
-that wires `UseType<MockRuntime>` and its own field reuses it unchanged.
+`App` binds `Runtime` to `TokioRuntime`, and resolves `HasRuntime` through its `runtime` field.
+`current_runtime` names neither `TokioRuntime` nor the field, so a test context that binds
+`MockRuntime` and wires its own field reuses it unchanged.

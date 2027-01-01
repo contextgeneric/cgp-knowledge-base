@@ -289,14 +289,14 @@ impl Loader {
 The context chooses both the error type and the provider used for each source error type:
 
 ```rust
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+use cgp::core::error::{ErrorRaiserComponent, error_type_provider};
 use cgp::extra::error::RaiseFrom;
 
 delegate_components! {
     App {
         open ErrorRaiserComponent;
+        type error_type_provider::Error = String;
 
-        ErrorTypeProviderComponent: UseType<String>,
         LoaderComponent: LoadOrFail,
 
         @ErrorRaiserComponent.String: RaiseFrom,
@@ -336,11 +336,11 @@ CGP wiring can select associated types as well as operation implementations. Thi
 configuration chooses the context's error type:
 
 ```rust
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseType<anyhow::Error>,
+        type error_type_provider::Error = anyhow::Error;
     }
 }
 ```

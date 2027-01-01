@@ -221,12 +221,13 @@ A wiring table names the provider for each component without listing those entri
 order. Providers obtain their declared dependencies through the same context:
 
 ```rust
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 
 delegate_components! {
     App {
+        type error_type_provider::Error = anyhow::Error;
+
         StorageObjectFetcherComponent: FetchS3Object,
-        ErrorTypeProviderComponent: UseType<anyhow::Error>,
         // ... further components, in any order
     }
 }

@@ -39,8 +39,8 @@ The parts are these:
   `Debug`.
 - **`#[cgp_type]`** makes the trait a full abstract-type component. It generates the provider
   trait `ErrorTypeProvider`, the key `ErrorTypeProviderComponent` with its [short
-  name](../macros/cgp_type.md#the-key-and-its-short-name) `error_type_provider::Error`, the
-  blanket impls, and a [`UseType`](../providers/use_type.md) impl, all carrying the `Debug` bound.
+  name](../macros/cgp_type.md#the-key-and-its-short-name) `error_type_provider::Error`, and the
+  rest of the [expansion](../macros/cgp_type.md#expansion).
 - **[`#[prefix(@cgp.core.error in DefaultNamespace)]`](../attributes/prefix.md)** registers the
   component in `DefaultNamespace` under the path `@cgp.core.error`, so a context that joins that
   namespace binds the error type as `type @cgp.core.error.Error = AppError;`.

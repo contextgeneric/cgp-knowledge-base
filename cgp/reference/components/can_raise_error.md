@@ -109,8 +109,8 @@ cgp_namespace! {
 delegate_components! {
     App {
         namespace AppNamespace;
+        type @cgp.core.error.error_type_provider::Error = String;
 
-        @cgp.core.error.ErrorTypeProviderComponent: UseType<String>,
         @cgp.core.error.raiser.ErrorRaiserComponent.String: RaiseFrom,
         @cgp.core.error.raiser.ErrorRaiserComponent.ParseIntError: DebugError,
     }
@@ -171,7 +171,7 @@ is a `String`, and it formats each message with `DisplayError`:
 
 ```rust
 use cgp::core::error::{
-    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, error_type_provider,
     RaiseErrorWithoutContext,
 };
 use cgp::extra::error::{DisplayError, RaiseFrom};
@@ -191,8 +191,8 @@ pub struct App;
 delegate_components! {
     App {
         open ErrorRaiserComponent;
+        type error_type_provider::Error = String;
 
-        ErrorTypeProviderComponent: UseType<String>,
         @ErrorRaiserComponent.String: RaiseFrom,
         @ErrorRaiserComponent.<'a> FormattedArguments<'a>: DisplayError,
         ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
