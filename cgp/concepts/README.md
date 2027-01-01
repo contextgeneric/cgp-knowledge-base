@@ -16,6 +16,8 @@ gets a document of its own.
   **parameter-targeted**), and how to pick the lowest tier a use case needs. Read it before writing
   a document whose examples span more than one of those shapes, since nothing in a signature marks
   the difference and a reader who generalizes from one loses the meaning of "context".
+- [Choosing a provider at runtime](runtime-choice.md): a context that takes a component's provider
+  from a field, why a provider needs a value form for it, what the checks cover, and the limits.
 - [Consumer and provider traits](consumer-and-provider-traits.md): the trait duality at the heart of
   CGP and how it sidesteps coherence.
 - [Type-level tables](type-level-tables.md): a trait with an associated type as a compile-time map,
@@ -30,6 +32,8 @@ gets a document of its own.
 - [Modular error handling](modular-error-handling.md): an abstract error type plus raising and
   wrapping components, with the error type and construction strategy chosen by wiring, formatted
   messages, and details from the context.
+- [Modular logging](modular-logging.md): log calls that name no library, with the library, the
+  levels, and the common fields chosen by wiring.
 - [Aggregate providers](aggregate-providers.md): bundling a group of component wirings into a
   reusable provider that contexts delegate to as a unit, why such a bundle is a provider rather than
   a context, and how a context forwards a namespace path to one.

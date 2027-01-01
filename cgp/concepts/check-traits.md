@@ -100,8 +100,8 @@ it.
 A provider that a context chooses at runtime needs the same kind of check. A context that wires a
 component to [`UseDyn`](../reference/providers/use_dyn.md) calls whichever provider its field holds,
 and checking that entry verifies only the field. A `#[check_providers]` block naming each provider
-the field may hold verifies them against the context, as
-[`#[derive_dyn]`](../reference/attributes/derive_dyn.md#examples) shows.
+the field may hold verifies them against the context, as [choosing a provider at
+runtime](runtime-choice.md#what-the-checks-cover) shows.
 
 ## Checking higher-order providers
 

@@ -256,7 +256,8 @@ choice depends on configuration or on a test,
 [`#[derive_dyn]`](../reference/attributes/derive_dyn.md) moves it to a value. The component is wired
 to [`UseDyn`](../reference/providers/use_dyn.md), which calls the provider that a field of the
 context holds. One context type then serves every choice, at the cost of an indirect call, and the
-context must satisfy each provider that it may hold.
+context must satisfy each provider that it may hold. [Choosing a provider at
+runtime](runtime-choice.md) explains the arrangement.
 
 ## Choosing a tier
 

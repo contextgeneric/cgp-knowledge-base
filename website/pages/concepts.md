@@ -302,8 +302,10 @@ decision guide that uses tables.
 
 - The sidebar is a flat list, in the order of v0.8.0, and the pages are not in the directories of
   their groups.
-- Four pages do not exist yet: *Choosing a provider at runtime*, *Modular logging*, *CGP modules*,
-  and *Application builders*.
+- Four pages do not exist yet: *Choosing a provider at runtime*, from
+  [runtime-choice.md](../../cgp/concepts/runtime-choice.md), *Modular logging*, from
+  [modular-logging.md](../../cgp/concepts/modular-logging.md), *CGP modules*, and *Application
+  builders*.
 - 18 of the 19 pages open on the tag line in place of their own subject, which [the
   guide](../writing-guides/explanation.md#the-page-shape) rules out. Every page has a cost section,
   and many state CGP's general costs again.

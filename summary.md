@@ -317,6 +317,8 @@ it stale.
 - [modular-error-handling.md](cgp/concepts/modular-error-handling.md) — the error type, its
   construction, and its detail as three independent wiring decisions, formatted messages, and
   details from the context.
+- [modular-logging.md](cgp/concepts/modular-logging.md) — log calls that name no library, the level
+  as a type, the filter before the logger, fields from the context, and a log that a test reads.
 - [modularity-hierarchy.md](cgp/concepts/modularity-hierarchy.md) — the hierarchy from one blanket
   impl to per-type-per-provider wiring, the value-versus-environmental context and
   self-versus-parameter target axes that decide a tier, a provider chosen at runtime, and a table
@@ -325,6 +327,8 @@ it stale.
   decides whether the next one runs.
 - [namespaces.md](cgp/concepts/namespaces.md) — wiring tables that several crates fill in and many
   contexts join, why their bindings are final, and presets.
+- [runtime-choice.md](cgp/concepts/runtime-choice.md) — a provider picked by a configuration file or
+  a test, the value form of a provider, what the two checks cover, and the limits.
 - [send-bounds.md](cgp/concepts/send-bounds.md) — restoring the `Send` guarantee an async trait method
   drops.
 - [type-level-dsls.md](cgp/concepts/type-level-dsls.md) — encoding a small language as types and

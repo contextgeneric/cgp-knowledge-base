@@ -281,4 +281,4 @@ plain message. The [money-transfer API](../../examples/money-transfer-api.md) ex
 component of this shape, and the [modular serialization](../../examples/modular-serialization.md)
 example wires a backend for a deserializer that can fail. The [payment
 import](../../examples/payment-import.md) has `#[handle_error]` and a raiser that reads its
-context.
+context. [Modular logging](modular-logging.md) applies the same design to log calls.
