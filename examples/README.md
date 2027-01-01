@@ -49,8 +49,8 @@ in `cgp-examples`:
 | [`#[impl_generics]`](../cgp/reference/attributes/impl_generics.md) | [profile picture](profile-picture.md) |
 | [`#[use_provider]`](../cgp/reference/attributes/use_provider.md) and [higher-order providers](../cgp/concepts/higher-order-providers.md) | [area](area-calculation.md), [social media](social-media-app.md), [money transfer](money-transfer-api.md); without the attribute, [payment import](payment-import.md) |
 | [abstract types](../cgp/concepts/abstract-types.md) of the program itself | [money transfer](money-transfer-api.md), [interpreter](expression-interpreter.md), [payment import](payment-import.md) |
-| [errors](../cgp/concepts/modular-error-handling.md) through [`CanRaiseError`](../cgp/reference/components/can_raise_error.md) | [notifier](configured-notifier.md), [builder](application-builder.md), [shell scripts](shell-scripting-dsl.md) |
-| [`#[handle_error]`](../cgp/reference/attributes/handle_error.md), and an error that takes details from the context | [payment import](payment-import.md) |
+| [errors](../cgp/concepts/modular-error-handling.md) through [`CanRaiseError`](../cgp/reference/components/can_raise_error.md) | [builder](application-builder.md), [shell scripts](shell-scripting-dsl.md) |
+| [`#[handle_error]`](../cgp/reference/attributes/handle_error.md) | [notifier](configured-notifier.md); with an error that takes details from the context, [payment import](payment-import.md) |
 | [`#[handle_log]`](../cgp/reference/attributes/handle_log.md), [common log fields](../cgp/reference/components/has_common_log_fields.md), and a logger of its own | [payment import](payment-import.md) |
 | an error component of its own | [money transfer](money-transfer-api.md) |
 | [`#[async_trait]`](../cgp/reference/macros/async_trait.md) and [`Send` bounds](../cgp/concepts/send-bounds.md) | [money transfer](money-transfer-api.md), [profile picture](profile-picture.md) |
@@ -64,8 +64,8 @@ in `cgp-examples`:
 | [`BuildAndMergeOutputs`](../cgp/reference/providers/dispatch_combinators.md) | [builder](application-builder.md) |
 | [`Handler`](../cgp/reference/components/handler.md) and [`Computer`](../cgp/reference/components/computer.md) | [builder](application-builder.md), [interpreter](expression-interpreter.md), [shell scripts](shell-scripting-dsl.md) |
 | [`PipeHandlers`](../cgp/reference/providers/handler_combinators.md) | [shell scripts](shell-scripting-dsl.md) |
-| the [`open` statement](../cgp/reference/macros/delegate_components.md) | [notifier](configured-notifier.md), [builder](application-builder.md), [shapes](extensible-shapes.md), [interpreter](expression-interpreter.md), [serialization](modular-serialization.md), [shell scripts](shell-scripting-dsl.md) |
+| the [`open` statement](../cgp/reference/macros/delegate_components.md) | [builder](application-builder.md), [shapes](extensible-shapes.md), [interpreter](expression-interpreter.md), [serialization](modular-serialization.md), [shell scripts](shell-scripting-dsl.md) |
 | [aggregate providers](../cgp/concepts/aggregate-providers.md) | [social media](social-media-app.md), [shell scripts](shell-scripting-dsl.md) |
-| [`#[prefix]`](../cgp/reference/attributes/prefix.md) and [namespaces](../cgp/concepts/namespaces.md) | [social media](social-media-app.md), [money transfer](money-transfer-api.md), [shell scripts](shell-scripting-dsl.md); `DefaultNamespace` alone, [payment import](payment-import.md) |
+| [`#[prefix]`](../cgp/reference/attributes/prefix.md) and [namespaces](../cgp/concepts/namespaces.md) | [social media](social-media-app.md), [money transfer](money-transfer-api.md), [shell scripts](shell-scripting-dsl.md); `DefaultNamespace` alone, [notifier](configured-notifier.md) and [payment import](payment-import.md) |
 | [`#[default_impl]`](../cgp/reference/attributes/default_impl.md) | [money transfer](money-transfer-api.md), [social media](social-media-app.md) |
 | [`#[cgp_getter]`](../cgp/reference/macros/cgp_getter.md) with [`UseField`](../cgp/reference/providers/use_field.md) | [serialization](modular-serialization.md) |

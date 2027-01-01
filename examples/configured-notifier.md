@@ -19,10 +19,12 @@ the line that describes it.
 
 1. **Two providers with their own needs.**
    [`NotifyByEmail`](https://github.com/contextgeneric/cgp-examples/blob/main/notifier/src/providers/email.rs)
-   reads the relay and raises an error through
-   [`CanRaiseError`](../cgp/reference/components/can_raise_error.md).
+   reads the relay and raises a message with
+   [`#[handle_error]`](../cgp/reference/attributes/handle_error.md).
    [`NotifyBySlack`](https://github.com/contextgeneric/cgp-examples/blob/main/notifier/src/providers/slack.rs)
-   reads the channel and raises none, so an application that wires it alone needs no raiser.
+   reads the channel and raises none. Each application wires `anyhow` in one entry, through
+   [`cgp-error-anyhow`](../projects/error/cgp-error-anyhow/README.md), and neither provider names
+   it.
 2. **One application for each choice.** `EmailApp` and `SlackApp` fix the provider when the program
    is built, and each call is a direct one. The choice of a channel is then a choice of a type. A
    program that reads the channel from a file has to match on it once, and run a copy of its code

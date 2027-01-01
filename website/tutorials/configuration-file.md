@@ -55,9 +55,10 @@ provider by one sentence. The reasons are on the concept page that the last sect
 ## How it relates to the knowledge base
 
 The scenario is the [configured notifier](../../examples/configured-notifier.md), with its names
-`CanNotify`, `NotifyByEmail`, `NotifyBySlack`, `App`, and `RecordingNotifier`. The tutorial adds a
-real file, a function that uses the component, and `anyhow` as the error. It leaves out the
-applications with a fixed channel, which the concept page shows. The constructs are
+`CanNotify`, `NotifyByEmail`, `NotifyBySlack`, `App`, and `RecordingNotifier`. The crate raises its
+errors in the same way, with `#[handle_error]` and `anyhow`. The tutorial adds a real file and a
+function that uses the component. It leaves out the applications with a fixed channel, which the
+concept page shows. The constructs are
 [`#[derive_dyn]`](../../cgp/reference/attributes/derive_dyn.md),
 [`UseDyn`](../../cgp/reference/providers/use_dyn.md),
 [`AsDyn`](../../cgp/reference/providers/as_dyn.md), and
