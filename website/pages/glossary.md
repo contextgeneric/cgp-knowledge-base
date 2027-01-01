@@ -58,7 +58,3 @@ The three sections differ in what an entry owes:
   community would not accept, and move a claim of CGP's advantage to the comparison page.
 - **Build the inventory by reading the pages,** so every term the site uses without defining it is
   covered.
-
-## What is owed
-
-- The page has no entry for *backend*, which vocabulary.md defines.

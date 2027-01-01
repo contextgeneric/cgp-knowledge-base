@@ -72,9 +72,12 @@ and stops:
    and a line below links the Overview. The reassurance line already states the fifth feature. The
    cards say "per application" rather than "per context", except the one that points back at the
    hero, which says "each type".
-3. **What goes further than trait implementations.** Abstract types, extensible records and
-   variants, and handlers get one sentence each. The abstract-types sentence carries the payoff: an
-   error type or a runtime stops being a parameter that every layer declares.
+3. **What goes further than trait implementations.** Six tiles have one or two sentences each. The
+   first three serve an application developer: errors and logging, which links the tutorial, a
+   provider chosen at runtime, and application builders. Abstract types, extensible records and
+   variants, and handlers follow. The abstract-types sentence carries the payoff: an error type or a
+   runtime stops being a parameter that every layer declares. The runtime tile says that the choice
+   is among the providers that the program was built with.
 4. **What it costs.** The section opens on when a plain trait is enough, then gives the costs: more
    declarations, compile-time work, verbose raw errors with the canonical [`cargo cgp check`
    qualification](../../communication-strategy/vocabulary.md#terms-to-use), a young ecosystem, and
@@ -200,9 +203,3 @@ the art, and why the `#costs` anchor sits on a heading.
   and the quoted error's first line.
 - **Return a substantial change to the author,** who [reads the page in
   full](../../communication-strategy/ai-disclosure.md#authorship-and-review-claims).
-
-## What is owed
-
-- The *Abstract Over Every Dependency* card names error, runtime, and I/O types, and lacks the
-  logging that [the feature's
-  wording](../../communication-strategy/messaging.md#the-headline-feature-set) names.

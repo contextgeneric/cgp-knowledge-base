@@ -25,7 +25,8 @@ guide](../writing-guides/orientation.md), and has these parts:
   page.
 - ***Start here*:** the path for a reader who wants to write code, in the order that the [site
   plan](../information-architecture.md#how-each-reader-moves-through-the-site) gives the working
-  developer.
+  developer. The tutorial on a configuration file stands below the list, because it serves only a
+  reader who has that problem.
 - ***Find what you need*:** one line per destination, keyed on the reader's question.
 - **The blog,** named last as a dated record, so newcomers are not routed to it.
 
