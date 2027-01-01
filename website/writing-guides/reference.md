@@ -252,6 +252,9 @@ group page and the index as well.
 
 **Verification:**
 
+- **Show the `use` line of each name outside the prelude** in the first example that needs it, on
+  both kinds of page. A reader copies the example, and a missing import is the first error that they
+  would meet.
 - **Compile every snippet** against the release that the site documents, in the [`example-code`
   crate](../site.md#the-example-code-crate), with a `check_components!` assertion per wired context,
   and a rejected snippet as a compile-fail fixture. A page documenting a failure quotes the message
