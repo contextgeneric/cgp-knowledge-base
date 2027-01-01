@@ -35,21 +35,20 @@ when a page is added or split.
 | `namespaces/` | 10 |
 | `error-handling/` | 18 |
 | `logging/` | 12 |
-| `handlers/`, in `components/` (15), `combinators/` (14), `dispatch/` (11), and `monads/` (7) | 47 |
+| `handlers/`, in `components/` (15), `combinators/` (14), `dispatch/` (11), and `monads/` (6) | 46 |
 | `extensible-data/`, in `shapes/` (14), `builder-functions/` (4), `builder-traits/` (7), `optional-fields/` (8), `extraction/` (7), `casts/` (4), and `maps/` (5) | 49 |
 | `type-level/` | 14 |
 
 - **The sidebar's order** is the order of the table.
 - **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
   `checking/`, `runtime-choice/`, `enum-dispatch/`, `namespaces/`, `error-handling/`, `logging/`,
-  `extensible-data/`, and `type-level/` have the form of the guide, and so have the group page of
-  `handlers/`, its `components/`, and its `combinators/`.** They are the examples for the rest of
-  `handlers/`. The code
+  `handlers/`, `extensible-data/`, and `type-level/` have the form of the guide.** The code
   of a group page is in `tests/reference/`, in a file with the name of the group, such as
   `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`, because the
   addresses of an earlier order have a directory `components/` there. That of
-  `handlers/components/` is in `handler_components.rs`, and that of `handlers/combinators/` in
-  `handler_combinators.rs`.
+  `handlers/components/` is in `handler_components.rs`, that of `handlers/combinators/` in
+  `handler_combinators.rs`, that of `handlers/dispatch/` in `dispatch_combinators.rs`, and that of
+  `handlers/monads/` in `monads.rs`.
 - **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
   `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
   one has a fixture `cgp_component_errors_*` that fails when the macro starts to accept it.
@@ -114,6 +113,15 @@ when a page is added or split.
   bundles is on the page of `handlers/components/`. The page of `PipeHandlers` owns the chains with
   a name, a value at the start, or a borrowed input, and that of `TryPromote` the step that handles
   an error.
+- **`Reading` and `Settings` are the types of `handlers/dispatch/`.** The first is an enum with two
+  variants of one payload type, and the second a struct that a station joins from parts. The group
+  page owns the choice between a combinator and `UseDispatch` or builder functions, and the table of
+  the errors for a wrong list. The page of `MatchWithValueHandlers` owns the input that is a
+  reference, and that of `MatchFirstWithHandlers` the table of the short forms.
+- **A parser that hands its text to the next one is the example of `handlers/monads/`.** The group
+  page owns the markers, and the choice between a monad and `PipeHandlers`. The page of
+  `PipeMonadic` owns the nested results and the components that can fail. The pages of
+  `MonadicBind`, `MonadLayer`, and `MonadicTrans` build one monad for `Option` in three steps.
 - **The pages of `UseDelegate` and `#[derive_delegate]` are for existing code.** The first shows how
   to replace a nested table with `open`, and the second the keys and the wrappers.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
@@ -201,18 +209,5 @@ moves.
 
 ## What is owed
 
-- **The pages have the form of v0.8.0,** apart from those in the directories that
-  [have the form of the guide](#the-directories). Each of the others explains its construct in six
-  sections, often with a long overview before the code, and repeats what its neighbours say. The
-  guide asks for 15 [group pages](../writing-guides/reference.md#the-group-page) and about 210 short
-  [construct pages](../writing-guides/reference.md#the-construct-page). The dispatch
-  combinators of `handlers/` have only a first page that lists their constructs, and
-  `handlers/monads/` has the earlier overview of the monad providers. The earlier overviews are in
-  the website's history, below `docs/reference/` at the commit before the move, for the facts that a
-  group page needs.
 - **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
-  yet.
-- **`MonadLayer`, which [v0.9.0](../../releases/v0-9-0.md) adds, has no page.** The rustdoc already
-  links it.
-- **The pages for what v0.9.0 changes describe v0.8.0.** They use the monads' old names, for
-  example. `contains_value` and `lift_value` are the pages of traits that v0.9.0 removes.
+  yet. The guide asks for one line for each [group](../writing-guides/reference.md#the-groups).

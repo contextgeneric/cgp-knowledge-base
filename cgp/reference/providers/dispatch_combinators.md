@@ -89,9 +89,14 @@ the remainder and the arguments forward.
 
 A list must have an arm for every variant. After the last arm the remainder must implement
 `FinalizeExtract`, which the derive emits only for the all-`IsVoid` configuration of the partial
-enum, so a list that misses `Rectangle` fails with
+enum. The arms can stand in any order, but a second arm for a variant, or one for a name that the
+enum lacks, fails as well. A list that misses `Rectangle` fails with
 ``error[E0277]: the trait bound `__PartialShape<IsVoid, IsPresent>: FinalizeExtract` is not satisfied``,
-naming the ruled-out variant `IsVoid` and the unmatched one `IsPresent`.
+naming the ruled-out variant `IsVoid` and the unmatched one `IsPresent`. `cargo cgp check` names the
+variant in each of the three cases, as in ``variant `Rectangle` of `Shape` is not extracted``.
+
+All arms return one type. When one handler returns another type, the error is on an `OrElse` with
+the rest of the list, and names neither type.
 
 Because the matchers implement only `Computer` and `AsyncComputer`, wiring one to
 `TryComputerComponent` or `HandlerComponent` fails with an unsatisfied `IsProviderFor`, and rustc's
@@ -171,7 +176,7 @@ computes over `Field<Tag, &Circle>`. There is no `MatchWithFieldHandlersMut`.
 **An enum that borrows needs `ComputerComponent`.** A `Token<'a>` with a variant `Word(&'a str)`
 works as the input `&Token<'a>` there. Through `ComputerRefComponent`, whose entry asks for every
 lifetime of the borrow, the same enum works only when it is `'static`. The error is an `E0597` at
-the call, or an `E0477` in a check.
+the call, an `E0521` in a function that got the borrow as an argument, or an `E0477` in a check.
 
 The `MatchFirstWith…` convenience matchers are six aliases over `UseInputDelegate`:
 `MatchFirstWithFieldHandlers`, `MatchFirstWithValueHandlers`, and their `Ref` and `Mut` forms. Their
@@ -252,6 +257,7 @@ where
 of adapters. It is a delegation table that maps `ComputerComponent`, `TryComputerComponent`, and
 `HandlerComponent` to `BuildWithHandlers<Output, Handlers::Mapped>`, after wrapping each provider
 in `BuildAndMerge` through the `ToBuildAndMergeHandler` [`MapType`](../traits/map_type.md) marker.
+The steps run one after another, also under `HandlerComponent`.
 
 All the builders implement `Computer`, `TryComputer`, and `Handler`; the fallible forms require
 `Context: HasErrorType`.
