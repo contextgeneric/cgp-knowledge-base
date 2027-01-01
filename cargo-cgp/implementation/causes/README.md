@@ -126,8 +126,8 @@ Some obligations fit two cases, so these places in the order are fixed:
 - **A lookup in a table comes before one in a namespace.** CGP's `DelegateComponent` has the form of
   a namespace. A [dead-end](providers.md#leaves) is therefore dropped, and not passed on.
 - **A field that is not set comes before one that is missing.** The struct declares it.
-- **A bound of an abstract type comes before one on an error kind and an ordinary one.** It says
-  which abstract type the context binds to the type, which the other two do not.
+- **A bound of an abstract type comes before one on an error kind and an ordinary one.** Only its
+  message names the abstract type that the context binds.
 - **A mismatch on a field comes to `ClassifyField` before `ClassifyRemainingMismatch`,** which words
   what the first declines. Its cause has the trait with its arguments, since the tag alone tells two
   such fields apart.

@@ -1,7 +1,7 @@
 # Source errors
 
-A type without an error kind is the cause where a provider or a function asks for the kind, as an
-error raiser asks for that of its source. The fixtures cited here are under
+A type without an error kind is the cause where a provider or a function asks for the kind. An error
+raiser does so for its source. The fixtures cited here are under
 [`tests/ui/`](https://github.com/contextgeneric/cargo-cgp/tree/main/tests/ui).
 
 ## Leaves
@@ -12,14 +12,14 @@ gives the leaf, whatever requirement is above it: a component of the program
 (`tests/ui/checks/check-trait-failure/errors/error_kind_bound_outside_raiser.rs`), a `#[cgp_fn]`
 (`tests/ui/hidden/unsatisfied-dependency/error_kind_bound_in_cgp_fn.rs`), or CGP's `ErrorRaiser`.
 
-**The type that the leaf names is the one to change.** A `Box<ConfigError>` lacks `Error` only
+**Without a raiser, the leaf names the type to change.** A `Box<ConfigError>` lacks `Error` only
 because `ConfigError` does, so the leaf is on `ConfigError`
 (`tests/ui/checks/check-trait-failure/errors/error_kind_bound_on_wrapped_error.rs`).
-`type_without_error` follows the bounds of each `Error` impl to that type. It gives none where an
-impl fails for another reason, or for more than one, and where the type inside declares the kind
-`IsUnimplemented`, which rules `Error` out. The bound then stays an ordinary one, `[CGP-E117]`.
-Below an error raiser, the leaf names the whole source, since the context can route it to another
-raiser as it is.
+`type_without_error` follows the bounds of each `Error` impl to that type. It finds no such type
+where an impl fails for another reason, or for more than one. It also finds none where the type
+inside declares the kind `IsUnimplemented`, which rules `Error` out. The bound then stays an
+ordinary one, `[CGP-E117]`. Below an error raiser, the leaf names the whole source, since the
+context can route it to another raiser as it is.
 
 **The context itself keeps its own message.** The [walk](../typed-resolution/walk.md) follows a
 bound on the context into the impl, so it ends at `App: std::error::Error`, below the kind.
@@ -27,13 +27,13 @@ bound on the context into the impl, so it ends at `App: std::error::Error`, belo
 The fix facts of the leaf serve its `help`s:
 
 - **The type:** whether the program can implement `Error` for it, and which of `Display` and `Debug`
-  the solver confirms for it, `Display` first. The program can when it owns the type and has no such
-  impl yet. One whose bound fails, as on a `Traced<E>`, would conflict with another
-  (`tests/ui/checks/check-trait-failure/errors/wrapped_error_raised.rs`).
-- **The route,** only below an `ErrorRaiser`: how the context that the raiser serves routes it, by
-  its `ErrorRaiserComponent` entry. That context can be another one than the walk is at. The entry
-  is a redirect, from `open` or a `=> @path` entry, with the path it reads, or the bare key wired to
-  that raiser. A namespace's blanket join, or an entry that names another provider, gives no route
+  the solver confirms for it, `Display` first. The program can where it owns the type and has no
+  impl for it yet. A second impl would conflict with one whose bound fails, such as that of a
+  `Traced<E>` (`tests/ui/checks/check-trait-failure/errors/wrapped_error_raised.rs`).
+- **The route,** only below an `ErrorRaiser`: the `ErrorRaiserComponent` entry of the context that
+  the raiser serves. That context can differ from the one that the walk is at. The entry is a
+  redirect, from `open` or a `=> @path` entry, with the path it reads, or the bare key wired to that
+  raiser. A namespace's blanket join, or an entry that names another provider, gives no route
   (`tests/ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs`,
   `tests/ui/checks/check-trait-failure/errors/user_error_routed_through_open_entry.rs`,
   `tests/ui/checks/check-trait-failure/errors/user_error_routed_through_redirect_path.rs`,

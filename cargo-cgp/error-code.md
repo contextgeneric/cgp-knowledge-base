@@ -1018,10 +1018,10 @@ variant, so make every other variant give that one.
 ### `CGP-E132`: source error without an error kind
 
 - **Message:** `` `<E>` has no error kind: it does not implement `core::error::Error` ``.
-- **Means:** a provider or a function asks for the error kind of a type, which every
-  `core::error::Error` type has and this one lacks. An error raiser such as `RaiseAnyhowError` does
-  so to dispatch on its source. For a type inside another one, as in a `Box`, the message names the
-  inner one.
+- **Means:** a provider or a function asks for the error kind of a type. Every `core::error::Error`
+  type has one, and this type does not. An error raiser such as `RaiseAnyhowError` asks for the kind
+  of its source, and the message names the whole source. Anywhere else, the message names the type
+  that has to change, such as the error in a `Box`.
 - **Fix:** implement `core::error::Error` for a type of your own. For another type that an error
   raiser takes, give it an entry of its own that formats it through `Debug` or `Display`. That needs
   `open ErrorRaiserComponent;` in place of a single entry for the whole component.

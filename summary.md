@@ -774,8 +774,8 @@ it stale.
   extracted twice, and a type without its data derive, with the builder steps that set a field.
 - [causes/dispatch.md](cargo-cgp/implementation/causes/dispatch.md) — a variant's payload that lacks the dispatched
   trait, and what gives a dispatched associated type.
-- [causes/errors.md](cargo-cgp/implementation/causes/errors.md) — a type without an error kind,
-  which type is named, and the route of the raiser that takes it.
+- [causes/errors.md](cargo-cgp/implementation/causes/errors.md) — a type without an error kind, the
+  type that the message names, and the route of its raiser.
 - [typed-resolution/output.md](cargo-cgp/implementation/typed-resolution/output.md) — the coded
   headline classes, the single root-cause note, and applying the rustc-free plan.
 - [cached-dependency-resolution.md](cargo-cgp/implementation/cached-dependency-resolution.md) — the

@@ -41,10 +41,9 @@ class.
 **The displayed headline states the causes the note lists, by three rules:**
 
 - **One cause** reads as itself, in the same sentence the `root cause:` line and the tree's last
-  entry use. Causes that share one sentence count as one in the headline and the list, such as one
-  error type without a kind that two contexts raise
-  (`tests/ui/checks/check-trait-failure/errors/error_raised_in_two_contexts.rs`). The tree shows the
-  way to each.
+  entry use. Several causes can share one sentence, as when two contexts raise one error type
+  without a kind (`tests/ui/checks/check-trait-failure/errors/error_raised_in_two_contexts.rs`).
+  They count as one in the headline and the list, and the tree shows the way to each.
 - **Several causes of one kind on one owner** are stated together: fields missing from a struct
   (`` missing fields `first_name` and `last_name` on `Person` ``), wiring missing from a context,
   abstract types that a context or a table does not bind, entries missing from a table, data
