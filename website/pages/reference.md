@@ -26,7 +26,7 @@ when a page is added or split.
 | `components/` | 4 |
 | `functions/` | 5 |
 | `dependencies/` | 5 |
-| `fields/` | 16 |
+| `fields/` | 18 |
 | `abstract-types/` | 5 |
 | `wiring/` | 12 |
 | `checking/` | 4 |
@@ -40,7 +40,7 @@ when a page is added or split.
 | `type-level/` | 14 |
 
 - **The sidebar's order** is the order of the table.
-- **`components/`, `functions/`, `dependencies/`, `runtime-choice/`, `enum-dispatch/`,
+- **`components/`, `functions/`, `dependencies/`, `fields/`, `runtime-choice/`, `enum-dispatch/`,
   `error-handling/`, `logging/`, and `extensible-data/builder-functions/` have the form of the
   guide,** and are the examples for the other groups. The code of a group page is in
   `tests/reference/`, in a file with the name of the group, such as `runtime_choice.rs`. That of
@@ -52,6 +52,9 @@ when a page is added or split.
 - **`Room` is the context of `dependencies/`,** with `ScaledArea<RectangleArea>` in its table and
   the function `carpet_cost`. The group page sets a need of the implementation against a promise of
   the trait, and the pages of the attributes link that part.
+- **`fields/` has three tables of constructs,** since its page lists 18: those that a reader writes,
+  the providers, and the traits behind them. The table of the argument types is on the page of
+  `#[implicit]`, and the getter pages name only their differences from it.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
   the providers show only the wiring and the changed output. `serve` does the same in `logging/`,
   where the test function `printed` reads the lines of `tracing` from a run.
@@ -138,9 +141,9 @@ moves.
 ## What is owed
 
 - **The pages have the form of v0.8.0,** apart from those in `components/`, `functions/`,
-  `dependencies/`, `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`, and
-  `extensible-data/builder-functions/`. Each explains its construct in six sections, often with a
-  long overview before the code, and repeats what its neighbours say. The guide asks for 15 [group
+  `dependencies/`, `fields/`, `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`,
+  and `extensible-data/builder-functions/`. Each explains its construct in six sections, often with
+  a long overview before the code, and repeats what its neighbours say. The guide asks for 15 [group
   pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
   pages](../writing-guides/reference.md#the-construct-page). Each other group has only a first page
   that lists its constructs, apart from `handlers/monads/`, which has the earlier overview of the
@@ -148,10 +151,9 @@ moves.
   the commit before the move, for the facts that a group page needs.
 - **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
   yet.
-- **Some constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** the field providers,
-  the open form of `#[use_type]`, `IsTypeComponent`, `PromoteTryProducer`, and `MonadLayer`. The
-  rustdoc already links some of those pages.
-- **The pages for what v0.9.0 changes describe v0.8.0.** They say that an owned implicit argument or
-  getter clones its field, and use the monads' old names.
-  `map_field`, `append_product`, `concat_product`, `contains_value`, and `lift_value` are the pages
-  of traits that v0.9.0 removes.
+- **Some constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** the open form of
+  `#[use_type]`, `IsTypeComponent`, `PromoteTryProducer`, and `MonadLayer`. The rustdoc already
+  links some of those pages.
+- **The pages for what v0.9.0 changes describe v0.8.0.** They use the monads' old names, for
+  example. `append_product`, `concat_product`, `contains_value`, and `lift_value` are the pages of
+  traits that v0.9.0 removes.

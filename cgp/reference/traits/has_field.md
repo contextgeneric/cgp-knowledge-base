@@ -185,7 +185,8 @@ provider of your own.
 
 - **A mutable read through a pointer needs a `'static` target.** Severity: medium. Confidence:
   confirmed. For a context that holds a borrow, such as `Request<'a>`, a `&mut Box<Request>` or a
-  lock guard does not implement `HasFieldMut` (`E0597` at the caller, or `E0310` in generic code).
+  lock guard does not implement `HasFieldMut` (`E0597` or `E0521` at the caller, or `E0310` in
+  generic code).
   A shared read works. Pass the target, as `f(&mut *request)`. A fix would give `DerefMap` in
   `has_field.rs` a mutable counterpart.
 - **`UseContext` does not implement `MutFieldGetter`.** Severity: low. Confidence: confirmed. A
