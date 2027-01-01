@@ -40,10 +40,15 @@ when a page is added or split.
 | `type-level/` | 14 |
 
 - **The sidebar's order** is the order of the table.
-- **`functions/`, `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`, and
-  `extensible-data/builder-functions/` have the form of the guide,** and are the examples for the
-  other groups. The code of a group page is in `tests/reference/`, in a file with the name of the
-  group, such as `runtime_choice.rs`.
+- **`components/`, `functions/`, `runtime-choice/`, `enum-dispatch/`, `error-handling/`,
+  `logging/`, and `extensible-data/builder-functions/` have the form of the guide,** and are the
+  examples for the other groups. The code of a group page is in `tests/reference/`, in a file with
+  the name of the group, such as `runtime_choice.rs`. That of `components/` is in
+  `components_and_providers.rs`, because the addresses of an earlier order have a directory
+  `components/` there.
+- **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
+  `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
+  one has a fixture `cgp_component_errors_*` that fails when the macro starts to accept it.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
   the providers show only the wiring and the changed output. `serve` does the same in `logging/`,
   where the test function `printed` reads the lines of `tracing` from a run.
@@ -129,10 +134,10 @@ moves.
 
 ## What is owed
 
-- **The pages have the form of v0.8.0,** apart from those in `functions/`, `runtime-choice/`,
-  `enum-dispatch/`, `error-handling/`, `logging/`, and `extensible-data/builder-functions/`. Each
-  explains its construct in six sections, often with a long overview before the code, and repeats
-  what its neighbours say. The guide asks for 15 [group
+- **The pages have the form of v0.8.0,** apart from those in `components/`, `functions/`,
+  `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`, and
+  `extensible-data/builder-functions/`. Each explains its construct in six sections, often with a
+  long overview before the code, and repeats what its neighbours say. The guide asks for 15 [group
   pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
   pages](../writing-guides/reference.md#the-construct-page). Each other group has only a first page
   that lists its constructs, apart from `handlers/monads/`, which has the earlier overview of the
