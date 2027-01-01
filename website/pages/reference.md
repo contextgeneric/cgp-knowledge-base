@@ -49,12 +49,14 @@ when a page is added or split.
 
 ## The map from internal documents
 
-A document of [cgp/reference/](../../cgp/reference/README.md) feeds the page with its file name. Its
-address has the same kind, or a part below it, as `traits/from_variant.md` feeds
-`traits/variant/from_variant`. A change to the document goes to each of its pages. The table names
-each page by its address below `reference/`, which its `slug` holds, so a search of
-`docs/reference/` for the address finds the file. This table has
-the documents that feed several pages, or a page of another name:
+A document of [cgp/reference/](../../cgp/reference/README.md) feeds the page with its file name. The
+page's address starts with the document's directory, and can have another part after it, as
+`traits/from_variant.md` feeds `traits/variant/from_variant`. A change to the document goes to each
+of its pages.
+
+This table has the documents that feed several pages, or a page of another name. It names each page
+by its address below `reference/`. A search of `docs/reference/` for the address finds the file,
+because the page's `slug` holds it:
 
 | Document | Addresses below `reference/` |
 | --- | --- |

@@ -112,14 +112,14 @@ and [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/A
 when a page gets one. The crate takes `cgp` from crates.io at the release the site documents. While
 the next release is prepared, it takes `cgp` and the backend crates from their repositories until
 that release is on crates.io, as the [re-pin
-step](writing-guides/release-announcement.md#publishing) says. A file whose page still describes the
-earlier release is left out by one line with the comment `waits for its page`, which the page's
-revision removes.
+step](writing-guides/release-announcement.md#publishing) says. One line with the comment
+`waits for its page` leaves out a file whose page still describes the earlier release. The revision
+of the page removes the line.
 
 One program sits outside the test suite and CI.
 `example-code/diagnostics/reference/shared_missing_name.rs` is the compile-errors page's merged
-failure: three checked components need one missing field, and the output of `cargo cgp check` has to
-show all three check entries and both secondary labels.
+failure, in which three checked components need one missing field. The output of `cargo cgp check`
+has to show all three check entries and both secondary labels.
 
 Two smaller crates follow every convention of `example-code`, and each runs in a CI job of its own
 in `test-deploy.yaml`:
