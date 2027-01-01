@@ -61,6 +61,9 @@ delegate_components! {
 }
 ```
 
+The names on the left of the `type` statements, such as `UserId`, are the [short names of the
+keys](../reference/macros/cgp_type.md#the-key-and-its-short-name), imported from their modules.
+
 Every entry is needed. But a reader cannot see which entries belong together, and a second context
 would copy the block.
 

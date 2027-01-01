@@ -81,7 +81,9 @@ A key guessed from the trait, as `HasScalarTypeComponent`, does not exist (`E042
 
 The attribute takes the [arguments of `#[cgp_component]`](cgp_component.md#syntax-grammar), and the
 provider's name can be left out. `#[cgp_type(ProvideScalar)]` renames the provider trait, and with
-it the key and the module, `provide_scalar`. The argument `name:` renames the key alone.
+it the key and the module, `provide_scalar`. A run of capitals counts as one word, so
+`HTTPClientTypeProvider` gives `http_client_type_provider`. The argument `name:` renames the key
+alone.
 
 The companion attributes of `#[cgp_component]` apply, such as [`#[prefix]`](../attributes/prefix.md)
 and [`#[use_type]`](../attributes/use_type.md). [`#[derive_dyn]`](../attributes/derive_dyn.md) and

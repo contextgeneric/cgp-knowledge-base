@@ -25,10 +25,8 @@ pub trait HasName {
 }
 
 #[cgp_impl(new GreetHello)]
-impl Greeter
-where
-    Self: HasName, // impl-side dependency
-{
+#[uses(HasName)] // impl-side dependency
+impl Greeter {
     fn greet(&self) {
         let _ = self.name();
     }
@@ -39,7 +37,7 @@ pub struct Person {
     pub age: u8, // no `name` field, so Person does not implement HasName
 }
 
-// Accepted even though Person cannot satisfy GreetHello's `Self: HasName`.
+// Accepted even though Person does not implement the `HasName` that GreetHello requires.
 delegate_components! {
     Person {
         GreeterComponent: GreetHello,

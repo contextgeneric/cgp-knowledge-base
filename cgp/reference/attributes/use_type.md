@@ -11,8 +11,8 @@ An abstract type lives on a trait of its own, and Rust wants each use of it writ
 `#[use_type(HasScalarType.Scalar)]`, and the rest of the definition reads as if `Scalar` were an
 ordinary type. It is the recommended way to use an abstract type, as
 [importing abstract types](../../guides/importing-abstract-types.md) shows. The trait itself usually
-comes from [`#[cgp_type]`](../macros/cgp_type.md), and a context sets the type by wiring
-[`UseType`](../providers/use_type.md).
+comes from [`#[cgp_type]`](../macros/cgp_type.md), and a context sets the type with a [`type`
+statement](../macros/delegate_components.md#binding-an-abstract-type-with-type).
 
 Two other attributes fit better in these cases:
 

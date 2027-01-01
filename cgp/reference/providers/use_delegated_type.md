@@ -8,11 +8,10 @@ looking its tag up in a delegation table, instead of fixing it to one concrete t
 `UseDelegatedType` lets one provider answer several abstract types, each with its own concrete type
 from a table that maps keys straight to types.
 
-**Prefer an [aggregate
-provider](../macros/delegate_components.md#binding-an-abstract-type-with-type) with `type`
-statements** to share types between contexts. It needs no wrapper, and the compiler refuses a key
-that is not an abstract type's. `UseDelegatedType` is for a table that already maps tags to types,
-as one for [`HasType`](../components/has_type.md) or for a provider that reads the types itself.
+An [aggregate provider](../macros/delegate_components.md#binding-an-abstract-type-with-type) with
+`type` statements also shares types between contexts. Its table maps each key to a provider, so a
+context names it without a wrapper, and the compiler refuses a key that is not an abstract type's.
+The table of `UseDelegatedType` maps any tag to a type, without that check.
 
 It is the type-level counterpart of [`UseDelegate`](use_delegate.md). Both read an entry from a
 [`DelegateComponent`](../traits/delegate_component.md) table keyed by a tag, but `UseDelegate`

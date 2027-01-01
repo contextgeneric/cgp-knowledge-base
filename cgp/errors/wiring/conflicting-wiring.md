@@ -32,8 +32,8 @@ delegate_components! {
     App {
         namespace DefaultNamespace;
 
-        @cgp.core.error.ErrorTypeProviderComponent: UseType<String>,
-        @cgp.core.error.ErrorTypeProviderComponent.String: UseType<String>,
+        @cgp.core.error.raiser.ErrorRaiserComponent: RaiseFrom,
+        @cgp.core.error.raiser.ErrorRaiserComponent.String: ReturnError,
     }
 }
 
@@ -50,6 +50,9 @@ Both forms are easy to write while
 The same happens with these pairs:
 
 - an `open` statement and an entry for the bare key of the component
+- a `type` statement and an entry, another `type` statement, or an `open` statement for the same
+  key. `type Error = String;` and `ErrorTypeProviderComponent: UseType<String>` name one key, by its
+  short name and by its full one
 - two entries of a `cgp_namespace!`, two `#[prefix]` attributes for one namespace, or two
   `#[default_impl]` for one type
 - a consumer trait that a context implements by hand and also wires
@@ -99,6 +102,8 @@ carets. The code says which kind of conflict it is:
 - **A `[CGP-E013]`** names the path that the redirect looks up, with a segment for each parameter
   of the component. Another entry can hold that path already, so the message does not advise to
   move the provider there.
+- **A `type` statement** counts as an entry in each message, which names the full key, as
+  `` `App` wires component `ScalarTypeProviderComponent` twice `` for two bindings of `Scalar`.
 - **Inside a namespace,** the message names its lookup trait in place of a context, as
   `` `DefaultImpls1<ShowImplComponent>` wires type `String` twice ``.
 - **Two tables that overlap,** as `Wrapper<u64>` and `<T> Wrapper<T>`, read as one key that the
@@ -135,5 +140,6 @@ Remove one of the two entries or definitions. The rest depends on the pair:
   behind a generic segment, as `@C.<Code> Code.u64`, cannot also key a value of the first one by
   itself.
 - **An entry beside `open` or a `#[prefix]`:** write the entry at the path that the message names,
-  or remove the `open`.
+  or remove the `open`. In a context that joins `DefaultNamespace`, `type Error = String;` becomes
+  `type @cgp.core.error.Error = String;`.
 - **A context that implements the trait and wires it:** keep one of the two.
