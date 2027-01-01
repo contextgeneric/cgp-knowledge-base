@@ -78,9 +78,8 @@ provider trait had the same shape as the consumer trait. The call-site asymmetry
 contrast: `#[use_provider]` completes the bound only and does not rewrite the body, so the inner
 provider is still invoked as the associated function `InnerCalculator::area(self)`, passing the
 context explicitly. That spelled-out call is the one piece of source that still reflects the
-provider trait's leading context argument. A provider with several inner
-providers lists their bounds in one attribute, as
-`#[use_provider(First: AreaCalculator, Second: AreaCalculator)]`. See
+provider trait's leading context argument. A provider with several inner providers lists their
+bounds in one attribute, as `#[use_provider(First: AreaCalculator, Second: AreaCalculator)]`. See
 [`#[use_provider]`](../reference/attributes/use_provider.md) for the exact rules.
 
 ## Checking each layer
