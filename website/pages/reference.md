@@ -1,7 +1,7 @@
 # Reference
 
-The reference is the site's canonical construct reference, one page per named construct, ported from
-the internal reference.
+The reference is the site's canonical construct reference, with one page per named construct,
+written from the internal reference.
 
 - **URL:** <https://contextgeneric.dev/docs/reference/>
 - **Source:** [docs/reference/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/reference)
@@ -13,10 +13,12 @@ the internal reference.
 The [reference guide](../writing-guides/reference.md) holds the rules for these pages. The
 [compile-errors page](compile-errors.md) and the [glossary](glossary.md) have records of their own.
 
-## The groups
+## The directories
 
-Every construct of `cgp` v0.8.0 has a page or a named place in one. The counts below change when a
-page is added or split.
+Every construct of `cgp` v0.8.0 has a page or a named place in one. The pages stand in directories
+by kind, and [what is owed](#what-is-owed) gives the move into the guide's
+[groups](../writing-guides/reference.md#the-groups). The counts below change when a page is added or
+split.
 
 - **`macros/`:** twenty-two pages; the three argument-free macros have no grammar section.
 - **`attributes/`:** ten pages, including `#[default_impl(...)]`, `#[impl_generics(...)]`, and
@@ -26,8 +28,7 @@ page is added or split.
   `can_wrap_error`, `has_type`, `has_runtime`, `has_runtime_type`, `runner`, and `send_runner`, plus
   a nine-page `handler/` subsection (`handler`, `computer`, `try_computer`, `producer`,
   `async_computer`, `computer_ref`, `try_computer_ref`, `handler_ref`, `async_computer_ref`) with
-  its own overview. These use the guide's [built-in-component
-  variant](../writing-guides/reference.md#the-layered-page).
+  its own overview. Each has a *Definition* section after its overview.
 - **`providers/`:** fifty pages: sixteen singletons, including the five `With…` aliases
   (`WithContext`, `WithType`, `WithField`, `WithFieldRef`, `WithDelegatedType`), and the subsections
   `error/` (7), `handler/` (13), `dispatch/` (11), and `monad/` (3), each with an overview.
@@ -36,9 +37,7 @@ page is added or split.
   `optional` (8), `variant` (7), `casting` (4), `type-level` (7), `namespace` (3), `formatting` (3),
   and `monad` (4). A top-level overview and one per subdirectory make twelve overviews; the group's
   `_category_.json` links the top-level one, and `sidebar_position` carries the ordering. Every
-  trait page carries the guide's [Definition
-  section](../writing-guides/reference.md#the-layered-page) and states where its traits are imported
-  from.
+  trait page has a *Definition* section, and states where its traits are imported from.
 - **`types/`:** eleven construct pages and an overview, flat with no subdirectory, in importance
   order: `phantom_data`, `field`, `index_type` (the `Index` type, renamed because `index.md` is the
   overview), `life`, the lists `cons`, `nil`, `either`, `void`, `chars`, and `path_cons`, and `mref`
@@ -89,14 +88,17 @@ the documents that feed several pages, or a page of another name:
 | `types/index` | `types/index_type`, since `index.md` is the overview there |
 
 `types/phantom_data` has no document, and is written on the site. The rustdoc links the pages by
-these names too, so a page that moves needs a redirect.
+these names too, so a page that moves [keeps its address](../site.md#addresses-and-redirects).
 
 ## What to keep
 
 - **The running example is the `Rectangle` area calculation** from [area
   calculation](../../examples/area-calculation.md), a value context whose component targets `Self`,
   because a reference page illustrates a construct rather than teaching a design.
-- **The internal [guides](../../cgp/guides/README.md) reach the site through *When to use it*.**
+- **The internal [guides](../../cgp/guides/README.md) reach the site through *When to use it* on the
+  group pages.**
+- **The anchors that posts and the rustdoc link,** which [the
+  guide](../writing-guides/reference.md#anchors-to-keep) lists.
 
 ## Checks
 
@@ -107,6 +109,13 @@ these names too, so a page that moves needs a redirect.
 
 ## What is owed
 
+- **The pages have the form of v0.8.0.** Each explains its construct in six sections, often with a
+  long overview before the code, and repeats what its neighbours say. The guide asks for 15 [group
+  pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
+  pages](../writing-guides/reference.md#the-construct-page), in directories by subject. The 23
+  overview pages below the index give way to the group pages.
+- **The index lists constructs by kind of item,** and *Crates, features, and imports* does not exist
+  yet.
 - **The constructs that [v0.9.0](../../releases/v0-9-0.md) adds have no page:** CGP modules, dyn
   providers, builder functions, `#[derive_dispatch]`, `#[handle_error]`, the error components with a
   context, the logging constructs, and the field providers among them. The rustdoc already links

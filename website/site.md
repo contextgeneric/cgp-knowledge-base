@@ -40,11 +40,6 @@ The redirect stubs under `static/` name the same form by hand. Absolute links to
 Markdown, such as in a published post or the skill pages, keep the form their author wrote and still
 redirect.
 
-Static stubs redirect the addresses that moved. `static/` holds one for each documentation path from
-before the move to Docusaurus, the dead feed paths `/feed/` and `/atom`, and the skill reference
-page's old address. Each has a canonical link and a meta refresh, because GitHub Pages cannot
-redirect to another path.
-
 IndexNow is a key file and a script, not a plugin. `static/<key>.txt`, named after the key and
 holding only it, proves to the engines that a submission comes from the site, so it stays deployed.
 `scripts/indexnow/submit.py` sends changed URLs to IndexNow, which shares them with Bing and the
@@ -73,6 +68,23 @@ build, so a change that renames or moves a page or heading fixes every reference
 A heading takes its anchor from its text. In a `.md` page, `{#old-anchor}` after the text keeps an
 earlier anchor when the heading is reworded, as several Concepts and Comparisons headings do. An
 `.mdx` page rejects that form.
+
+### Addresses and redirects
+
+A page that moves keeps its address, or leaves a redirect:
+
+- **A `slug` keeps the address.** A `slug` in a page's front matter that starts with `/` is the
+  whole address below `/docs`, whatever directory the file is in. A construct or concept page that
+  moves into a group's directory names its earlier address this way, so links from rustdoc, posts,
+  and search results hold.
+- **Links inside `docs/` follow the files.** A relative link names a file and not an address, so a
+  move rewrites these links in the same commit, and the build reports any that break.
+- **A static stub redirects an address that no page has.** `static/` holds one for each
+  documentation path from before the move to Docusaurus, the dead feed paths `/feed/` and `/atom`,
+  and the skill reference page's old address. Each has a canonical link and a meta refresh, because
+  GitHub Pages cannot redirect to another path. An overview page that a group page replaces leaves a
+  stub to that group. A stub drops the heading of a link, so a page whose headings are linked keeps
+  its address.
 
 ## Branches
 

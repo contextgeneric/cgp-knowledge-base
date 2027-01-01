@@ -47,12 +47,21 @@ Overview link the features by it:
 | One Interface, Many Implementations | Conflicting implementations, `E0119`, overlapping impls | `docs/concepts/coherence` |
 | Zero-Cost Abstraction | Static dispatch against `dyn`, avoiding vtables | `docs/comparisons/dynamic-dispatch` |
 | Type-Safe Wiring | Compile-time dependency injection, DI without a container | `docs/comparisons/dependency-injection` |
-| Abstract Over Every Dependency | An abstract error type, code generic over the runtime, a `no_std` core | `docs/concepts/modular-error-handling` |
+| Abstract Over Every Dependency | An abstract error type, a library that does not pick `anyhow`, code generic over the runtime, a `no_std` core | `docs/concepts/modular-error-handling` |
 | Still Ordinary Rust | Blanket implementation, extension trait | `docs/concepts/coherence`, the glossary |
 
 Other questions have owners too. *Bypassing coherence* owns the orphan rule and the newtype, each
 [comparison page](pages/comparisons.md) owns its paradigm's vocabulary, and the index of the
-[Hypershell section](projects/hypershell.md) owns *rust dsl*.
+[Hypershell section](projects/hypershell.md) owns *rust dsl*. The pages that v0.9.0 adds own these
+questions, once each page is published:
+
+| Question | The page that owns it |
+| --- | --- |
+| Library code that logs without a choice of `tracing` or `log` | *Modular logging* |
+| An implementation chosen from a configuration file | *Choosing a provider at runtime* |
+| A constructor that gains a parameter for each subsystem | *Application builders* |
+| Structs whose fields have types that the application chooses | *CGP modules* |
+| How to use `anyhow` and `tracing` with CGP | The tutorial on errors and logging |
 
 ## One page per question
 

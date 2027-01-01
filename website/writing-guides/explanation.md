@@ -40,12 +40,15 @@ provider traits*, and *Modularity Hierarchy*.
   transcript](../blog/rustlab-2025-coherence.md) is the model: it establishes that the trait
   system's global lookup gives Rust transitive dependency injection, so coherence is *correct*,
   before a word about working around it.
-- **Be as long as the idea needs, and say so at the top**, with a sentence or two on what the page
-  covers and how far it goes.
+- **Be as long as the idea needs.** When a page covers less than its title suggests, say so near the
+  top, in a sentence on how far it goes.
 - **Show code as illustration, not as steps.** Snippets make an argument concrete and are read
   rather than typed; they may elide bodies with `/* ... */` and are never numbered as instructions.
 - **State the idea's own limits, where it has any**: what the idea costs, or where it stops
   applying. Leave CGP's general costs to the evaluation pages.
+- **Use the default backends.** An example that needs a concrete error or logger uses `anyhow` and
+  `tracing`. Another backend appears only where the choice is the subject, as on *Modular error
+  handling* and *Modular logging*.
 - **End by routing, not by concluding.**
 
 ## Judgement and mechanism
@@ -78,29 +81,43 @@ the project.
 
 ## The page shape
 
-Open with the concept, its purpose, and the page's scope, any example supporting that purpose. The
-opening paragraph names **Context-Generic Programming** once beside a plain description and links
-the Introduction. Where the concept concerns choosing an implementation, as coherence, the
-consumer/provider split, and wiring do, it relates a short form of the tag line, as in "CGP extends
-Rust with pluggable trait implementations, and Rust's coherence rules are why that needs more than
-an ordinary impl"; otherwise, as with the `Send`-bound workaround, it leaves the line out, per the
-[naming rule](../../communication-strategy/messaging.md#the-naming-rule). Every page carries a
-written `description` and a problem-oriented `title` in the reader's words, per
+**The opening** states the page's own subject with a concrete case, and code follows within about
+150 words. Test it by moving it to another concept page: a sentence that would fit there as well,
+such as one on what CGP is in general, is not the opening. The opening paragraph names
+**Context-Generic Programming** once beside a plain description and links the Introduction. It
+echoes the tag line only on the pages whose subject is the choice of an implementation, per the
+[naming rule](../../communication-strategy/messaging.md#the-naming-rule). An opening for *Handlers*
+could read:
+
+> A handler is one step of a computation: it takes an input and returns an output. In
+> Context-Generic Programming (CGP), every step has the same interface. A context can therefore
+> chain steps in its wiring, and replace one without a change to the others.
+
+Every page carries a written `description` and a problem-oriented `title` in the reader's words, per
 [formats.md](../../communication-strategy/formats.md#titles-first-lines-and-search), written in the
 same edit as the opening.
 
-Develop the idea in as many sections as it takes, under the argument's own headings.
+**The body** develops the idea in as many sections as it takes, under the argument's own headings.
+A page about constructs starts from the form that a reader would write, and shows what the macros
+generate after that.
 
-Close with *What it costs*, where the idea has a specific cost or limit, then *Where to go next*.
-*What it costs* names that cost or where the idea stops applying, without restating CGP's general
-costs, and a page whose idea has none leaves the section out. *Where to go next* routes to the
-neighbouring concept, the tutorial that puts the idea to work, and the reference pages for its
-constructs; where a [Projects](project.md) example page shows the idea in a running program, the
-list ends with it, labelled *In practice:*, as a comparison is labelled *Comparison:*, once that
-page is published. A blog post that develops the page's argument is labelled *Blog post:*.
+**The example** is the smallest one that carries the idea. Several concept pages can share a
+program, and then each page sets up only the part it needs. [The record](../pages/concepts.md) names
+the example of a page where a revision could pick another.
 
-The written [Consumer and provider traits](https://contextgeneric.dev/docs/concepts/consumer-and-provider-traits)
-page is the model.
+**The ending** has *What it costs* only where the idea has a cost or limit of its own. To test one,
+ask whether the sentence would be true of CGP without this idea. A wiring table to maintain and a
+long compiler error fail the test, and belong to the evaluation pages. The single error type of a
+context and the final bindings of a namespace pass it.
+
+The page closes with *Where to go next*, which has three or four links: the neighbouring concept,
+the tutorial that puts the idea to work, and the group page of its constructs. Where a
+[Projects](project.md) example page shows the idea in a running program, the list ends with it,
+labelled *In practice:*, as a comparison is labelled *Comparison:*, once that page is published. A
+blog post that develops the page's argument is labelled *Blog post:*.
+
+Settle the owner of each question before writing. The concept page says why the design is so, and
+the [group page](reference.md#the-group-page) says what the constructs share and which one to use.
 
 ## Checking a draft
 
@@ -108,8 +125,12 @@ page is the model.
   question is a second page.
 - **Check the frame**: the page explains what Rust already does, correctly and sympathetically,
   before improving on it, the most common way a CGP explanation goes wrong.
-- **Read it through in natural style**: each sentence builds on the last, and the opening
-  establishes the concept and its purpose, with examples supporting it.
+- **Count the words before the first code.** More than about 150 need a reason in the page's entry
+  in the record.
+- **Read the opening as though it stood on another concept page.** A sentence that would fit there
+  goes.
+- **Test each sentence of *What it costs*** against the question above.
+- **Read it through in natural style**: each sentence builds on the last.
 - **Check each claim's scope** and the idea's own limits, and check the voice: no first person,
   judgements grounded.
 - **Check what leaked in**: install steps, a numbered sequence to follow, syntax tables, or

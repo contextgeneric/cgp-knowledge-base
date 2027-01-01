@@ -259,9 +259,9 @@ Three kinds of item fold onto another's page, and each project's reference index
 - **A marker type consumed by one construct** is documented on that construct's page.
 - **An error or detail type produced by one provider** is documented on that provider's page.
 
-Each page follows the component and trait variant of the site reference's [layered
-descent](reference.md#the-layered-page), with the fields of the internal entry template in
-[projects/writing-guide.md](../../projects/writing-guide.md#reference-entries) placed inside it:
+Each page is complete by itself, because a project's reference has no [group
+pages](reference.md#the-group-page). It has these parts, which take in the fields of the internal
+entry template in [projects/writing-guide.md](../../projects/writing-guide.md#reference-entries):
 
 1. **A one-sentence summary**, from the entry's opening sentence.
 2. **Overview**: the problem the construct solves in the project, with the gloss a newcomer needs.
@@ -278,8 +278,8 @@ descent](reference.md#the-layered-page), with the fields of the internal entry t
    and **Source**.
 
 There is no *Under the hood*, since the CGP reference explains a project construct's machinery. A
-project's own macro, such as `hypershell!`, follows the macro variant instead: its rewriting rules
-are its *Usage*, and the desugared type its *Under the hood*. The front matter follows the
+project's own macro, such as `hypershell!`, is the exception: its rewriting rules are its *Usage*,
+and the desugared type is its *Under the hood*. The front matter follows the
 reference's conventions: the construct name as the `h1`, a search-facing `title`, and a
 `description`.
 

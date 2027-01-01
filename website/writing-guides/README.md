@@ -69,6 +69,21 @@ omission. These rules govern public pages, not the knowledge base's documents:
 - Let a tutorial select its material, deferring what it leaves out to a linked page.
 - Enumerate forms against the parser, not the previous draft, and say when forms combine.
 
+## Checks for substance
+
+Run these four checks on each page before the checks of natural style. They come from the optional
+`/clarity` skill, and find sentences that are correct and tell the reader nothing:
+
+- **Mechanism:** a sentence on importance or flexibility names the code or the result that shows it.
+  Otherwise it goes.
+- **Actor:** a sentence names who acts, such as the macro, the compiler, or the reader. "The
+  separation" and "the choice" do not act.
+- **Removal:** a paragraph that could stand on another page unchanged is cut.
+- **Ending:** the page stops at its last useful thought.
+
+Natural style stays the style of the pages. The repeated form of reference pages stays as well,
+because it helps a reader to find a part again.
+
 ## Replacing internal links
 
 A published page never links into the knowledge base, outside [the
@@ -77,9 +92,9 @@ page is written from an internal document, each kind of link in it has a fixed r
 
 | Internal link target | Public replacement |
 | --- | --- |
-| `cgp/reference/…` | The construct's page under `/docs/reference/` |
+| `cgp/reference/…` | The construct's page under `/docs/reference/`, or the page of its group for what several constructs share |
 | `cgp/concepts/…` | The Concepts page of the same name, or a sentence where none exists |
-| `cgp/guides/…` | None. Fold the recommendation into the sentence or the *When to use it* section that needs it. |
+| `cgp/guides/…` | None. Fold the recommendation into the sentence that needs it, or into *When to use it* on the [group page](reference.md#the-group-page) of the reference. |
 | `cgp/errors/…` | The class's section of `/docs/reference/errors` |
 | `cgp/implementation/…` | None. A reference page links the source on GitHub. |
 | `examples/…` | The tutorial or the Projects example page with the same scenario, or the code inline |
@@ -112,7 +127,7 @@ register](../../communication-strategy/voice.md#the-register).
 | Concepts | [explanation.md](explanation.md) and the page's entry in [concepts.md](../pages/concepts.md) | [Openings](../../communication-strategy/claims.md#openings); [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers); [the qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) and [deferred terms](../../communication-strategy/vocabulary.md#terms-to-defer) |
 | *Modularity Hierarchy* | [Its entry](../pages/concepts.md#modularity-hierarchy) and [explanation.md](explanation.md) | The Concepts row, with [when not to use CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp) and [the objections](../../communication-strategy/claims.md#the-objections-readers-bring) |
 | Tutorials | [tutorial.md](tutorial.md) and the series' [contract](../tutorials/README.md) | The Concepts row, with [the canonical examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs) |
-| Reference | [reference.md](reference.md) | The shorter set, with [the qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target) |
+| Reference | [reference.md](reference.md) | The shorter set, with [the qualifiers](../../communication-strategy/vocabulary.md#qualifying-a-context-and-a-target); for a group page, also [the comprehension barriers](../../communication-strategy/readers.md#the-comprehension-barriers) |
 | Glossary, compile errors | [glossary.md](../pages/glossary.md), [compile-errors.md](../pages/compile-errors.md) | The shorter set |
 | `cargo-cgp` | [tooling.md](../pages/tooling.md) | The shorter set, with [the compile-error problem](../../communication-strategy/claims.md#long-compiler-errors) |
 | Release notes | [release-notes.md](release-notes.md) | The shorter set |

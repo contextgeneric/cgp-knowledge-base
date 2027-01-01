@@ -56,9 +56,9 @@ reasons. Each section's record holds its pages:
 | Introduction | Defines CGP and routes by question. It is the docs root. | [Record](pages/introduction.md) |
 | Quickstart | Proves that CGP runs. It stays smaller than Hello World. | [Record](pages/quickstart.md) |
 | Overview | Shows each feature working. The front page's cards lead to it. | [Record](pages/overview.md) |
-| Tutorials | Teach a reader to do something: *Hello World*, *Swap a Storage Backend per Application*, then *Area calculation*. | [Guide](writing-guides/tutorial.md) |
-| Concepts | Answer *why*, one page per idea, for a reader who is not writing code. | [Guide](writing-guides/explanation.md) |
-| Reference | Explains one construct completely, for a reader who knows its name. It is canonical rather than a supplement to rustdoc, and holds the error catalog and the glossary. | [Guide](writing-guides/reference.md) |
+| Tutorials | Teach a reader to do something: *Hello World*, *Swap a Storage Backend per Application*, a tutorial on handling errors and logging, one on choosing an implementation from a configuration file, then *Area calculation*. | [Guide](writing-guides/tutorial.md) |
+| Concepts | Answer *why*, one page per idea, for a reader who is not writing code. Its pages stand in [five groups](#the-groups-of-the-concepts). | [Guide](writing-guides/explanation.md) |
+| Reference | Gives each construct a short, complete page, for a reader who knows its name, and each group of constructs a page that teaches what they share. It is canonical rather than a supplement to rustdoc, and holds the error catalog and the glossary. | [Guide](writing-guides/reference.md) |
 | Tooling | Documents the programs a reader runs beside the library, today `cargo-cgp`. | [Record](pages/tooling.md) |
 | Comparisons | Map CGP into the vocabulary of a paradigm the reader holds, and say where that tool is the better choice. | [Guide](writing-guides/related-work.md) |
 | Projects | Show CGP's patterns in real programs, one section per library or demonstration. | [Guide](writing-guides/project.md), [blueprint](projects/README.md) |
@@ -69,7 +69,15 @@ reasons. Each section's record holds its pages:
 | Blog | Holds the author's voice and the project's dated record. A post is not planned in advance. | [Conventions](blog/README.md#publication-conventions) |
 
 The storage tutorial is second on purpose. The front page and Hello World wire a value context, so a
-reader meets a type that stands for an application before their habits form.
+reader meets a type that stands for an application before their habits form. The two tutorials after
+it keep that shape. They serve a developer who wants errors, logs, and a configuration file to work,
+and does not ask how CGP does it.
+
+**Each question gets one owner.** A concept page says why, a group page of the reference says which
+construct to choose, a tutorial builds a program, and a construct page gives every form. The other
+pages link the owner. Advice that spans several groups has no section of its own: the choice of a
+component's shape is on *Modularity Hierarchy*, and the ways to shorten a wiring table are on
+*Namespaces*. A section of guides is deferred, by the author's decision of 2027-01-01.
 
 The AI section keeps its two directions apart. What CGP offers a reader with an assistant is a
 feature, and how CGP is built is a fact about the project. A page that mixes them reads as a pitch,
@@ -80,6 +88,22 @@ allows.
 
 **Keep two similar names apart:** a *project page*, such as Contribute, speaks about the CGP
 project, and a *Projects page* is under `docs/projects/`.
+
+### The groups of the Concepts
+
+The sidebar groups the 23 concept pages by what a reader wants to understand:
+
+| Group | Pages |
+| --- | --- |
+| Core ideas | *Bypassing coherence*, *Consumer and provider traits*, *Impl-side dependencies*, *Implicit arguments*, *Abstract types*, *Checking your wiring* |
+| Choosing implementations | *Modularity Hierarchy*, *Higher-order providers*, *Choosing a provider at runtime*, *Dispatching on enum variants* |
+| Sharing wiring | *Aggregate providers*, *Namespaces*, *Type-level tables* |
+| Application code | *Modular error handling*, *Modular logging*, *CGP modules*, *Application builders*, *Recovering `Send` bounds* |
+| Generic data and computation | *Extensible records*, *Extensible variants*, *Handlers*, *Monadic handlers*, *Type-level DSLs* |
+
+The reference has [groups of its own](writing-guides/reference.md#the-groups). In both sections,
+each group is a directory, and a page that moves into one [keeps its
+address](site.md#addresses-and-redirects).
 
 ## Navigation and sidebar order
 
@@ -93,7 +117,7 @@ Concepts, Reference, Tooling, Comparisons, Projects, AI, Resources, Release note
 
 - **The Quickstart is second** because the Introduction is the docs root, and a reader who wants to
   see CGP run should meet it before any argument.
-- **Concepts follows Tutorials**, because a reader who meets nineteen idea pages before writing a
+- **Concepts follows Tutorials**, because a reader who meets the idea pages before writing a
   line reads them as the theory CGP demands up front; after the tutorials, they are what a reader
   reaches for once a construct raises a question.
 - **Reference and Tooling follow Concepts**, at the author's request, which puts the construct
@@ -122,10 +146,11 @@ where each should end up. A page that fits no path probably should not exist.
 - **First-contact skimmer:** a post or the front page → *Quickstart* → *Hello World*. The only ask
   is the Quickstart, because this reader spends two minutes, not twenty.
 - **Working developer:** front page → *Quickstart* → *Hello World* → *Swap a Storage Backend per
-  Application* → *Area calculation*, which ends with *Checking and debugging* → the reference, where
-  they live once writing code. The order is the Introduction's *Start here* list, and it leaves
-  *Bypassing coherence* to a reader who has met an overlapping impl. The checking tutorial is where
-  this reader learns to read a CGP error or gives up.
+  Application* → the tutorial on errors and logging → *Area calculation*, which ends with *Checking
+  and debugging* → the reference, where they live once writing code. The tutorial on a configuration
+  file is a side step for a reader who has that problem. The order is the Introduction's *Start
+  here* list, and it leaves *Bypassing coherence* to a reader who has met an overlapping impl. The
+  checking tutorial is where this reader learns to read a CGP error or gives up.
 - **Evaluator:** the front page's cost section → *Modularity Hierarchy* → the Projects index and the
   libraries' limitations pages. Candour and the Projects section, real systems the
   site hosts, persuade them; the [Hermes SDK](https://github.com/informalsystems/hermes-sdk/) is a

@@ -16,10 +16,9 @@ with the entry below for the page you change.
 
 ## What every page keeps
 
-- **The sidebar follows the order a reader meets the ideas:** the coherence problem, the trait
-  split, and the table that connects its two traits, then the three kinds of dependency injection,
-  then composition and scale, then the applied ideas, with *Recovering `Send` bounds* and
-  *Modularity Hierarchy* last. The index groups its links by the question they answer.
+- **The sidebar and the index follow [the five
+  groups](../information-architecture.md#the-groups-of-the-concepts),** each in the order that a
+  reader meets its ideas.
 - **The `cargo cgp check` sentence is the [short
   one](../../communication-strategy/vocabulary.md#terms-to-use),** with a link to the [classes that
   pass
@@ -28,7 +27,18 @@ with the entry below for the page you change.
 - **A page that moves between context shapes marks the change where it happens,** in prose beside
   the code.
 - **The headings keep their anchors,** which other pages link. A reworded heading keeps its explicit
-  id, such as `{#two-things-called-usetype}`, or gains one.
+  id, such as `{#two-things-called-usetype}`, or gains one. Published posts link these nine, whose
+  content can move on its page but has to keep the anchor:
+
+  | Page | Anchors |
+  | --- | --- |
+  | Abstract types | `choosing-the-type-by-wiring` |
+  | Bypassing coherence | `the-coherence-guarantee` |
+  | Consumer and provider traits | `providers-as-type-level-names`, `splitting-one-trait-in-two` |
+  | Higher-order providers | `a-provider-carried-by-a-value`, `wrapping-a-provider` |
+  | Modularity Hierarchy | `tier-4-one-provider-per-target-type`, `value-contexts-and-application-contexts` |
+  | Namespaces | `overriding-a-bound-entry` |
+
 - **A cost section names a cost of its own idea.** A trim targets it first, and a page whose idea
   has no such cost leaves the section out.
 - **The pages share three diagrams** in `static/img/`: coherence scoped to each provider on
@@ -125,8 +135,8 @@ A revision keeps these properties:
 The page is where the front page's cost section sends a skeptic, and its entry is its specification.
 It is an [evaluation page](../../communication-strategy/messaging.md#tone-and-costs-by-surface), and
 the site's only full account of [when not to use
-CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp), which the reference's *When
-to use it* sections point at. It explains the five tiers of the
+CGP](../../communication-strategy/claims.md#when-not-to-reach-for-cgp), which the group pages of the
+reference point at. It explains the five tiers of the
 [hierarchy](../../cgp/concepts/modularity-hierarchy.md), one section each, then ends on a shorter
 decision guide that uses tables.
 
@@ -290,6 +300,13 @@ decision guide that uses tables.
 
 ## What is owed
 
+- The sidebar is a flat list, in the order of v0.8.0, and the pages are not in the directories of
+  their groups.
+- Four pages do not exist yet: *Choosing a provider at runtime*, *Modular logging*, *CGP modules*,
+  and *Application builders*.
+- 18 of the 19 pages open on the tag line in place of their own subject, which [the
+  guide](../writing-guides/explanation.md#the-page-shape) rules out. Every page has a cost section,
+  and many state CGP's general costs again.
 - *Bypassing coherence* opens its cost section on wiring that must be read and maintained, which is
   a cost of CGP in general.
 - *Consumer and provider traits* says that every wired call is static, without the exception for a

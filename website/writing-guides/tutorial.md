@@ -70,17 +70,18 @@ links here for the construction, while a tutorial is independent, named for an o
 its program step by step. An applied tutorial whose scenario a project also ships ends by linking
 that project's example page.
 
-Applied tutorials draw their scenarios from the programs that
-[examples/](../../examples/README.md) lists, which their projects build and test, such as the
-[money-transfer API](../../examples/money-transfer-api.md), the [social media
+Applied tutorials draw their scenarios from the programs that [examples/](../../examples/README.md)
+lists, which their projects build and test, such as the [money-transfer
+API](../../examples/money-transfer-api.md), the [social media
 app](../../examples/social-media-app.md), the [shell-scripting
 DSL](../../examples/shell-scripting-dsl.md), and the [configured
 notifier](../../examples/configured-notifier.md), whose provider a configuration file picks. The
 port parser among the [canonical
-examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs) suits a
-tutorial on errors and logging. An example's document gives the steps of its program and the
-reason for each. An applied tutorial adds the teaching prose and the code, rather than inventing a
-scenario that needs its own verification.
+examples](../../communication-strategy/voice.md#canonical-examples-diagrams-and-diffs) carries the
+tutorial on errors and logging, and the notifier the tutorial on a choice from a configuration file.
+An example's document gives the steps of its program and the reason for each. An applied tutorial
+adds the teaching prose and the code, rather than inventing a scenario that needs its own
+verification.
 
 ## What every tutorial owes its reader
 
@@ -144,6 +145,21 @@ a trait. Then, when a second implementation is genuinely needed,
 [`#[cgp_impl]`](../../cgp/reference/macros/cgp_impl.md), then
 [`delegate_components!`](../../cgp/reference/macros/delegate_components.md), and only after that the
 higher-order and abstract-type constructs.
+
+Errors and logging come early, because application code needs both. Introduce
+[`#[handle_error]`](../../cgp/reference/attributes/handle_error.md) and
+[`#[handle_log]`](../../cgp/reference/attributes/handle_log.md) right after `#[cgp_fn]` and the
+first wiring table, with this setup:
+
+- **Two wiring entries,** after `namespace DefaultNamespace;`: `@cgp.core.error: UseAnyhowError` and
+  `@cgp.core.log: LogToTracingComponents`.
+- **Code that reads like the libraries themselves,** with `raise_error!`, `.wrap_error(..)`, and
+  `log_info!`. The abstract error type gets one sentence, since the attribute imports it.
+- **One link for another backend,** at the end of the page. A tutorial does not compare the
+  libraries, apart from one whose subject is that choice.
+
+[`#[derive_dyn]`](../../cgp/reference/attributes/derive_dyn.md) comes after a component with two
+providers, in a tutorial whose subject is the choice at runtime.
 
 Three constructs never appear in introductory material: the inside-out
 [`#[cgp_provider]`](../../cgp/reference/macros/cgp_provider.md) shape, which forces the reader to

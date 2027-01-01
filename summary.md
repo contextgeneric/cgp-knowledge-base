@@ -881,8 +881,8 @@ it stale.
 - [project.md](website/writing-guides/project.md) — the rules for the Projects pages, with the
   example page as a short tutorial.
 - [orientation.md](website/writing-guides/orientation.md) — the rules that the routing pages share.
-- [reference.md](website/writing-guides/reference.md) — the rules for the construct reference and
-  its layered page.
+- [reference.md](website/writing-guides/reference.md) — the rules for the construct reference, with
+  its groups, its group pages, and its short construct pages.
 - [related-work.md](website/writing-guides/related-work.md) — the rules for the comparison pages and
   for writing about another community's tool.
 
