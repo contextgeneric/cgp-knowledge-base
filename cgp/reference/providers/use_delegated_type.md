@@ -5,14 +5,14 @@ looking its tag up in a delegation table, instead of fixing it to one concrete t
 
 ## Purpose
 
-`UseDelegatedType` lets one provider answer several abstract types, each with its own concrete type
-from a table that maps keys straight to types.
+`UseDelegatedType` lets one provider serve several abstract types. Its table maps each key directly
+to a concrete type, and not to a provider.
 
 **To share types between contexts, forward [a prefix of the
 types](../../guides/namespaces-and-prefixes.md#sharing-abstract-types-under-a-prefix) to a bundle of
 `type` statements.** A context then has one entry for all of them, and the compiler refuses a key
-that is not an abstract type's. `UseDelegatedType` serves a table that maps tags straight to types,
-without that check.
+that is not an abstract type's. Use `UseDelegatedType` for a table that already maps tags to types.
+The compiler does not check the keys of such a table.
 
 It is the type-level counterpart of [`UseDelegate`](use_delegate.md). Both read an entry from a
 [`DelegateComponent`](../traits/delegate_component.md) table keyed by a tag, but `UseDelegate`

@@ -1,9 +1,8 @@
 # Abstract types in a context's fields
 
-A context's field can have a type that the context itself chooses. Name it through the context, and
-keep a bare abstract type away from the last field. The type is `Amount<App>` for a type of a
-[`#[cgp_module]`](../reference/macros/cgp_module.md), and `<App as HasQuantityType>::Quantity` for a
-bare abstract type:
+Name a context's own abstract type in a field through the context, and do not put a bare one last.
+Write `<App as HasQuantityType>::Quantity` for a bare abstract type, and `Amount<App>` for a type of
+a [`#[cgp_module]`](../reference/macros/cgp_module.md):
 
 ```rust
 #[derive(HasField)]
@@ -28,20 +27,21 @@ If the field and the wiring then disagree, each method that reads the field is m
 ## Overflows
 
 **Two cases fail with an `E0275`,** "overflow evaluating the requirement", at the field and at the
-wiring. The compiler looks the type up in the wiring of `App`, and first has to know something about
-`App` that depends on the field. The error names no remedy:
+wiring. To look the type up in the wiring, the compiler first has to know something about `App` that
+depends on the field. The error does not say how to fix it:
 
 | Case | Why | Fix |
 | --- | --- | --- |
 | The bare abstract type is the last field | `App` is `Sized` only if its last field is, and the wiring needs a `Sized` context | put another field last |
 | The type's trait has `Send` as a supertrait, as `trait HasQuantityType: Send` | `App` is `Send` only if every field is, so the field fails in any position | put the bound on the type, as `type Quantity: Send` |
 
-`Amount<App>` and `Option<<App as HasQuantityType>::Quantity>` can be the last field. The second
-case includes them.
+The first case does not concern `Amount<App>` and `Option<<App as HasQuantityType>::Quantity>`,
+which can be the last field. The second case does.
 
 ## When the trait is not yours
 
-A trait of another crate keeps its supertrait. These forms avoid the look-up, and serve both cases:
+When you cannot change the trait, take a form that does not look the type up in the wiring of `App`.
+These forms serve both cases:
 
 - **The concrete type** in the field, as above.
 - **An impl by hand,** `impl HasQuantityType for App { type Quantity = u64; }`, in place of the
@@ -77,7 +77,7 @@ Where the types have [a common
 prefix](namespaces-and-prefixes.md#sharing-abstract-types-under-a-prefix), one entry for the prefix
 takes the place of the list, as `@app.types: AppTypes`.
 
-`Amount<AppTypes>` and `Amount<App>` are one type here, so a function that reads `balance` as the
-context's own `Amount` accepts the field. A module type that mentions `Self`, as one with a field
-`fn(&Self) -> bool`, holds the context itself. The two then differ, and a function that expects the
-context's own is missing on `App`, with an `E0599`.
+**A module type that mentions `Self` does not work through such a table.** With a field
+`fn(&Self) -> bool`, the type holds the context itself, so `Amount<AppTypes>` and `Amount<App>`
+differ. A function that expects the context's own type is then missing on `App`, with an `E0599`. In
+the example, the two are one type, and a function that reads `balance` accepts the field.

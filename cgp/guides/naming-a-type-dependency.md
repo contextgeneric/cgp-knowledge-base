@@ -219,12 +219,14 @@ every dependency of the module's functions.
 
 These details are easy to get wrong.
 
-**The name of a wiring key comes from the associated type, not the trait,** and a statement with one
-word on both sides, as `type Transaction = Transaction;`, binds the type to its own key. [The names
-of a key](../reference/macros/cgp_type.md#syntax) and [the mistakes in a `type`
-statement](../reference/macros/delegate_components.md#binding-an-abstract-type-with-type) have the
-details. The key of the error type is not in the prelude: import it from
-`cgp::core::error::error_type_provider`.
+**A wiring key is named after the associated type, and not after the trait.** [The names of a
+key](../reference/macros/cgp_type.md#syntax) has the rule. The key of the error type is not in the
+prelude, so import it from `cgp::core::error::error_type_provider`.
+
+**One word on both sides of a `type` statement binds the type to its own key,** as
+`type Transaction = Transaction;` does. [The mistakes in a `type`
+statement](../reference/macros/delegate_components.md#binding-an-abstract-type-with-type) has the
+fix.
 
 **An alias standing alone as an expression is not the abstract type.** `#[use_type]` substitutes the
 alias in every type position (signatures, `where` predicates, `let` annotations) and as the

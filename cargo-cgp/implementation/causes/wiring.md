@@ -88,14 +88,13 @@ whole path rather than the flattened item name, and each `RedirectLookup` hop na
 `tests/ui/checks/check-trait-failure/missing-wiring/open_aggregate_missing_entry.rs`).
 
 **Several abstract types share one headline,** as
-`` the abstract types `Scalar` and `Unit` are not bound on `TwoTypes` ``. Beside another
-component, each type is stated by its key, as
+`` the abstract types `Scalar` and `Unit` are not bound on `TwoTypes` ``. Beside another component,
+each type is stated by its key, as
 `` missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `Loading` ``. That
 sentence fits both kinds. Without it, the headline would only count the causes. The `root cause:`
-lines still name the type
-(`tests/ui/checks/check-trait-failure/types/abstract_type_unbound.rs`). Two abstract types with one
-name are stated by their keys as well. No fixture shows that one, whose keys [print
-badly](../../issues/usability.md#types-in-a-message).
+lines still name the type (`tests/ui/checks/check-trait-failure/types/abstract_type_unbound.rs`).
+The headline also states two abstract types of one name by their keys, which [print with their
+private modules](../../issues/usability.md#types-in-a-message). No fixture shows that case.
 
 ## Helps
 

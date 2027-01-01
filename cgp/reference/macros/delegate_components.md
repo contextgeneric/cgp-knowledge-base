@@ -135,10 +135,10 @@ The statement means the same as the entry `ErrorTypeProviderComponent: UseType<a
 with [`UseType`](../providers/use_type.md) as the provider. Use the entry for any other provider,
 such as one of an error backend, and in the body of a `for` loop.
 
-To share types between contexts, put the statements into a bundle and forward [a prefix of the
+To share types between contexts, put the statements into an [aggregate
+provider](../../concepts/aggregate-providers.md), and forward [a prefix of the
 types](../../guides/namespaces-and-prefixes.md#sharing-abstract-types-under-a-prefix) to it, as
-`@app.types: AppTypes`. For types without a prefix, the context names the keys in a list, as
-`[Width, Height]: AppTypes`.
+`@app.types: AppTypes`. For types without a prefix, list their keys, as `[Width, Height]: AppTypes`.
 
 **The left side is a [key](#keys) of any form,** by its short name, its full name, or a path of its
 module:

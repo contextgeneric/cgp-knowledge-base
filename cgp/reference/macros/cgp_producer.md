@@ -142,8 +142,8 @@ The table gives all eight other members to the bundle
 returns `Result<T, E>` gets `PromoteTryProducer<Self>` instead, and nothing else in the expansion
 differs.
 
-The fallible members need an error type on the context, as `type Error = String;` binds it, while
-`produce` and `compute` do not.
+The fallible members need an error type on the context, and `produce` and `compute` do not. A
+statement such as `type Error = String;` binds it.
 
 ## Examples
 

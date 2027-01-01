@@ -73,9 +73,9 @@ with another field name wires [`UseField`](../providers/use_field.md), as
 `HasRuntime` without also declaring its runtime type.
 
 Both components have a [`#[prefix]`](../attributes/prefix.md) in `DefaultNamespace`. A context that
-joins it writes `type @cgp.extra.runtime.Runtime = TokioRuntime;` and an entry for
-`@cgp.extra.runtime.RuntimeGetterComponent`. The bare keys conflict there (`E0119`). A
-direct impl of either trait works in every context.
+joins it writes `type @cgp.extra.runtime.Runtime = TokioRuntime;`, and an entry for
+`@cgp.extra.runtime.RuntimeGetterComponent`. Statements and entries with the bare keys conflict
+there (`E0119`). A direct impl of either trait works in every context.
 
 Providers then import the trait with [`#[uses(HasRuntime)]`](../attributes/uses.md) and call
 `self.runtime()` to get a `&RuntimeOf<Self>`, never naming the concrete runtime. The same effectful

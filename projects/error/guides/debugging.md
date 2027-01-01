@@ -92,7 +92,7 @@ check_components! {
 
 `cargo cgp check` reports `E0271` tagged `[CGP-E005]`: the abstract type `Error` of `HasErrorType`
 on `App` is `Box<dyn std::error::Error + Send + Sync>`, but `cgp_error_anyhow::Error`, the crate's
-re-export of `anyhow::Error`, is required. It has no help. The root cause is the
+re-export of `anyhow::Error`, is required. The message does not have a help. The root cause is the
 `#[use_type(HasErrorType.{Error = anyhow::Error})]` pin on `RaiseAnyhowError`. Use the raiser from
 the same crate as the type provider, here `RaiseBoxedStdError`.
 

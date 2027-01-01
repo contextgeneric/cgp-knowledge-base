@@ -156,9 +156,9 @@ tool does not follow, as in
 An overflow can also follow from an unresolved name in the context's wiring, and the earlier error
 on the name is then the one to fix. It is an `E0425`, or an `E0433` for a module or a crate in a
 path. A real cycle beside such a name still gets its `[CGP-E020]`
-([`type_error_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs)). So
-can a context without a cycle: a call of a component whose provider requires the one with the
-unresolved key gets [a false one](unresolved-wiring-name.md#errors-that-follow).
+([`type_error_in_wiring`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/type_error_in_wiring.rs)).
+A call can also get [a false `[CGP-E020]`](unresolved-wiring-name.md#errors-that-follow) beside such
+a name, although the wiring does not have a cycle.
 
 A cycle beside another mistake gives way to that mistake. In
 [`mutual_cycle_with_cause`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/mutual_cycle_with_cause.rs)

@@ -1,10 +1,10 @@
 # Unresolved wiring name
 
-A name in the wiring is not what its position takes. It names nothing that is in scope, or an item
-of another kind. The error stands on the name that you wrote, or on the trait's name in the header
-of a provider, whose key the macro derives. The [macros leave such a name to the
-compiler](../../implementation/writing-guide.md#documenting-failure-modes), since only it knows
-which items exist. Its suggestions often do not fit wiring.
+A name in the wiring is not in scope, or it names an item of another kind than its position takes.
+The error stands on the name that you wrote. For a provider's header, it stands on the trait's name,
+since the macro derives the key from it. Only the compiler knows which items exist, so [the macros
+leave such a name to it](../../implementation/writing-guide.md#documenting-failure-modes). The
+suggestions of rustc often do not fit wiring.
 
 | Error on stable Rust | Mistake |
 | --- | --- |
@@ -34,19 +34,21 @@ delegate_components! {
 ```
 
 An entry fails in the same way, as `GreeterComponent: GreetHello` without the import of
-`GreeterComponent`. The keys of CGP's own components are not in the prelude.
+`GreeterComponent`. The prelude does not have the keys of CGP's own components.
+
+rustc helps only with the keys of your own crate:
 
 - **For a key of the same crate,** rustc suggests the right import.
-- **For a key of `cgp`,** it suggests none, and reports the name twice in an entry. Its `help` adds
-  a type parameter to the key, which no entry takes. For `type Error`, it offers every other type
-  and trait called `Error`, such as `std::fmt::Error`, which leads to [the next
-  error](#a-type-statement-for-another-key).
+- **For a key of `cgp`,** it does not suggest the import, and reports the name of an entry twice.
+  Its `help` adds a type parameter to the key, which an entry cannot take. For `type Error`, it
+  proposes other types and traits called `Error`, such as `std::fmt::Error`. Importing one of them
+  leads to [the next error](#a-type-statement-for-another-key).
 
 `cargo-cgp` has the import as a fix, which an editor offers on the name:
 ``[CGP-E041] the component `GreeterComponent` is not in scope``, or
-``[CGP-E041] the abstract type `Error` is not in scope``. Where the crate of the component does not
-export the key, the message says that the component `` is private in `library` ``, and nothing in
-the program can name it. That crate has to export the key beside its provider trait.
+``[CGP-E041] the abstract type `Error` is not in scope``. When the crate of the component does not
+export the key, the message says that the component `` is private in `library` ``. The program then
+cannot name the key, and that crate has to export it beside its provider trait.
 
 ## A guessed or misspelled key
 
@@ -71,17 +73,17 @@ rustc reports the name twice, and suggests a struct with a similar name when one
 is right for `GreeterComponet`. `cargo-cgp` names the key,
 ``[CGP-E042] the wiring key `HasScalarTypeComponent` names no component``, with
 ``help: name the component of `HasScalarType` instead: `ScalarTypeProviderComponent` ``. For a
-misspelled key, it has the edit, or the right name where the key is not in scope or stands in the
-table already. A misspelled short name reads
+misspelled key, the `help` is the edit. It gives only the right name when the key is not in scope,
+or stands in the table already. A misspelled short name reads
 ``the name `Scaler` in a `type` statement names no abstract type``.
 
 ## A trait as a key
 
-The consumer trait stands where its component belongs, as `CanGreet: GreetHello` in place of
-`GreeterComponent: GreetHello`. rustc proposes `dyn CanGreet`, and no key can be a trait object.
+An entry names the consumer trait in place of its component, as `CanGreet: GreetHello` for
+`GreeterComponent: GreetHello`. rustc proposes `dyn CanGreet`, but a key cannot be a trait object.
 `cargo-cgp` says
-``[CGP-E040] the wiring key `CanGreet` is a consumer trait, but a key names a component``, and
-names the component. A trait that is not a consumer trait keeps rustc's error.
+``[CGP-E040] the wiring key `CanGreet` is a consumer trait, but a key names a component``, and names
+the component. A trait that is not a consumer trait keeps rustc's error.
 
 The same confusion in the header of a provider is the [wrong component
 half](../lowering/wrong-component-half.md).
@@ -103,8 +105,8 @@ delegate_components! {
 ```
 
 rustc marks the name, `` `std::fmt::Error` is not the key of an abstract type ``, and lists some
-keys by their full names. For a trait, as `std::error::Error`, it is the `E0782` with the proposal
-of `dyn`. The context still lacks the type, so later uses of it fail too.
+keys by their full names. For a trait, as `std::error::Error`, rustc gives the `E0782` and proposes
+`dyn`. Later uses of the abstract type fail too, because the context still lacks it.
 
 `cargo-cgp` says what the statement names:
 
@@ -116,8 +118,8 @@ of `dyn`. The context still lacks the type, so later uses of it fail too.
 - **A trait:**
   `` [CGP-E063] `Error` is a trait, but a `type` statement binds the key of an abstract type ``.
 
-Its `help` has the path of each key with that short name. It has none where the key's module is not
-named after the type, as with `#[cgp_type(ProvideScalar)]`.
+The `help` has the path of each key with that short name. It is left out when the key's module is
+not named after the type, as with `#[cgp_type(ProvideScalar)]`.
 
 Import the short name in place of the other type. When the module needs both, name the key by its
 path, `type error_type_provider::Error = String;`.
@@ -238,29 +240,29 @@ The code of rustc depends on the case, and none of its suggestions reaches the k
 
 `cargo-cgp` gives all of them one message,
 ``[CGP-E070] the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaComponent` ``,
-with the attribute to write. **Name the key in the attribute,** as
-`#[cgp_impl(new UnitArea: AreaComponent)]` or `#[cgp_provider(AreaComponent)]`. A key with
-parameters takes the arguments of the header, as `AreaCalculatorComponent<u8>`.
+and has the attribute to write in its `help`.
+
+**Name the key in the attribute,** as `#[cgp_impl(new UnitArea: AreaComponent)]` or
+`#[cgp_provider(AreaComponent)]`. A key with parameters takes the arguments of the header, as
+`AreaCalculatorComponent<u8>`.
 
 ## Errors that follow
 
-A name that does not resolve leaves the table with an entry that the compiler cannot settle. Under
-the nightly of `cargo-cgp`, a call or a check can then overflow (`E0275`):
+Under the nightly of `cargo-cgp`, an unresolved name can also make a call or a check overflow
+(`E0275`), because the compiler cannot resolve the entry. Both errors go once the name resolves:
 
-- **The component of the entry itself:** the tool drops the overflow. It keeps one where another
-  entry or a joined namespace can wire the component, since that can be a cycle of its own, and one
-  after a name [that it does not read](#names-that-keep-the-error-of-rustc).
-- **A component whose provider requires that one:** the tool prints a false `[CGP-E020]` at a call,
-  which says that the wiring leads back to itself and asks for another provider. A missing import
-  for `type Error = String;` does this at each call of a component that uses the error type. After a
-  provider that is not declared, the plain `E0275` stays.
-
-Both go once the name resolves. [The tool's
-issues](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) have the second case.
+- **The component of the entry itself:** the tool drops the overflow. It keeps one that can be a
+  cycle of its own, where another entry or a joined namespace can wire the component. It also keeps
+  one after a name [that it does not read](#names-that-keep-the-error-of-rustc).
+- **A component whose provider requires that one:** the tool prints a false `[CGP-E020]` at a call.
+  It says that the wiring leads back to itself, and asks for another provider. An example is a
+  missing import for `type Error = String;`, which gives it at each call of a component that uses
+  the error type. After a provider that is not declared, the plain `E0275` stays. [The tool's
+  issues](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) have the case.
 
 ## Names that keep the error of rustc
 
-Its text already leads to the fix in these cases:
+`cargo-cgp` keeps the text of rustc where it already leads to the fix:
 
 - **A name that another module declares,** such as a provider without its import. rustc suggests the
   import.
@@ -270,8 +272,8 @@ Its text already leads to the fix in these cases:
 - **A component of the program in a private module or in the body of a function.** rustc knows the
   public re-exports.
 
-In a few others its suggestions do not fit, such as a key that two components could be, a type
-argument of a provider, and an entry of `cgp_namespace!`. [The tool's open
-issues](../../../cargo-cgp/issues/usability.md#names-in-the-wiring) list them.
+Other names keep the error of rustc although its suggestions do not fit. Examples are a key that two
+components could be, a type argument of a provider, and an entry of `cgp_namespace!`. [The tool's
+open issues](../../../cargo-cgp/issues/usability.md#names-in-the-wiring) list them.
 [`component_import_fix`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/unresolved-wiring-name/component_import_fix.rs)
 and the fixtures beside it show each message.

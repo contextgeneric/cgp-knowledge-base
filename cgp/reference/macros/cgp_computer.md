@@ -51,8 +51,8 @@ answers the owned members alone.
 too. One over `T: Into<u64>`, `T: Default`, or `T: 'static` answers only the owned members there.
 Take the parameter by reference, as `value: &T`, and the bounds hold for `u64` itself.
 
-**The fallible members need an error type on the context.** Without one, as `type Error = String;`
-binds it, `TryComputer` and `Handler` fail on `HasErrorType` while `compute` works.
+**The fallible members need an error type on the context.** Without one, `TryComputer` and `Handler`
+fail on `HasErrorType` while `compute` works. A statement such as `type Error = String;` binds it.
 
 ## Syntax
 

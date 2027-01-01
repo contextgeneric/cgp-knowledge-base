@@ -10,10 +10,10 @@ provider chooses the concrete type behind it.
 
 ## Purpose
 
-`UseType` is the one provider behind every choice of a concrete type, so that no provider has to be
-written for each. A table seldom names it, because the statement
+`UseType` supplies any concrete type, so you do not write a provider for each choice. A table seldom
+names it, because the statement
 [`type Scalar = f64;`](../macros/delegate_components.md#binding-an-abstract-type-with-type) wires a
-key to `UseType<f64>`. The name appears in these places:
+key to `UseType<f64>`. You meet the name in these places:
 
 - **In error messages,** as `String: Copy` "required for `UseType<String>`", when a type misses the
   bound of the abstract type.

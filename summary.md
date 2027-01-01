@@ -353,7 +353,8 @@ it stale.
   namespace over a `UseDelegate` table, and a longer path key over a `UseInputDelegate` table when
   dispatching on a later parameter.
 - [abstract-types-in-fields.md](cgp/guides/abstract-types-in-fields.md) — name a context's own
-  abstract type in its fields, the two cases that overflow with an `E0275`, and the ways out.
+  abstract type in its fields, the two cases that overflow with an `E0275`, and the forms that avoid
+  them.
 - [importing-abstract-types.md](cgp/guides/importing-abstract-types.md) — prefer `#[use_type]` aliases
   over a supertrait plus `Self::Type`, and import a `#[cgp_module]`'s types plain or open.
 - [naming-a-type-dependency.md](cgp/guides/naming-a-type-dependency.md) — infer a needed type from a

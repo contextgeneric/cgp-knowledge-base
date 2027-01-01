@@ -135,8 +135,8 @@ has the reason, and the error without the line.
 
 ### Sharing abstract types under a prefix
 
-Contexts that choose the same types share them in the same way. Register the abstract types under a
-common prefix, bind them in one bundle, and forward the prefix to it:
+To share abstract types between contexts, register them under a common prefix, bind them in one
+bundle, and forward the prefix to the bundle:
 
 ```rust
 #[cgp_type]
@@ -167,28 +167,29 @@ delegate_components! {
 }
 ```
 
-A further type under the prefix needs a statement in `AppTypes`, and no change to any context. The
-entry covers longer prefixes too, such as `@app.types.finance`. The bundle is keyed by the short
-names, so it needs no `namespace` line.
+Each context has one entry for all the types. A new type under the prefix needs only a statement in
+`AppTypes`, and the contexts stay as they are. The entry also covers longer prefixes, such as
+`@app.types.finance`. The bundle does not need a `namespace` line, since its keys are component
+names.
 
-**A context that forwards the prefix takes every type from the bundle.** A statement of its own for
-one of them, as `type @app.types.Quantity = u32;`, conflicts with the entry (`E0119`). Give types
-that contexts choose apart a prefix of their own, as `@app.types.finance`, and forward each of the
-longer prefixes in place of `@app.types`.
+**A context cannot replace a single type of the bundle.** Its own statement, as
+`type @app.types.Quantity = u32;`, conflicts with the entry for the prefix (`E0119`). Give a longer
+prefix, as `@app.types.finance`, to types that contexts choose separately. Each context then
+forwards the longer prefixes that it shares, and binds the other types itself.
 
-These types need a further step:
+These types need more than the entry for the prefix:
 
 - **The error type** stands under CGP's own prefix, `@cgp.core.error`, so the entry for `@app.types`
-  leaves it out. Bind it in the bundle as well, as `type error_type_provider::Error = AppError;`,
-  and forward its key, `@cgp.core.error.ErrorTypeProviderComponent: AppTypes`. An entry for the
-  whole of `@cgp.core.error` would also send the raisers and wrappers to the bundle.
+  leaves it out. Bind it in the bundle as `type error_type_provider::Error = AppError;`, and forward
+  its key alone, as `@cgp.core.error.ErrorTypeProviderComponent: AppTypes`. An entry for the whole
+  of `@cgp.core.error` would also forward the raisers and wrappers.
 - **Types under several prefixes,** as `@app.auth.types` and `@app.finance.types` in the service
   above, take one entry with a group: `@app.{auth.types, finance.types}: AppTypes`.
-- **A type with a parameter** that the bundle binds for each argument needs `open` in the bundle,
-  and nothing more in the context.
+- **A type with a parameter** that the bundle binds for each argument needs an `open` statement in
+  the bundle. The context does not change.
 
-Check the types on a context that forwards the prefix. A bound that a type misses, or a type that
-the bundle leaves out, shows only there.
+Check the types on a context that forwards the prefix, with `check_components!`. The bundle compiles
+by itself when a type misses its bound, and when it leaves a type out.
 
 ## A namespace for shared wiring
 
@@ -250,9 +251,9 @@ where
 ```
 
 The other providers of the mock register in the same way. The entries in the body of `MockNamespace`
-cannot. The application has no provider block for a `type` statement, whose provider, `UseType`,
-comes from CGP. `DisplayHttpError` is generic over the detail, which the key `String` does not name,
-and a registration [has to name every
+cannot. The `type` statements use `UseType`, which comes from CGP, so the application does not have
+a provider block for them. `DisplayHttpError` is generic over the detail, which the key `String`
+does not name, and a registration [has to name every
 parameter](../reference/attributes/default_impl.md#known-limitations).
 
 ### Limitations of `#[default_impl]`

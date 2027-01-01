@@ -294,15 +294,15 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   and the type of the field depend on each other. [The guide on abstract types in
   fields](../../cgp/guides/abstract-types-in-fields.md) has the rule and the ways around. No fixture
   shows it.
-- **A false cycle beside a key that does not resolve:** a context has `type Error = String;`
-  without the import of the short name, and a provider that uses the error type. The name gets its
-  `[CGP-E041]`. A call of the provider's component gets a `[CGP-E020]` as well, which says that the
-  wiring leads back to itself. Its `help` asks for another provider, although the present one is
-  right. This is a common slip, and every kind of key shows it: one that is not imported or
-  misspelled, in a `type` statement or an entry with `:`. The tool [drops the
-  overflow](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open) of the component
-  that the key means, and not that of a component whose provider requires it. A check in place of
-  the call gives the error on the name alone. A provider that requires `CanShow<u8>` and
+- **A false cycle beside a key that does not resolve:** a call of a component gets a false
+  `[CGP-E020]` when its provider requires the component of that key. An example is a context with
+  `type Error = String;`, without the import of the short name, and a provider that uses the error
+  type. The name gets its `[CGP-E041]`. The false error says that the wiring leads back to itself,
+  and its `help` asks for another provider, although the present one is right. A key that is not
+  imported and a misspelled one both show it, in a `type` statement and in an entry with `:`. The
+  tool [drops the overflow](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open) of
+  the component that the key means, but not that of a component that requires it. With a check in
+  place of the call, only the error on the name appears. A provider that requires `CanShow<u8>` and
   `CanShow<u16>`, in a table without an entry for `u16`, shows the same beside an undeclared key.
   The false error goes once the name resolves. No fixture shows it.
 
@@ -447,11 +447,12 @@ text](../implementation/post-processing.md), where nothing says which type a nam
 fixture shows them:
 
 - **Two abstract types whose keys have one name,** as `m::HasFooType` and `n::HasBarType` that both
-  declare `Scalar`: a key prints through the private module that `#[cgp_type]` writes, as
+  declare `Scalar`: a message shows a key through the private module that `#[cgp_type]` writes,
+  which a program cannot name. An example is
   `` missing wiring for `__has_bar_type::ScalarTypeProviderComponent` and `OtherComponent` on `App` ``.
-  A program cannot name that module. The path of a redirect and the `[CGP-E006]` on a type bound to
-  its own key show it too. The key should read `n::ScalarTypeProviderComponent`, as other components
-  of one name do. The names of the types, their traits, and the `help` are right.
+  The path of a redirect shows it too, and so does the `[CGP-E006]` on a type bound to its own key.
+  The key should read `n::ScalarTypeProviderComponent`, as other components of one name do. The
+  names of the types, their traits, and the `help` are right.
 - **Two types with one name of CGP's encoding:** the program's `a::Field` and `b::Field` both
   print as `Field`, so a `[CGP-E004]` reads "field `item` on `App` has type `Field`, but `Field`
   is required". Two types of any other name keep `a::` and `b::`. The names are the ones that

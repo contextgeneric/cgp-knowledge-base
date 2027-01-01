@@ -5,15 +5,15 @@ the type in its wiring table. Such a type is an [abstract type](../../concepts/a
 
 ## Purpose
 
-The macro extends [`#[cgp_component]`](cgp_component.md) for a trait that declares a type. It adds
-what a table needs to name the type directly, as `type Scalar = f64;`: a [short name for the
-key](#the-key-and-its-short-name), and an impl of the provider trait for
-[`UseType`](../providers/use_type.md). No provider has to be written for a type.
+The macro lets a wiring table name the type directly, as `type Scalar = f64;`, so you do not write a
+provider for each type. It extends [`#[cgp_component]`](cgp_component.md) with a [short name for the
+key](#the-key-and-its-short-name) and an impl of the provider trait for
+[`UseType`](../providers/use_type.md).
 
-[Naming a type dependency](../../guides/naming-a-type-dependency.md) says when a type should be
-abstract. A trait with a method beside the type is a [`#[cgp_component]`](cgp_component.md), and the
-return type of a single getter can be an associated type of a
-[`#[cgp_auto_getter]`](cgp_auto_getter.md) trait.
+Two other macros fit a trait that is more than a type. A trait with a method beside the type takes
+[`#[cgp_component]`](cgp_component.md), and a getter can declare its return type in a
+[`#[cgp_auto_getter]`](cgp_auto_getter.md) trait. [Naming a type
+dependency](../../guides/naming-a-type-dependency.md) says when a type should be abstract.
 
 ## Examples
 
@@ -51,11 +51,11 @@ pub fn same(&self, scalar: Scalar) -> (Scalar, Scalar) {
 The table names the key through its module, because it stands beside the trait. In another module,
 import the short name and write [`type Scalar = f64;`](#the-key-and-its-short-name).
 
-**The bound is checked where the type is used or checked,** and not at the statement. With `String`
-in place of `f64`, the `check_components!` block reports that `String: Copy` is not satisfied.
-Without the block, the table compiles until something requires `App: HasScalarType`.
+**The statement does not check the bound of the type.** A use of the type or a check does. With
+`String` in place of `f64`, the `check_components!` block reports that `String: Copy` is not
+satisfied. Without the block, the table compiles until something requires `App: HasScalarType`.
 
-A direct impl serves as well, and suits a reader who is new to CGP:
+A context can also implement the trait directly, which suits a reader who is new to CGP:
 
 ```rust
 impl HasScalarType for App {
@@ -81,9 +81,9 @@ A key guessed from the trait, as `HasScalarTypeComponent`, does not exist (`E042
 
 The attribute takes the [arguments of `#[cgp_component]`](cgp_component.md#syntax-grammar), and the
 provider's name can be left out. `#[cgp_type(ProvideScalar)]` renames the provider trait, and with
-it the key and the module, `provide_scalar`. A run of capitals counts as one word, so
-`HTTPClientTypeProvider` gives `http_client_type_provider`. The argument `name:` renames the key
-alone.
+it the key and the module, `provide_scalar`. The argument `name:` renames the key alone. In a
+module's name, a run of capitals counts as one word, so `HTTPClientTypeProvider` gives
+`http_client_type_provider`.
 
 The companion attributes of `#[cgp_component]` apply, such as [`#[prefix]`](../attributes/prefix.md)
 and [`#[use_type]`](../attributes/use_type.md). [`#[derive_dyn]`](../attributes/derive_dyn.md) and
@@ -104,23 +104,26 @@ delegate_components! {
 }
 ```
 
-The full key is exported beside the trait, and the short name only from its module. Both are one
-type, and serve in every place of a table that takes a key.
+Both names stand for one type, and a table takes either one wherever it takes a key. The macro
+exports the full key beside the trait, and the short name only from its module.
 
 **Import the short name only in the module that wires the context.** In other code, a bare `Scalar`
-should mean the abstract type, which `#[use_type]` imports. With the short name in scope and the
-attribute forgotten, `Scalar` is the key, and the signature compiles. The mistake shows later, as
-"expected `ScalarTypeProviderComponent`". Editors make it easy: for an unknown `Scalar`,
-rust-analyzer offers to import the short name, and so does rustc for one of the same crate. The
-module in the proposed path, `scalar_type_provider::Scalar`, tells the key from the type.
+should mean the abstract type, which `#[use_type]` imports. Without the attribute, a short name in
+scope makes `Scalar` the key, and the signature still compiles. A later error then says "expected
+`ScalarTypeProviderComponent`".
+
+**Do not accept the import of the short name in other code.** For an unknown `Scalar`, rust-analyzer
+proposes it, and rustc does so for a key of the same crate. The path in the proposal,
+`scalar_type_provider::Scalar`, has the module's name, which identifies the key.
 
 A module that lists its exports has to list the short name's module too, as
 `pub use types::{HasScalarType, ScalarTypeProviderComponent, scalar_type_provider};`.
 
 ### Names that clash
 
-The trait's module gets the public module `scalar_type_provider` and a
-[private one](#the-modules-of-the-key), `__has_scalar_type`. They clash in these cases:
+The names of the two modules that the macro writes beside the trait can clash with other items. The
+public module is `scalar_type_provider`, and [the private one](#the-modules-of-the-key) is
+`__has_scalar_type`. These cases fail, or need another import:
 
 - **Another item called `scalar_type_provider`** beside the trait (`E0255`, or `E0252` for an
   import). Two provider traits such as `FooBar` and `Foo_Bar` give one module name as well. Rename
@@ -129,9 +132,9 @@ The trait's module gets the public module `scalar_type_provider` and a
   one trait.
 - **A glob import of an outer module with a `#[cgp_type]` trait of the same name,** as
   `use super::*;` beside a second `HasScalarType` (`E0659`, "`__has_scalar_type` is ambiguous").
-  Rename the trait, or import names one by one. Another provider name does not help, and
-  neither does the proposal of rustc to write `self::__has_scalar_type`. A glob of any
-  other module, or of another crate, compiles.
+  Rename the trait, or import names one by one. Another provider name does not help, and you cannot
+  apply the proposal of rustc to write `self::__has_scalar_type`. A glob of any other module or of
+  another crate compiles.
 - **A glob import that brings in another `scalar_type_provider`.** The trait compiles, and so does a
   statement with the path, `type scalar_type_provider::Scalar = f64;`. An import of the short name
   in the same module has to begin with `self::` (`E0659` without it).
@@ -165,8 +168,8 @@ are accepted too.
 
 ### Bounds
 
-A bound on the type holds for every type that a context binds. It can name what a bound of any
-associated type can:
+Every type that a context binds has to meet the bounds of the abstract type. A bound can name these
+things, as for any associated type:
 
 - **The type itself,** as `type Scalar: Mul<Output = Self::Scalar> + Clone;`.
 - **The context,** as `type Runner: From<Self>;` on a trait with the supertrait `Sized`.
@@ -181,9 +184,9 @@ fields](../../guides/abstract-types-in-fields.md).
 
 ## Expansion
 
-The macro writes the items of [`#[cgp_component]`](cgp_component.md#expansion), whose blanket impls
-forward the associated type. It puts the key into modules, and adds two provider impls. Each
-provider impl comes with its [`IsProviderFor`](../traits/is_provider_for.md) impl.
+The macro writes the items of [`#[cgp_component]`](cgp_component.md#expansion), puts the key into
+modules, and adds two provider impls. The blanket impls forward the associated type. Each provider
+impl comes with its [`IsProviderFor`](../traits/is_provider_for.md) impl.
 
 ### The modules of the key
 
@@ -223,9 +226,9 @@ where
 }
 ```
 
-**`WithProvider<P>` provides what `P` has for the key,** so one
-[`TypeProvider`](../components/has_type.md) serves many abstract types. An example is the table of
-[`UseDelegatedType`](../providers/use_delegated_type.md):
+**`WithProvider<P>` provides the type that `P` has for the key,** so one
+[`TypeProvider`](../components/has_type.md) serves many abstract types.
+[`UseDelegatedType`](../providers/use_delegated_type.md) is such a provider:
 
 ```rust
 impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
