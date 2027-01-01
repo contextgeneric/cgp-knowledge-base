@@ -1,8 +1,9 @@
 # cgp-examples in the Projects section
 
-The public section for the five demonstration crates in `cgp-examples`, one subsection per crate and
-almost entirely example pages: the extensible visitor and builder patterns, a namespace-organized
-web service, a wiring study at four scales, and the smallest possible greeting.
+The public section for the demonstration crates in `cgp-examples`, almost entirely example pages: a
+notifier chosen at runtime, a payment import, the extensible visitor and builder patterns, a
+namespace-organized web service, a wiring study at four scales, and the smallest possible greeting.
+A crate with one program has one page, and a larger one has a subsection.
 
 - **URL** — <https://contextgeneric.dev/docs/projects/cgp-examples/>
 - **Source** —
@@ -12,19 +13,28 @@ web service, a wiring study at four scales, and the smallest possible greeting.
 - **Repository** — [`cgp-examples`](https://github.com/contextgeneric/cgp-examples), documented on
   its `main`
 - **Verified against** — `cgp-examples` `v0.8.0` at commit `690911a`, with `cgp` `main` at `adc616c`
-  through the workspace's patch, and `cargo-cgp` built from its source at commit `b6a6323`
-- **Status** — Draft: the crate index and the `expression` and `web-app` subsections are written;
-  `builder`, `transfer`, and `greet` wait on their records in this base and on its
-  [code prerequisites](#code-prerequisites)
+  through the workspace's patch, and `cargo-cgp` built from its source at commit `b6a6323`. The
+  pages on `notifier` and `payment-import` were verified against the branch `v0.9.0` with the change
+  that moves the notifier to `#[handle_error]`, and `cargo-cgp` at `fc5c0278`
+- **Status** — Draft: the crate index, the pages on `notifier` and `payment-import`, and the
+  `expression` and `web-app` subsections are written; `builder`, `transfer`, and `greet` wait on
+  their records in this base and on its [code prerequisites](#code-prerequisites)
 - **How it was made** — written by an agent from the project section; level one of the four in
   [ai-disclosure.md](../../communication-strategy/ai-disclosure.md)
 
 ## What is written
 
-Fourteen pages, with cgp-examples in the section index's project list, pattern table, and routes.
+Sixteen pages, with cgp-examples in the section index's project list, pattern table, and routes.
 
-- **Crate index** — `cgp-examples/index.md`, with a table of the five crates that links the two with
-  pages and names the other three without a link.
+- **Crate index** — `cgp-examples/index.md`, with a table of the nine crates that links the four
+  with pages and names the others without a link. `area` and `shapes` have no page, since the area
+  tutorials and the concept page *Dispatching on enum variants* teach their subjects.
+- **`notifier`** and **`payment-import`** — one example page each, first in the sidebar, from
+  [notifier.md](../../projects/cgp-examples/notifier.md) and
+  [payment-import.md](../../projects/cgp-examples/payment-import.md), and from the worked examples
+  behind them. The tutorial on a configuration file builds a program like the first one step by
+  step, and the page reads the finished crate, with the applications of one channel that the
+  tutorial leaves out.
 - **`expression`** — the index; `examples/index.md` and `add-mult`, `add-mult-binary-op`,
   `add-mult-code`, and `add-mult-neg`; and `architecture/index.md` and `dispatch-layers.md`.
 - **`web-app`** — the index and the four stage pages, `coarse-grained`, `fine-grained`,
@@ -51,7 +61,11 @@ A revision must respect these facts:
   uncertainty. Wiring the dispatcher directly reports `[CGP-E020]` through the context's check, as
   the [dispatch layers
   record](../../projects/cgp-examples/expression/architecture/dispatch-layers.md) states.
-- **Source links point at `main`**, which holds the code the pages describe, `web-app` included.
+- **Source links point at `main`**, which holds the code the pages describe, `web-app` included. The
+  crates `notifier` and `payment-import` reach `main` with the release of `cgp` 0.9.0.
+- **The prerequisites name the tutorial on storage backends,** which introduces contexts,
+  components, providers, and wiring. *Hello World* introduces none of them, so an example page links
+  it only as a first look.
 
 ## What it covers
 
@@ -166,8 +180,10 @@ These pages need changes in the repository first, each recorded in the crate's `
   features](../../projects/cgp-examples/greet/issues.md#missing-features).
 - **Replace "capability" in `transfer`'s code comments**, since the pages quote that code; see
   [transfer's housekeeping](../../projects/cgp-examples/transfer/issues.md#housekeeping).
-- **Worth doing, not blocking**: tests for `expression`'s two untested contexts, and the
-  base-namespace refactor of `transfer`, which makes the backend guide show the better design.
+- **Worth doing, not blocking**: `type` statements in place of the two `UseType` entries of
+  `payment-import`, which need a newer `cgp` in the lockfile; tests for `expression`'s two untested
+  contexts, and the base-namespace refactor of `transfer`, which makes the backend guide show the
+  better design.
 
 ### Release conditions
 

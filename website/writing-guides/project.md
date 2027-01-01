@@ -103,9 +103,9 @@ screen does three things before any code:
   is a choice of implementation, relate a short form of the tag line to it, per the [naming
   rule](../../communication-strategy/messaging.md#the-naming-rule).
 - **Offer the prerequisites** in a `:::tip` admonition titled `### New to CGP?`, per the [admonition
-  convention](reference.md#page-conventions): the two or three pages to know first,
-  usually Hello World and the Concepts page for the pattern, and that the page can be read without
-  them.
+  convention](reference.md#page-conventions): the two or three pages to know first, usually the
+  tutorial on storage backends, which introduces contexts, components, and wiring, and the Concepts
+  page for the pattern, and that the page can be read without them.
 
 ### The problem
 

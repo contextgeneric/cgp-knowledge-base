@@ -1209,6 +1209,10 @@ it stale.
   catalog.
 - [projects/cgp-examples/constructs.md](projects/cgp-examples/constructs.md) — each CGP construct
   the crates use, mapped to the place that shows it in running code.
+- [projects/cgp-examples/notifier.md](projects/cgp-examples/notifier.md) — what the notifier crate
+  prints, and the error after one change of its wiring.
+- [projects/cgp-examples/payment-import.md](projects/cgp-examples/payment-import.md) — what the
+  payment import prints, and its log after two changes of its wiring.
 - [projects/cgp-examples/transfer/README.md](projects/cgp-examples/transfer/README.md) — the
   money-transfer HTTP service: its endpoints and seeded data, how to run it and what it returned, its
   idioms, its confirmed gaps, the section catalog, and the worked example and techniques it applies.

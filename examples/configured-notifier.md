@@ -45,3 +45,6 @@ the line that describes it.
 
 A new value in the field changes the notifier of later calls, as when the service reads its
 configuration again.
+
+The [runs of the crate](../projects/cgp-examples/notifier.md), and the error after a change of its
+wiring, are recorded apart.

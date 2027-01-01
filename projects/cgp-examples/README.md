@@ -36,7 +36,8 @@ apart from `greet`'s hand-written expansion, which is not the macro's current ou
 
 These crates were written as the programs of worked examples. They have no section of their own
 here: the example's document describes the crate, and its `src/lib.rs` gives the order of the
-modules.
+modules. The runs of two of them, and the changes that their website pages describe, are in
+[notifier.md](notifier.md) and [payment-import.md](payment-import.md).
 
 | Crate | Worked example | Context shape | Tests |
 |---|---|---|---|
@@ -85,6 +86,8 @@ them:
 
 - [constructs.md](constructs.md): each CGP construct the crates use, mapped to the place that
   shows it in running code.
+- [notifier.md](notifier.md) and [payment-import.md](payment-import.md): what the two crates print,
+  and the changes that their website pages describe.
 
 - [transfer/](transfer/README.md): the money-transfer HTTP service:
   - [architecture/](transfer/architecture/README.md): the design on one page, and:
@@ -137,9 +140,9 @@ These documents are the verified source for the repository's own READMEs, above 
 walkthrough, whose drift from the code is recorded in [transfer/issues.md](transfer/issues.md). They
 also feed the [cgp-examples section](../../website/projects/cgp-examples.md) of the website's
 Projects pages, which writes each crate's programs as example pages and builds its section index
-from [constructs.md](constructs.md); its `expression` and `web-app` subsections are written. They
-also feed the unfinished [v0.8.0 release post](../../website/blog/v0-8-0-release.md), whose code
-follows `web-app`.
+from [constructs.md](constructs.md); its pages on `notifier`, `payment-import`, `expression`, and
+`web-app` are written. They also feed the unfinished [v0.8.0 release
+post](../../website/blog/v0-8-0-release.md), whose code follows `web-app`.
 
 ## How it relates to the base
 

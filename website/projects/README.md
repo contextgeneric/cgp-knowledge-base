@@ -34,7 +34,7 @@ the Hello World tutorial.
 Each project has a plan here: the page list with the internal document behind each page, what must
 be true before the pages are written, and the posts that get a pointer.
 
-- [cgp-examples.md](cgp-examples.md) — the five demonstration crates, almost entirely example pages,
+- [cgp-examples.md](cgp-examples.md) — the nine demonstration crates, almost entirely example pages,
   with no reference.
 - [hypershell.md](hypershell.md) — the type-level shell-scripting DSL, with the largest reference
   and a comparison with shell scripts.

@@ -74,3 +74,6 @@ line 2: 11 is above the limit of 10 (batch b7)
 `check_components!` cannot name it. An entry or a field that an application lacks is reported at the
 first call of `import`, which is in the tests here, while the library builds without an error.
 `cargo cgp check --tests` names what is missing.
+
+The [runs of the crate](../projects/cgp-examples/payment-import.md), and its log after two changes
+of the wiring, are recorded apart.
