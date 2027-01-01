@@ -76,16 +76,18 @@ delegate_components! {
 }
 ```
 
-The private `ComposeProviders` trait does the fold. A one-element list folds to its only provider,
+The private trait `ComposeProviders` does the fold. A one-element list folds to its only provider,
 and `Cons<A, Cons<B, Rest>>` folds to `ComposeHandlers<A, fold(Cons<B, Rest>)>`. An empty list has
-no fold, so `PipeHandlers<Product![]>` provides nothing. Write
-[`ReturnInput`](#returning-the-input-unchanged) for a pipeline without a stage.
+no fold, so `PipeHandlers<Product![]>` provides nothing, and the error names only the unmet bound
+on `ComposeProviders`. Write [`ReturnInput`](#returning-the-input-unchanged) for a pipeline without
+a stage.
 
 So `PipeHandlers<Product![A, B, C]>` is `ComposeHandlers<A, ComposeHandlers<B, C>>`: the input
 passes through `A`, then `B`, then `C`. Because the delegation is generic over the component key,
 the same pipeline serves whichever of `Computer`, `TryComputer`, `AsyncComputer`, or `Handler` the
 wiring asks for, provided every stage supports that member. For the fallible two, it stops at the
-first error. [`PipeMonadic`](monad_providers.md) is the pipeline in which each output decides
+first error. For the infallible two, a stage whose output is a `Result` hands the whole `Result` to
+the next one. [`PipeMonadic`](monad_providers.md) is the pipeline in which each output decides
 whether the next step runs.
 
 ### The members that a pipeline lacks
@@ -117,7 +119,9 @@ pub struct ReturnInput;
 It implements `Computer`, `TryComputer`, `AsyncComputer`, and `Handler` with `Output = Input`,
 wrapping the input in `Ok` for the fallible members, which therefore require
 `Context: HasErrorType`. Composing it before or after a handler leaves that handler unchanged, so
-it serves as a placeholder stage or as the base case of a pipeline built step by step. It has no
+it serves as a placeholder stage or as the base case of a pipeline built step by step. With a type
+alias such as `type Display<Convert> = PipeHandlers<Product![Parse, Convert, Show]>`, a context
+that wires `Display<ReturnInput>` leaves a stage out of a pipeline that others share. It has no
 `…Ref` form.
 
 ## Promoting a provider to another member
@@ -141,12 +145,15 @@ the provider's source trait. Each takes exactly one step:
 
 Every `TryPromote` impl, and every impl whose target or source is fallible, requires
 `Context: HasErrorType`. No step takes a failure or an `await` away: `TryPromote` gives a fallible
-provider as an infallible one only by making the `Result` its output.
+provider as an infallible one only by making the `Result` its output. The next stage of a pipeline
+can then handle the error, as in `PipeHandlers<Product![TryPromote<Parse>, ShowReading]>` for a
+`Computer`. `PromoteAsync` awaits nothing, so a slow provider blocks its thread there.
 
 `PromoteRef` covers `Computer`, `TryComputer`, `AsyncComputer`, and `Handler`, in both directions.
 The owned-input direction requires `Input: Deref<Target = Target>` and calls the inner `…Ref`
 provider on `input.deref()`, so a provider that borrows a `T` serves a slot that hands it a
-`Box<T>` or another smart pointer, and one that borrows a `str` serves a slot for `String`. The
+`Box<T>` or another smart pointer, and one that borrows a `str` serves a slot for `String`. An array
+has no `Deref`, so it cannot serve one that borrows a slice. The
 by-reference direction requires `P: for<'a> Computer<Context, Code, &'a Input>` (or the matching
 trait) and passes the borrow through. A provider written for an owned `u64` does not meet that
 bound, so it cannot answer `compute_ref` through `PromoteRef`. Neither can one
@@ -188,7 +195,8 @@ Each entry names all of its steps, from the base on. So a bundle needs only the 
 its base implements, whether a context wires `PromoteComputer<P>` or the provider wires itself to
 `PromoteComputer<Self>`, as the macros do. It has no entry for that member, which the context
 wires to `P` itself. If the base also has a `TryComputer` impl of its own, no entry uses it. To
-derive a member from that impl, name the step, as `HandlerComponent: PromoteAsync<P>`.
+derive a member from that impl, name the step, as `HandlerComponent: PromoteAsync<P>`. No bundle
+starts from a `TryComputer`, whose one step to a `Handler` is the same `PromoteAsync<P>`.
 
 The other bundles start from other bases:
 
@@ -205,6 +213,9 @@ The other bundles start from other bases:
   `Promote<Provider>`.
 - **`PromoteHandler<Provider>`** starts from an `AsyncComputer` whose `Output` is a `Result`, and
   makes a `Handler` with `TryPromote<Provider>`.
+
+A bundle for an infallible base also accepts one whose output is a `Result`. The fallible members
+then return `Ok(Err(..))` when the base fails, so choose the bundle by the output of the base.
 
 The async bundles fill in only the async members, because the synchronous ones cannot be derived
 from an async base.
