@@ -165,6 +165,27 @@ decision guide that uses tables.
 - **A type in a public signature stays in the interface.** Only a type used inside the
   implementation can stay out of it.
 
+### Application builders
+
+- **The page starts from a plain constructor,** and says what it does well: the struct literal
+  refuses a missing field. Builder functions keep this, and are no gain for a small struct.
+- **It owns the building half of the subject,** with the table that compares builder functions and
+  `BuildAndMergeOutputs`. *Dispatching* is about enums alone.
+- **An unfinished application uses the wiring of the finished one,** so a function can raise errors
+  and log before the application exists. The limits name the code that it does not reach.
+- **The [group page](https://contextgeneric.dev/docs/reference/extensible-data/builder-functions)
+  owns when to use each construct.**
+
+### CGP modules
+
+- **The form without a module comes first,** and works. Its cost is the repetition of the two
+  parameters, which the page shows before it names the macro.
+- **The hidden struct has the abstract types as its parameters,** and not the context, which decides
+  what a derive needs.
+- **The plain import comes before the open one,** and the page recommends it.
+- **The limits stay:** a module has one implementation, its functions share their needs, and
+  `check_components!` cannot check it.
+
 ### Aggregate providers
 
 - **A bundle is checked through a context that uses it,** never as a context itself.
@@ -326,9 +347,6 @@ decision guide that uses tables.
 
 ## What is owed
 
-- Two pages do not exist yet: *CGP modules*, from
-  [cgp-modules.md](../../cgp/concepts/cgp-modules.md), and *Application builders*, from
-  [application-builders.md](../../cgp/concepts/application-builders.md).
 - 18 of the 19 pages from v0.8.0 open on the tag line in place of their own subject, which [the
   guide](../writing-guides/explanation.md#the-page-shape) rules out. Each of the 19 has a cost
   section, and many state CGP's general costs again.
