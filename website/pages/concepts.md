@@ -20,8 +20,8 @@ with the entry below for the page you change.
 
 - **The sidebar and the index follow [the five
   groups](../information-architecture.md#the-groups-of-the-concepts),** each in the order that a
-  reader meets its ideas. The index has one line for each page, and three questions above them that
-  lead to the pages where most readers start.
+  reader meets its ideas. The index has one line for each page. Three entries above them lead to the
+  pages where most readers start.
 - **The `cargo cgp check` sentence is the [short
   one](../../communication-strategy/vocabulary.md#terms-to-use),** with a link to the [classes that
   pass
@@ -78,7 +78,7 @@ A revision keeps these properties:
   wiring.
 - **Its conditions:** the wiring makes one program-wide choice per value type, and ownership of the
   component key still stops a downstream crate from wiring a foreign component onto a foreign type.
-  The limits at the end are those of the choice, and name no general cost of CGP.
+  The limits at the end are those of the choice, and do not name a general cost of CGP.
 - **Its opening code is the front page's rejected pair,** and the provider name `EncodeAsText`
   carries across. *Selecting one provider for each type* keeps the original wiring anchor.
 - **`DelegateComponent` and `IsProviderFor` do not appear.**
@@ -99,7 +99,7 @@ order:
 3. **The wiring table** as a compile-time lookup, then one call traced through the
    `DelegateComponent` entry and both generated blanket impls. *Type-level tables* explains how a
    trait works as a table.
-4. **What a call costs:** static wiring leaves no vtable, no container, and no provider lookup at
+4. **What a call costs:** static wiring works without a vtable, a container, or a provider lookup at
    runtime. A component wired to `UseDyn`, whose calls go through a vtable, is the exception. Wiring
    is lazy, which is why a check exists.
 5. **What callers see:** the consumer trait alone, which a context can also implement directly.
@@ -184,7 +184,7 @@ decision guide that uses tables.
 ### Application builders
 
 - **The page starts from a plain constructor,** and says what it does well: the struct literal
-  refuses a missing field. Builder functions keep this, and are no gain for a small struct.
+  refuses a missing field. Builder functions keep this, and a small struct does not gain from them.
 - **It owns the building half of the subject,** with the table that compares builder functions and
   `BuildAndMergeOutputs`. *Dispatching* is about enums alone.
 - **An unfinished application uses the wiring of the finished one,** so a function can raise errors
@@ -205,8 +205,8 @@ decision guide that uses tables.
 ### Aggregate providers
 
 - **A bundle is checked through a context that uses it,** never as a context itself.
-- **One entry can hand a whole path to a bundle,** which then needs no list of components. An entry
-  for one component below this path conflicts with it, which the limits say.
+- **One entry can hand a whole path to a bundle,** which then does not need a list of components. An
+  entry for one component below this path conflicts with it, which the limits say.
 - **The comparison with namespaces is short,** and recommends a bundle for a few components that
   belong together.
 
@@ -280,8 +280,8 @@ decision guide that uses tables.
 - **The page starts from two attempts in plain Rust,** joined by `or_else`, and wires them with
   `OrElseMonadic`. This is the common case that `PipeHandlers` cannot do.
 - **The word "monad" comes after the three markers,** as the name of the rule between two steps.
-- **It says when no monad is needed:** `PipeHandlers` already stops at the first error for
-  `TryComputer` and `Handler`, where a marker also means something else.
+- **It says when a chain does not need a monad:** `PipeHandlers` already stops at the first error
+  for `TryComputer` and `Handler`, where a marker also means something else.
 - **The stacked markers are left to the
   [reference](https://contextgeneric.dev/docs/reference/providers/monad).**
 
@@ -318,7 +318,7 @@ decision guide that uses tables.
 The page's sidebar label is *Dispatching on enum variants*.
 
 - **The page starts from a `match`,** and says what it does well: it is short, and the compiler
-  refuses a missing variant. Providers keep this check, so the check is no reason to change.
+  refuses a missing variant. Providers keep this check, so the check is not a reason to change.
 - **It is about enums alone.** *Application builders* has the record side.
 - **Two choices stay distinct:** the compiler chooses by the type of a payload, and the running
   program tests the variant.
