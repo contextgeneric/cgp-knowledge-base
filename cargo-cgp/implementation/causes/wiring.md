@@ -123,8 +123,8 @@ the context's first entry in the crate, or else of its type
   cannot both be imported, so the help asks to import them under different names, and to write a
   statement for each type. No fixture shows this.
 
-**The help says that the statement stands before the entries,** as the one on `open` does. The
-macro refuses a statement after an entry, with an error that lists token kinds.
+**The help says that the statement stands before the entries,** and so do those on `open` and on
+the join below. The macro refuses a statement after an entry, and its parse error does not say why.
 
 **Only the entries of the context's own instance count,** for a near miss and for the statements
 below. An entry of `<T> Store<T>` is one of `Store<u8>`, and one of `Store<u16>` is not
@@ -171,7 +171,8 @@ The `help` on a missing statement stands alone. It replaces the one that propose
 `help`s would give an `E0119`. When two routes to the cause disagree on the statement, the `help` on
 the key returns. The `help` has these forms:
 
-- **The join:** `` add `namespace DefaultNamespace;` to the wiring of `App` ``.
+- **The join:**
+  `` add `namespace DefaultNamespace;` to the wiring of `App`, before its entries ``.
 - **The `open` statement:**
   `` add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries ``.
 
