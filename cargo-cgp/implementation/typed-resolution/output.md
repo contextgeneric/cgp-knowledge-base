@@ -41,7 +41,10 @@ class.
 **The displayed headline states the causes the note lists, by three rules:**
 
 - **One cause** reads as itself, in the same sentence the `root cause:` line and the tree's last
-  entry use.
+  entry use. Causes that share one sentence count as one in the headline and the list, such as one
+  error type without a kind that two contexts raise
+  (`tests/ui/checks/check-trait-failure/errors/error_raised_in_two_contexts.rs`). The tree shows the
+  way to each.
 - **Several causes of one kind on one owner** are stated together: fields missing from a struct
   (`` missing fields `first_name` and `last_name` on `Person` ``), wiring missing from a context,
   abstract types that a context or a table does not bind, entries missing from a table, data
@@ -146,7 +149,7 @@ One fixture has each form of the last two
 has.** Every cause's paths fold into one [dependency graph](../dependency-graph-rendering.md), which
 merges the nodes they share and branches where they diverge. This collapses the long prefix a
 program-sized context type would otherwise repeat. The heading is a singular `root cause:` when all
-paths end on one leaf, or a `root causes:` list when they differ.
+paths end on one leaf or on leaves that read the same, or a `root causes:` list when they differ.
 
 The chain repeats the root cause as its own last entry, so it always ends at the cause. A branch
 [elided against an earlier block](../dependency-graph-rendering.md#eliding-across-blocks) keeps that

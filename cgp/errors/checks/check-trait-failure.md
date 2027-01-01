@@ -96,11 +96,11 @@ look that one up:
 - **`[CGP-E006]`:** an abstract type whose type misses a bound.
 
 These leaves are mistakes in the wiring that need no more than the catalog's entry: a component
-without an entry (`[CGP-E113]`), a table without an entry that it needs (`[CGP-E114]`), a type
-that is no provider of the component (`[CGP-E115]`), and a source error without an error kind
-(`[CGP-E132]`), for which the
-[error backends](../../../projects/error/guides/debugging.md#a-plain-message-routed-to-the-raise-provider)
-have the fix.
+without an entry (`[CGP-E113]`), a table without an entry that it needs (`[CGP-E114]`), a type that
+is no provider of the component (`[CGP-E115]`), and a type without an error kind (`[CGP-E132]`). For
+one that an error backend raises, the [backends'
+guide](../../../projects/error/guides/debugging.md#a-plain-message-routed-to-the-raise-provider) has
+the fix.
 
 ## The cases
 

@@ -6,10 +6,11 @@ type than the one required. The fixtures cited here are under
 
 ## Leaves
 
-Three bounds look like an ordinary one and have a cause of their own, which the hop above tells.
-The classifier asks first whether a bound is on [a dispatched payload](dispatch.md#leaves), then
-whether it is on [a raiser's source error](errors.md#leaves), and then whether an abstract type
-asks for it. A bound that is none of these is an ordinary one, `[CGP-E117]`.
+Three bounds look like an ordinary one and have a cause of their own, which the trait or the hop
+above tells. The classifier asks first whether a bound is on [a dispatched
+payload](dispatch.md#leaves), then whether an abstract type asks for it, and then whether it asks
+for [an error kind](errors.md#leaves). A bound that is none of these is an ordinary one,
+`[CGP-E117]`.
 
 **A bound of an abstract type, `[CGP-E134]`,** stands directly below `UseType<T>` as the provider
 of the type, and is on that `T`. A bound further down, as `T: Copy` below `Option<T>: Copy`, is on

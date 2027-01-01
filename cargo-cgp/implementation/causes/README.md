@@ -26,7 +26,7 @@ their `help`s:
 | [Fields](fields.md) | `CGP-E110` to `CGP-E112`, `CGP-E131` | a field that is absent, underived, of another type, or not `Copy` |
 | [Extensible data](data.md) | `CGP-E118` to `CGP-E126`, `CGP-E133` | a builder's or an extractor's state, and a missing data derive |
 | [Dispatched payloads](dispatch.md) | `CGP-E130` | a variant's payload that lacks the dispatched trait |
-| [Source errors](errors.md) | `CGP-E132` | a source error without an error kind |
+| [Source errors](errors.md) | `CGP-E132` | a type without an error kind, such as the source of an error raiser |
 
 ## The leaf shapes
 
@@ -109,8 +109,8 @@ call a mismatch:
 | `ClassifyField` | a requirement on a field that its tag names, with a mismatch too |
 | `ClassifyRemainingMismatch` | a mismatch on `HasField` whose tag names no field |
 | `ClassifyPayload` | a dispatched payload without the trait |
-| `ClassifySource` | a source error without an error kind |
 | `ClassifyAbstractTypeBound` | a bound of an abstract type, on the type that a context binds it to |
+| `ClassifySource` | a type without an error kind |
 | `ClassifyOrdinaryBound` | anything else |
 
 Some obligations fit two cases, so these places in the order are fixed:
@@ -126,7 +126,8 @@ Some obligations fit two cases, so these places in the order are fixed:
 - **A lookup in a table comes before one in a namespace.** CGP's `DelegateComponent` has the form of
   a namespace. A [dead-end](providers.md#leaves) is therefore dropped, and not passed on.
 - **A field that is not set comes before one that is missing.** The struct declares it.
-- **A bound of an abstract type comes before an ordinary one,** which takes every bound.
+- **A bound of an abstract type comes before one on an error kind and an ordinary one.** It says
+  which abstract type the context binds to the type, which the other two do not.
 - **A mismatch on a field comes to `ClassifyField` before `ClassifyRemainingMismatch`,** which words
   what the first declines. Its cause has the trait with its arguments, since the tag alone tells two
   such fields apart.
