@@ -18,6 +18,7 @@ rewrites the errors. The fixtures cited here are under
 | The key of a `type` statement that resolves | `CGP-E063` | Another type, another component, or a trait |
 | A value | `CGP-E043` | An undeclared provider, with a near miss among the component's providers |
 | A `#[cgp_impl]` header's provider | `CGP-E038` | A provider never declared; a value naming it is dropped as the consequence |
+| The context of a table | None | Left to rustc, whose error suggests the type with a similar name |
 | A provider header's trait name, whose trait is a provider trait | `CGP-E041` or `CGP-E070` | The derived component not in scope, or not in the module the header names, or private in its crate, or a derived name that is not the trait's component, or that lacks its lifetimes |
 | A type in an `@`-path, found by its own span | `CGP-E041` or `CGP-E044` | A component not in scope or private in its crate, or a type not declared |
 
@@ -87,6 +88,12 @@ rustc's import (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled
 inserts. A header that names its own context, or an impl under `#[cgp_provider]`, lacks it, so its
 `E0425` stays. rustc reports a provider with arguments at its name alone, which is not the whole
 type at that place.
+
+**The context of a table is not such a provider,** although each entry writes an `IsProviderFor`
+impl for it with the same parameter. An impl of `IsProviderFor` therefore never counts as a header,
+and a header is found by the impl of its own trait. A misspelled context keeps rustc's error, and a
+value of the same name keeps its `[CGP-E043]`
+(`tests/ui/wiring/unresolved-wiring-name/misspelled_context.rs`).
 
 **A component without an import path is not always private.** A crate that this one does not
 depend on directly can export it. The tool therefore calls a component private only when no public
