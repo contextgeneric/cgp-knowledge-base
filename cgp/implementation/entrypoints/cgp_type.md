@@ -21,32 +21,32 @@ impl](../../reference/macros/cgp_type.md#the-modules-of-the-key). Each part has 
 
 - **An alias as the short name.** With a struct of its own, `Error: UseType<..>` and `open Error;`
   would compile, and mean another key than the full name.
-- **The key declared inside a module.** The alias has to reach the key, and a path through `super`
-  to one beside the trait fails when the trait stands in the body of a function. rustdoc puts the
-  code of a doctest into one.
-- **A private module around both.** Rust refuses an import through a name that a macro wrote where
-  a glob import brings in the same name (`E0659`). The macro's imports therefore go through a name
-  that a glob of another module or crate does not see. rustc also refuses to re-export the private
-  module itself (`E0365`), so the public one stands inside it.
+- **The key declared inside a module.** The alias has to reach the key. A path through `super` to
+  a key beside the trait fails when the trait stands in the body of a function, where rustdoc puts
+  the code of a doctest.
+- **A private module around both.** The macro's imports go through its name, which a glob of
+  another module or crate does not bring in. Rust refuses an import through a name that a macro
+  wrote where a glob brings in the same name (`E0659`). The public module stands inside the
+  private one, because rustc refuses to re-export the private one itself (`E0365`).
 - **The private module named after the consumer trait.** A glob of an outer module, as
-  `use super::*;`, does see it, and
+  `use super::*;`, does bring it in, and
   [clashes](../../reference/macros/cgp_type.md#the-key-and-its-short-name) where that module has a
-  trait of the same name. Under the name of the provider trait, it would clash for any two traits
-  whose types have one name.
+  trait of the same name. A name after the provider trait would clash for any two traits whose
+  types have one name.
 - **Re-exports and no alias of the key.** With `pub type ErrorTypeProviderComponent = ..;`, rustc
   would print the key of a local trait through its module, in the most common error of a new
   context, and the key would not work as a value. A path through `self` misses a trait in the body
   of a function.
 - **Two re-exports and no list.** In one `pub use` with braces, `unreachable_pub` reports each
-  name at the author's word, beside a trait in a private module.
+  name at the author's word when the trait stands in a private module.
 - **The short name left out of the re-exports.** With a glob, a bare `Error` beside the trait
   would be the key, and would hide a forgotten `#[use_type]`.
 - **No `#[doc(hidden)]`,** although each abstract type adds a module to the docs. rust-analyzer
   does not offer to import an item that another crate hides.
 - **The marker's impl over the short name.** rustc then counts the alias as used. Otherwise it
   warns in a private module, and an `allow` would fail under `#![forbid(dead_code)]`.
-- **The author's lint levels on the private module,** those of the trait and of its type, which
-  hold for both modules. The names in them repeat the author's, outside an
+- **The author's lint levels on the private module,** those of the trait and of its type. They
+  hold for both modules, whose names repeat the author's outside an
   `#[allow(non_camel_case_types)]` on the trait. `expect` is left out, since it warns where the
   lint does not fire.
 - **Doc links through `super`.** rustdoc resolves each link where its item stands: those of the
@@ -63,12 +63,15 @@ simple](https://github.com/contextgeneric/cgp/blob/main/crates/macros/README.md#
 Only a name that is no identifier, as `move`, is an error of the macro. `syn` takes `gen` for an
 identifier, so rustc reports that one.
 
-**The places:** the private module stands on the trait's name, where a clash of two such modules
-is then reported. Its tokens still count as the macro's, by `located_at`. Its name has the macro's
-place, since an editor would otherwise show the module at the trait's name. The public module
-takes the place of the provider's name, and the short name that of the associated type. The path
-in the marker's impl keeps the macro's place, since an editor would otherwise find it at the
-author's word.
+**The places** decide where an error or an editor points:
+
+- **The private module** stands on the trait's name, where a clash of two such modules is then
+  reported. Its tokens still count as the macro's, by `located_at`. Its name has the macro's
+  place, since an editor would otherwise show the module at the trait's name.
+- **The public module** has the place of the provider's name, and **the short name** that of the
+  associated type.
+- **The path in the marker's impl** has the macro's place, since an editor would otherwise find it
+  at the author's word.
 
 ## The two extra impls
 

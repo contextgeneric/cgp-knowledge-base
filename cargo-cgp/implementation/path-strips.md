@@ -60,9 +60,10 @@ the name of an item that the crate root declares, or of a crate, does not count,
 prints a path from there for that other item
 (`tests/ui/wiring/wiring-cycle/glob_reexported_provider_name_shared.rs`,
 `tests/ui/checks/check-trait-failure/errors/glob_imported_error_under_crate_named_module.rs`). An
-item that a `use` brings to the root does not start such a path. The private module that
-`#[cgp_type]` writes around a key has such a unique name too, and rustc can print it, as
-`__has_quantity_type::QuantityTypeProviderComponent`. The key still reads bare
+item that a `use` brings to the root does not start such a path.
+
+**The key of an abstract type reads bare too** where rustc prints it through the private module
+that `#[cgp_type]` writes around it, as `__has_quantity_type::QuantityTypeProviderComponent`
 (`tests/ui/checks/unregistered-namespace-path/qualified_prefix_path.rs`).
 
 **Two kinds of path always collapse,** apart from those of a short name:

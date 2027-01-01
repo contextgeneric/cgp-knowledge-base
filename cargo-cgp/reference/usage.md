@@ -131,10 +131,10 @@ an impl that another module writes for the type, such as a context's wiring. Use
 when an impl seems to be missing ([what a path
 selects](../implementation/expand-command.md#what-a-path-selects)).
 
-A path follows the modules of the expansion, and no re-export. So `--item scalar_type_provider`
-finds the module that `#[cgp_type]` writes for a short name. The path
-`--item types::scalar_type_provider` finds nothing, since the macro declares the module inside a
-private one and exports it beside the trait.
+A path follows the modules of the expansion, and not the re-exports. To see the module that
+`#[cgp_type]` writes for a short name, write its bare name, as `--item scalar_type_provider`. The
+path `--item types::scalar_type_provider` finds nothing, since the macro declares that module
+inside a private one and exports it beside the trait.
 
 The trait form is usually what you want on CGP code, because a component's generated items *are*
 impls: `--item AreaCalculator` gives the provider trait together with the blanket impls, the

@@ -46,13 +46,18 @@ without `IsProviderFor`:
 - **An abstract-type component** is a consumer trait whose only associated item is a type, and
   whose provider trait has an impl for `UseType<T>`.
 
-**The modules that `#[cgp_type]` writes for a key are recognized by three facts:** the key has
-`cgp`'s marker `IsTypeComponent`, a module beside it holds an alias of it, and the module around
-both re-exports the key and that module, each under its own name. The key and the inner module
-stand in a private module, as `__has_scalar_type`. The alias is the key's short name, which a
-`type` statement writes. The names of the modules do not matter, since a provider trait can have
-any name. A key of `cgp` 0.8.0 has no such modules, and neither has that of `HasType` or one that
-the body of a function declares.
+**The modules that `#[cgp_type]` writes for a key are recognized by three facts.** The key stands
+in a private module, as `__has_scalar_type`, and the facts are these:
+
+- **The marker:** the key has `IsTypeComponent` of `cgp`.
+- **The alias:** a module beside the key holds an alias of it. The alias is the key's short name,
+  which a `type` statement writes.
+- **The exports:** the module around the private one re-exports the key and the module of the
+  alias, each under its own name.
+
+The names of the modules do not matter, since a provider trait can have any name. A key of `cgp`
+0.8.0 has no such modules, and neither has that of `HasType` or one that the body of a function
+declares.
 
 **A search for short names by their name goes by the module's name as well,** so that the compiler
 reads only the few aliases that could be meant. It compares the letters alone:

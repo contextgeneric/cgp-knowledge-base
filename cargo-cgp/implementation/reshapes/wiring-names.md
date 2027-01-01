@@ -326,9 +326,9 @@ unchanged as a second part.
 - **The short name of a key** has the path through its public module, which no message
   [shortens](../path-strips.md#what-a-strip-keeps-of-a-path).
 - **The key of an abstract type in the program** has the path beside its trait, and its short name
-  the path through the public module there. `#[cgp_type]` declares both in [a private
-  module](../typed-resolution/recognizers.md#a-components-traits), and a path through that module
-  is never proposed (`tests/ui/wiring/unresolved-wiring-name/key_import_beside_trait.rs`).
+  the path through the public module there. The tool never proposes a path through [the private
+  module](../typed-resolution/recognizers.md#a-components-traits) in which `#[cgp_type]` declares
+  both (`tests/ui/wiring/unresolved-wiring-name/key_import_beside_trait.rs`).
 
 **The fix is machine-applicable only when one path imports the component into the module,**
 counted through the crate's visible modules and the dependencies' public ones
