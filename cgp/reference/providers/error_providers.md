@@ -49,9 +49,13 @@ context whose error is a `String`, `check_components!` reports
 These three serve particular sources:
 
 - **`ReturnError`** is for generic code that raises a value which already is the context's error.
-  `RaiseFrom` works there too, through `impl<T> From<T> for T`. `ReturnError` states the intent.
+  `RaiseFrom` works there too, through `impl<T> From<T> for T`. `ReturnError` states the intent. A
+  context with `cgp-error-anyhow` needs one of the two for an `anyhow::Error` from code outside CGP.
+  `RaiseAnyhowError` rejects that source, because `anyhow::Error` does not implement
+  `core::error::Error`.
 - **`RaiseInfallible`** lets a context wire code that is generic over a fallible step, although the
-  step it chose cannot fail.
+  step it chose cannot fail. `Infallible` implements `core::error::Error`, so a context whose raiser
+  takes every standard error, such as `RaiseAnyhowError`, does not need it.
 - **`PanicOnError`** is for a context that treats an error as a fault of the program, such as in a
   test. The context still wires an error type. A `String` source `"unrecoverable"` panics with
   `"\"unrecoverable\""`, since the message is its `Debug` output.

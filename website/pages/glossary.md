@@ -61,6 +61,6 @@ The three sections differ in what an entry owes:
 
 ## What is owed
 
-- The page has no entry for *magic method*, *backend*, *CGP module*, or *builder step*, all of which
+- The page has no entry for *backend*, *CGP module*, or *builder step*, all of which
   vocabulary.md defines.
 - The *blanket trait* entry leaves out `#[cgp_module]`.
