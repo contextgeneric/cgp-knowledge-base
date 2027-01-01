@@ -42,8 +42,8 @@ when a page is added or split.
 - **The sidebar's order** is the order of the table.
 - **`functions/`, `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`, and
   `extensible-data/builder-functions/` have the form of the guide,** and are the examples for the
-  other groups. The code of a group page is in `tests/reference/`, in a
-  file with the name of the group, such as `runtime_choice.rs`.
+  other groups. The code of a group page is in `tests/reference/`, in a file with the name of the
+  group, such as `runtime_choice.rs`.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
   the providers show only the wiring and the changed output. `serve` does the same in `logging/`,
   where the test function `printed` reads the lines of `tracing` from a run.
