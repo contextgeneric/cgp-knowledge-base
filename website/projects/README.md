@@ -12,8 +12,7 @@ published; each project's plan below says which pages.
   page kinds, the mapping from internal document to page, and the rules every page follows; read it
   first
 - **Status** — Draft: the section index and parts of cgp-examples, Hypershell, and cgp-serde are
-  written, each listed in its plan's *What is written*; the backend crates of `cgp-crates` are
-  planned
+  written, each listed in its plan's *What is written*; all pages of cgp-crates are written
 
 ## The section index
 
@@ -60,13 +59,11 @@ Each plan says which of these gates apply to it:
 
 The pages still to write come in this order:
 
-1. **The backends of cgp-crates,** which the tutorial on errors and logging uses, `anyhow` and
-   `tracing` first. Nothing blocks them past the release.
-2. **The rest of cgp-examples**: `builder`, `transfer`, and `greet`.
-3. **Hypershell's blocked pages, once its code prerequisites land.** It is the one project with
+1. **The rest of cgp-examples**: `builder`, `transfer`, and `greet`.
+2. **Hypershell's blocked pages, once its code prerequisites land.** It is the one project with
    measured search demand, per [the search
    findings](../seo-findings.md#clusters-that-could-justify-a-page).
-4. **cgp-serde's blocked pages, once its code prerequisites land.**
+3. **cgp-serde's blocked pages, once its code prerequisites land.**
 
 ## Links into the section
 

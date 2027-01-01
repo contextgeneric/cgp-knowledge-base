@@ -184,7 +184,7 @@ Use local paths while the change is being tested and switch the same entries to 
 project's lockfile may pin an older one and fail to resolve until `cargo update -p <crate>` moves
 it.
 
-**Public material derived from this:** the `/cgp` skill's
-[error backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/error-backends.md)
-reference, and the page on the error backends of the planned
-[`cgp-crates` project section](../../../website/projects/cgp-crates.md).
+**Public material derived from this:** the `/cgp` skill's [error
+backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/error-backends.md)
+reference, and the page on the error backends of the [`cgp-crates` project
+section](../../../website/projects/cgp-crates.md).

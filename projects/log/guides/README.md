@@ -8,4 +8,5 @@ to remove a level. It applies to all three crates, whose design is shared and se
   removing a level, `RECHECK`, testing the log under `tracing`, and building a downstream project
   against a local change to `cgp`.
 
-**Public material derived from this:** None yet.
+**Public material derived from this:** the page on the logging backends of the [`cgp-crates` project
+section](../../../website/projects/cgp-crates.md).

@@ -101,5 +101,5 @@ The worked examples [modular serialization](../../../examples/modular-serializat
 - [issues.md](issues.md): open items.
 
 **Public material derived from this:** the crate's README, which is its docs.rs front page, and the
-page `cgp-error-anyhow` of the planned
-[`cgp-crates` project section](../../../website/projects/cgp-crates.md).
+page `cgp-error-anyhow` of the [`cgp-crates` project
+section](../../../website/projects/cgp-crates.md).

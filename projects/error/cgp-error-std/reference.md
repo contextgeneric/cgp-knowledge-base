@@ -351,5 +351,5 @@ so a nested `WrapError` contributes its detail alone and the walk continues past
 - [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-std/src/impls/display_error.rs)
 
 **Public material derived from this:** the crate's README, and the item docs in its source, and the
-table of providers on the page `cgp-error-std` of the planned
-[`cgp-crates` project section](../../../website/projects/cgp-crates.md).
+table of providers on the page `cgp-error-std` of the [`cgp-crates` project
+section](../../../website/projects/cgp-crates.md).

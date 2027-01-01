@@ -191,5 +191,5 @@ cargo test --workspace \
 git restore Cargo.lock
 ```
 
-**Public material derived from this:** the page on the logging backends of the planned
-[`cgp-crates` project section](../../../website/projects/cgp-crates.md).
+**Public material derived from this:** the page on the logging backends of the [`cgp-crates` project
+section](../../../website/projects/cgp-crates.md).

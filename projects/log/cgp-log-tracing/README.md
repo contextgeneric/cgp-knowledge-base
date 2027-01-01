@@ -43,6 +43,30 @@ delegate_components! {
 
 The crate's README runs this wiring as a doctest, with a `#[handle_log]` function that logs at INFO.
 
+## A run
+
+The [wiring above](#what-it-provides) serves this function:
+
+```rust
+#[cgp_fn]
+#[handle_log]
+pub fn serve(&self, port: u16) {
+    log_debug!("opening the socket");
+    log_info!(port = port; "listening");
+}
+```
+
+In a program named `server`, with `tracing_subscriber::fmt().without_time().init()` in `main`,
+`App.serve(8080)` prints one line, since the subscriber's default level is INFO:
+
+```text
+ INFO server: listening port=8080
+```
+
+Under an `EnvFilter`, `debug` and `server=debug` each admit both calls, `[{port}]=info` admits the
+second alone, and `warn` admits neither. A debug call whose field calls a function runs that
+function only under a filter that admits the call.
+
 ## Who uses it
 
 The ecosystem's projects do not wire it yet.
@@ -55,5 +79,5 @@ The ecosystem's projects do not wire it yet.
 - [issues.md](issues.md): open items.
 
 **Public material derived from this:** the crate's README, which is its rustdoc front page, and the
-page `cgp-log-tracing` of the planned [`cgp-crates` project
+page `cgp-log-tracing` of the [`cgp-crates` project
 section](../../../website/projects/cgp-crates.md).

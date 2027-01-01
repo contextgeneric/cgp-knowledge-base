@@ -165,11 +165,13 @@ check_components! {
 required lifetime", noting that the type must satisfy the static lifetime, on the `LoaderComponent`
 check entry. It carries no dependency chain, so the link to the wrapper has to be inferred: the only
 `'static` bound in reach is the `Detail: Display + Send + Sync + 'static` of `IntoAnyhowContext`'s
-impl for displayable details, which `RaiseAnyhowError`'s wrapper requires through
-`DisplayImplKind`. Wire the
-wrapper to `DisplayAnyhowError` or `DebugAnyhowError`, which copy the detail into a string and
-accept a borrow; with `ErrorWrapperComponent: DisplayAnyhowError` the program compiles. The std
-backend has no such bound, since `RaiseBoxedStdError` converts the detail to a string too.
+impl for displayable details, which `RaiseAnyhowError`'s wrapper requires through `DisplayImplKind`.
+Wire the wrapper to `DisplayAnyhowError` or `DebugAnyhowError`, which copy the detail into a string
+and accept a borrow; with `ErrorWrapperComponent: DisplayAnyhowError` the program compiles. Without
+the check entry, the mistake appears at a call of `load`, where both rustc and `cargo cgp check`
+name no type: rustc says "implementation of `std::fmt::Display` is not general enough", and the tool
+"higher-ranked lifetime error". The std backend has no such bound, since `RaiseBoxedStdError`
+converts the detail to a string too.
 
 ## A custom eyre handler installed too late
 
@@ -180,7 +182,7 @@ custom handler must be installed before any error is raised. `eyre::set_hook` re
 the result of `set_hook` rather than discarding it, since a discarded error leaves the default
 handler in place without any sign.
 
-**Public material derived from this:** the `/cgp` skill's
-[error backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/error-backends.md)
-reference, and the wiring mistakes on the page on the error backends of the planned
-[`cgp-crates` project section](../../../website/projects/cgp-crates.md).
+**Public material derived from this:** the `/cgp` skill's [error
+backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/error-backends.md)
+reference, and the wiring mistakes on the page on the error backends of the [`cgp-crates` project
+section](../../../website/projects/cgp-crates.md).

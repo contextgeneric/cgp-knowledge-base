@@ -4,12 +4,15 @@ The public section for the six backend crates, which connect CGP's errors and lo
 libraries. It has nine pages: an overview with the setup for `anyhow` and `tracing`, a page for each
 of the two families, and a page for each crate.
 
-- **Planned URL** — `https://contextgeneric.dev/docs/projects/cgp-crates/`
+- **URL** — `https://contextgeneric.dev/docs/projects/cgp-crates/`
 - **Ports** — [projects/error/](../../projects/error/README.md) and
   [projects/log/](../../projects/log/README.md)
 - **Repository** — [`cgp-crates`](https://github.com/contextgeneric/cgp-crates), under
   `crates/error/` and `crates/log/` on `main`
-- **Status** — Draft: no page written
+- **Status** — Current: all nine pages written, checked against `cgp-crates` at `cd131a6`, and
+  waiting on the website's `v0.9.0` branch for the release
+- **How it was made** — written by an agent from the two project sections; level one of the four in
+  [ai-disclosure.md](../../communication-strategy/ai-disclosure.md)
 
 ## The readers
 
@@ -29,7 +32,7 @@ uses `anyhow` and `tracing`, and links here for the rest.
 ## The pages
 
 The nine pages stand in two directories below the overview. The pages for `anyhow` and `tracing`
-come first in each, and are written first:
+come first in each:
 
 | Page | File | Internal source |
 | --- | --- | --- |
@@ -66,16 +69,19 @@ It holds what its three crates share, so that the crate pages stay short:
   - **What the one entry covers:** standard errors and the messages of `#[handle_error]`.
   - **Another source type:** the table that routes a `String`, a type with only `Debug`, and a
     borrowed detail to a provider, with the wiring per type.
-  - **Wiring mistakes:** a `String` sent to the raise provider, two backends in one context, and a
-    borrowed detail, from [debugging](../../projects/error/guides/debugging.md), each with its
-    program and the output of `cargo cgp check`. The other mistakes belong to the compile-errors
-    page.
+  - **Wiring mistakes:** a `String` sent to the raise provider, and two backends in one context,
+    from [debugging](../../projects/error/guides/debugging.md), each with its program and the first
+    line of the output of `cargo cgp check`. The other mistakes belong to the compile-errors page.
+  - **Borrowed details:** the section gives the rule without the message, which names no type at a
+    call. It does not offer the formatting providers as the wrapper, because they reject the
+    messages of `#[handle_error]`.
 - **Logging backends:**
   - **Which backend to use:** the one for the library that the application already has, and
     `tracing` otherwise.
   - **What the one entry covers:** the filter, both loggers, and an empty set of common fields, with
     the form that takes a provider of the fields.
-  - **Turning off a level:** the wiring by paths, and why it cannot stand beside the one entry.
+  - **Turning off a level:** why its entries cannot stand beside the one entry. The table itself is
+    on the group page *Logging* of the reference, which owns it, and this page links it.
   - **When the logger has to check again:** the parameter `RECHECK`, in a few sentences.
   - **Reading the log in a test:** a logger that writes into a field, and the trap with a capturing
     subscriber under `tracing`.
@@ -86,7 +92,9 @@ A crate page has one form, so that a reader of one can use another:
 
 1. **Summary:** the library that the crate connects, and a link to the family page.
 2. **The dependency and the wiring entry.**
-3. **A function and what it prints,** from the crate's README, whose example is a doctest.
+3. **A function and what it prints:** `parse_port` on the error pages, and `serve`, the function of
+   the reference's group *Logging*, on the logging pages. Each crate's record holds the run that the
+   page quotes.
 4. **What is particular to the library:**
    - `anyhow`: what `{}`, `{:#}`, and `downcast_ref` show.
    - `eyre`: the report handler that the crate installs, the `Location:` section, and `set_hook` at
@@ -111,28 +119,36 @@ Each page names Context-Generic Programming in its opening, as every page does.
   `std`. The pages say only that the crates declare `no_std`.
 - **The workflow for contributors,** such as testing against a local change to the crates.
 
-## Prerequisites
+## The release
 
-The code needs no change. Two things come before a page:
-
-- **A quoted run in the records.** Only
-  [cgp-error-anyhow](../../projects/error/cgp-error-anyhow/README.md#what-it-provides) has a program
-  with its output. The records of the other five need the example of the crate's README with what it
-  prints, such as the eyre report with its `Location:` section, and the boxed error with `{}` and
-  with `{:#}`.
-- **The release of the crates.** The dependency on each page names a version on crates.io, which the
-  crates get with `cgp` 0.9.0. Until then the pages stand on the website's `v0.9.0` branch.
+The pages wait for the release of the crates. Each page adds its crate with `cargo add`, which takes
+the version on crates.io, and the crates get that version with `cgp` 0.9.0. The commands name no
+version, since the error crates and the logging crates have numbers of their own.
 
 ## Links into the section
 
 - **The concept pages** *Modular error handling* and *Modular logging* link the overview, and name
-  the other backends in the section on the choice.
+  the other backends beside the link.
 - **The tutorial on errors and logging** ends with the one link for another backend.
-- **The groups** *Error handling* and *Logging* of the reference link their family page.
+- **The groups** *Error handling* and *Logging* of the reference link their family page, and the
+  page of the crate that their example uses. *Crates, features, and imports* and the glossary's
+  entry *backend* link the section too.
 - **The index of the Projects section** names these crates as the ones that any application can use,
   apart from the experiments.
 
 No post presents the crates, so none gets a notice.
+
+## Checking the pages
+
+The pages have no file in the website's `example-code` crate, like those of every project. To check
+them, build each page's blocks, in their order, as one program against the checkout of `cgp-crates`,
+and compare what it prints with the page. These points failed or surprised in such a run:
+
+- **`slog_term::term_full()`** does not work as the drain of a `Logger` without a `Mutex`, so the
+  page uses `PlainSyncDecorator`.
+- **The line in eyre's `Location:`** is the line of the page's own block, so it moves with an edit
+  of the block.
+- **The target in a log line** is the name of the program, which the pages give as `server`.
 
 ## Maintaining it
 

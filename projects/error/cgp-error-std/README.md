@@ -42,6 +42,22 @@ The std wrapper differs from the other two backends in one bound: `RaiseBoxedStd
 detail to a `String` before storing it, so it needs only `Detail: Display` and accepts a borrowed
 detail that anyhow's and eyre's raise-role wrappers reject.
 
+## A run
+
+The program is the `parse_port` of
+[cgp-error-anyhow](../cgp-error-anyhow/README.md#what-it-provides) with the context wired as
+`@cgp.core.error: UseBoxedStdError`. `App.parse_port("80a")` fails with an error that prints as
+follows:
+
+| Form | Output |
+|---|---|
+| `{}` | `invalid port "80a"` |
+| `{:#}` and `{:?}` | `invalid port "80a": invalid digit found in string` |
+| the `{}` of its `source()` | `invalid digit found in string` |
+
+The error downcasts to `WrapError`, and its `source()` downcasts to `ParseIntError`. Raising a
+message alone, as `App.parse_port("")` does, prints `no port given` in all three forms.
+
 ## Printing a chain
 
 The errors this crate builds follow the standard convention for error chains: an error's `Display`
@@ -67,5 +83,4 @@ are the tests.
 - [issues.md](issues.md): open items.
 
 **Public material derived from this:** the crate's README, which is its docs.rs front page, and the
-page `cgp-error-std` of the planned
-[`cgp-crates` project section](../../../website/projects/cgp-crates.md).
+page `cgp-error-std` of the [`cgp-crates` project section](../../../website/projects/cgp-crates.md).

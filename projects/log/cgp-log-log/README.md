@@ -40,6 +40,31 @@ delegate_components! {
 
 The crate's README runs this wiring as a doctest, with a `#[handle_log]` function that logs at INFO.
 
+## A run
+
+The [wiring above](#what-it-provides) serves this function:
+
+```rust
+#[cgp_fn]
+#[handle_log]
+pub fn serve(&self, port: u16) {
+    log_debug!("opening the socket");
+    log_info!(port = port; "listening");
+}
+```
+
+In a program named `server`, with `env_logger::builder().format_timestamp(None).init()` in `main`
+and `env_logger`'s feature `kv`, `App.serve(8080)` prints under `RUST_LOG=debug`:
+
+```text
+[DEBUG server] opening the socket
+[INFO  server] listening port=8080
+```
+
+Without the feature `kv`, `env_logger` leaves the fields out, so the second line ends after
+`listening`. Under `RUST_LOG=info`, only the second line appears, and a field of the debug call is
+not computed.
+
 ## Who uses it
 
 The ecosystem's projects do not wire it yet.
@@ -52,5 +77,4 @@ The ecosystem's projects do not wire it yet.
 - [issues.md](issues.md): open items.
 
 **Public material derived from this:** the crate's README, which is its rustdoc front page, and the
-page `cgp-log-log` of the planned [`cgp-crates` project
-section](../../../website/projects/cgp-crates.md).
+page `cgp-log-log` of the [`cgp-crates` project section](../../../website/projects/cgp-crates.md).

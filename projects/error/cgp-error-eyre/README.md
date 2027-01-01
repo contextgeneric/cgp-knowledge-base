@@ -36,6 +36,29 @@ and `IntoEyreContext` that `RaiseEyreError` dispatches through. The wiring is th
 routing rules are in
 [choosing-a-backend.md](../guides/choosing-a-backend.md#routing-each-source-type).
 
+## A run
+
+The program is the `parse_port` of
+[cgp-error-anyhow](../cgp-error-anyhow/README.md#what-it-provides) with the context wired as
+`@cgp.core.error: UseEyreError`. A `main` that returns `eyre::Result<()>` and calls
+`App.parse_port("80a")?` prints this on standard error, with the default handler and no backtrace
+variable set:
+
+```text
+Error: invalid port "80a"
+
+Caused by:
+    invalid digit found in string
+
+Location:
+    src/main.rs:14:9
+```
+
+Line 14 is the line of `.raise_and_wrap_error` in `parse_port`. `{}` prints `invalid port "80a"`,
+and `{:#}` prints `invalid port "80a": invalid digit found in string`. With `color_eyre::install()?`
+at the start of `main`, `color-eyre` prints the same chain and the same line in its own form. Called
+after the first error, `color_eyre::install()` and `eyre::set_hook` both return an error.
+
 ## The report handler
 
 Every eyre report is built by a handler, and the crate relies on eyre's `auto-install` feature to
@@ -65,5 +88,5 @@ are the tests.
 - [issues.md](issues.md): open items.
 
 **Public material derived from this:** the crate's README, which is its docs.rs front page, and the
-page `cgp-error-eyre` of the planned
-[`cgp-crates` project section](../../../website/projects/cgp-crates.md).
+page `cgp-error-eyre` of the [`cgp-crates` project
+section](../../../website/projects/cgp-crates.md).

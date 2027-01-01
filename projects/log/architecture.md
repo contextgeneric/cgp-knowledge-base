@@ -173,7 +173,7 @@ maximum that `LogToSlog` reads.
 - [`crates/core/cgp-log-extra/src/`](https://github.com/contextgeneric/cgp/tree/main/crates/core/cgp-log-extra/src):
   the filter, the common fields, and the event and value types the providers implement and read
 
-**Public material derived from this:** the crates' READMEs, and the `/cgp` skill's
-[logging backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/log-backends.md)
-reference, and the page on the logging backends of the planned
-[`cgp-crates` project section](../../website/projects/cgp-crates.md).
+**Public material derived from this:** the crates' READMEs, and the `/cgp` skill's [logging
+backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/log-backends.md)
+reference, and the page on the logging backends of the [`cgp-crates` project
+section](../../website/projects/cgp-crates.md).

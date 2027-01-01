@@ -45,6 +45,36 @@ delegate_components! {
 
 The crate's README runs this wiring as a doctest, with a logger over `slog::Discard`.
 
+## A run
+
+The [wiring above](#what-it-provides) serves this function, on a context with a field
+`slog_logger: slog::Logger`:
+
+```rust
+#[cgp_fn]
+#[handle_log]
+pub fn serve(&self, port: u16) {
+    log_debug!("opening the socket");
+    log_info!(port = port; "listening");
+}
+```
+
+The logger prints through `slog_term::FullFormat` over a `PlainSyncDecorator`, with
+`o!("server" => "a")` as its own key-values. In a debug build, `app.serve(8080)` prints each line
+after its time:
+
+```text
+DEBG opening the socket, server: a
+INFO listening, port: 8080, server: a
+```
+
+A release build leaves out the first line, and a `log_trace!` call prints in neither build, by
+`slog`'s default level features. When the drain filters at INFO in a debug build, the debug call
+prints nothing but still computes its fields.
+
+The decorator has to be a synchronized one: `slog_term::term_full()` gives a drain that is not
+`Sync`, which `Logger::root` rejects with `E0277`, so it needs a `Mutex` around it.
+
 ## Who uses it
 
 The ecosystem's projects do not wire it yet.
@@ -57,5 +87,4 @@ The ecosystem's projects do not wire it yet.
 - [issues.md](issues.md): open items.
 
 **Public material derived from this:** the crate's README, which is its rustdoc front page, and the
-page `cgp-log-slog` of the planned [`cgp-crates` project
-section](../../../website/projects/cgp-crates.md).
+page `cgp-log-slog` of the [`cgp-crates` project section](../../../website/projects/cgp-crates.md).
