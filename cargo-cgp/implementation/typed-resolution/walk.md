@@ -85,12 +85,21 @@ finds the provider before the walk reads the bounds of an impl:
   namespace that lacks the key
   (`tests/ui/wiring/unresolved-wiring-name/joined_namespace_beside_misspelled_key.rs`), and a
   forwarded key that the other table lacks.
+- **Another table has no entry for the key,** such as an aggregate provider: the bound
+  gets a `{type error}` too. Without the unresolved name, the walk reports the missing entry.
 
 Two forms of bound name the provider of a look-up, and both are filled in. The delegation blanket
 and `RedirectLookup` have it as `<Table as DelegateComponent<Key>>::Delegate`. The impl that
 `#[derive_delegate]` writes has it as `Delegate = D`, for a parameter `D`
 (`tests/ui/wiring/unresolved-wiring-name/nested_table_key_not_declared_called.rs`). Without an
 unresolved entry in the program, nothing is filled in.
+
+**An abstract type of the context is open there as well,** since it goes through such a look-up. A
+provider that is chosen by the type, as `CanShow<Scalar>` is by an entry for `u8`, would stay
+unknown, also in a table whose keys all resolve. So the same step reads the type off the impl that
+gives it, one look-up after the other
+(`tests/ui/wiring/unresolved-wiring-name/provider_by_abstract_type_beside_misspelled_key.rs`). It
+leaves a type that the solver settles as it is, and one that leads back to itself open.
 
 **An open provider can also come from two entries for one component.** Both keys resolve, so this
 rule does not apply. In the programs that were tried, rustc reported an overflow there only when one

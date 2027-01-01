@@ -254,7 +254,8 @@ Under the nightly of `cargo-cgp`, an unresolved name can also make a use of the 
 overflow can be on the component of the entry, or on one whose provider requires it:
 
 - **At a method call on the context and at a check,** the tool leaves the overflow out, so the error
-  on the name stands alone.
+  on the name stands alone. It stays at a method call when the wiring has a second mistake, such as
+  a missing field. That mistake shows once the name is right.
 - **At another use,** such as `run(&App)` for a function with a bound, rustc's overflow on a
   component that requires the other one stays. So does one on the abstract type itself, as
   `<App as HasErrorType>::Error == _` after a missing import for `type Error = String;`. [The tool's

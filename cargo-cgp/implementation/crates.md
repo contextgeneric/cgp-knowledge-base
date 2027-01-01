@@ -154,7 +154,7 @@ crate that they use, reaches the emitter, a stage, or the edits of a diagnostic:
 | `cargo-cgp-rustc-blanket-traits` | The trait of a `#[cgp_fn]` or `#[blanket_trait]` | [Recognizers](typed-resolution/recognizers.md#blanket-traits) |
 | `cargo-cgp-rustc-namespaces` | The trait that `cgp_namespace!` writes | [Recognizers](typed-resolution/recognizers.md#namespaces) |
 | `cargo-cgp-rustc-wired-types` | Which type is a context, and which a provider | [Recognizers](typed-resolution/recognizers.md#contexts) |
-| `cargo-cgp-rustc-solver` | Whether a requirement holds, what its impl requires, what an associated type is, which provider a look-up has beside an unresolved entry, and whether a type with parameters can be another one | [The walk](typed-resolution/walk.md) |
+| `cargo-cgp-rustc-solver` | Whether a requirement holds, what its impl requires, what an associated type is, which provider and which abstract type a look-up gives beside an unresolved entry, and whether a type with parameters can be another one | [The walk](typed-resolution/walk.md) |
 | `cargo-cgp-rustc-misdirected-impls` | What a provider needs whose impl names the consumer trait | [The walk](typed-resolution/walk.md#a-provider-whose-header-names-the-consumer-trait) |
 | `cargo-cgp-rustc-render` | A type with CGP's lists as the macros that make them | [Resugaring](resugaring.md#the-typed-approach) |
 | `cargo-cgp-rustc-keys` | A wiring key, a path, a redirect, and a type, written as the program or the compiler writes them | [Wiring conflicts](reshapes/wiring-conflicts.md) |

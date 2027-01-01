@@ -413,15 +413,16 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   names the provider of the unresolved entry and a type error
   (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
 - **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows from
-  the name at a method call and at an entry of `check_components!`. At another use, it stays when it
-  is about a component whose provider requires the one of the name, or when the entry has the name
-  in a form that [the tool does not
+  the name at a method call and at an entry of `check_components!`. At a method call, it stays when
+  a provider behind the call has a mistake of its own, such as a missing field, which the error then
+  does not name. At another use, it stays when it is about a component whose provider requires the
+  one of the name, or when the entry has the name in a form that [the tool does not
   record](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open). Examples of such
   uses are `run(&App)` for a function with a bound, a method call on a field, a call of a
   `#[cgp_fn]`, a `where` clause, a call by path, and an entry of `#[check_providers]`. No fixture
-  shows these. A call whose signature has
-  an abstract type with an unresolved key, as `type Error = String;` without the import, leaves an
-  overflow on `<App as HasErrorType>::Error == _`
+  shows these cases. A call whose signature has an abstract type with an unresolved key, as
+  `type Error = String;` without the import, leaves an overflow on
+  `<App as HasErrorType>::Error == _`
   (`tests/ui/wiring/unresolved-wiring-name/type_statement_not_imported_called.rs`).
 - **A cycle hidden by an undeclared provider:** a context wires one component twice, once with a
   provider that is not declared, and the other entry leads back to itself. The tool drops the
