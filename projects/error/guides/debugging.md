@@ -182,5 +182,5 @@ handler in place without any sign.
 
 **Public material derived from this:** the `/cgp` skill's
 [error backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/error-backends.md)
-reference, and the `guides/debugging` page of the planned
-[error backends project section](../../../website/projects/error-backends.md).
+reference, and the wiring mistakes on the page on the error backends of the planned
+[`cgp-crates` project section](../../../website/projects/cgp-crates.md).

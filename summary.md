@@ -926,7 +926,8 @@ it stale.
   section.
 - [hypershell.md](website/projects/hypershell.md) — the plan and record of the Hypershell section.
 - [cgp-serde.md](website/projects/cgp-serde.md) — the plan and record of the cgp-serde section.
-- [error-backends.md](website/projects/error-backends.md) — the plan for the error backends section.
+- [cgp-crates.md](website/projects/cgp-crates.md) — the plan for the pages on the error and logging
+  backends.
 
 ### `website/tutorials/`
 

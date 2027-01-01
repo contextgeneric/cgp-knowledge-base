@@ -294,6 +294,6 @@ detail that `RaiseAnyhowError` would reject.
 - [`src/impls/debug_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/debug_error.rs)
 - [`src/impls/display_error.rs`](https://github.com/contextgeneric/cgp-crates/blob/main/crates/error/cgp-error-anyhow/src/impls/display_error.rs)
 
-**Public material derived from this:** the crate's README, and the item docs in its source, and one
-page per provider under `anyhow/` in the planned
-[error backends project section](../../../website/projects/error-backends.md).
+**Public material derived from this:** the crate's README, and the item docs in its source, and the
+table of providers on the page `cgp-error-anyhow` of the planned
+[`cgp-crates` project section](../../../website/projects/cgp-crates.md).

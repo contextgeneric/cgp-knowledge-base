@@ -108,5 +108,5 @@ the `/cgp` skill's
 reference, and the website pages that name the backends: the modular-error-handling concept page,
 and the reference pages for `CanRaiseError`, `CanWrapError`, `HasErrorType`, and the error
 providers. The website records for those pages are in
-[website/pages/reference.md](../../website/pages/reference.md). It also feeds the index of the
-planned [error backends project section](../../website/projects/error-backends.md).
+[website/pages/reference.md](../../website/pages/reference.md). It also feeds the overview of the
+planned [`cgp-crates` project section](../../website/projects/cgp-crates.md).

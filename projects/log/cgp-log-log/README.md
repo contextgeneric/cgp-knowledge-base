@@ -51,4 +51,6 @@ The ecosystem's projects do not wire it yet.
 - [testing.md](testing.md): what the tests pin and what nothing tests.
 - [issues.md](issues.md): open items.
 
-**Public material derived from this:** the crate's README, which is its rustdoc front page.
+**Public material derived from this:** the crate's README, which is its rustdoc front page, and the
+page `cgp-log-log` of the planned [`cgp-crates` project
+section](../../../website/projects/cgp-crates.md).

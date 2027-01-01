@@ -11,15 +11,16 @@ published; each project's plan below says which pages.
 - **Page-type spec** — [../writing-guides/project.md](../writing-guides/project.md), which holds the
   page kinds, the mapping from internal document to page, and the rules every page follows; read it
   first
-- **Status** — Draft: the section index and parts of cgp-examples, Hypershell, and cgp-serde
-  are written, each listed in its plan's *What is written*; the error backends are planned
+- **Status** — Draft: the section index and parts of cgp-examples, Hypershell, and cgp-serde are
+  written, each listed in its plan's *What is written*; the backend crates of `cgp-crates` are
+  planned
 
 ## The section index
 
 `docs/projects/index.md` is hand-written and does two jobs:
 
-- **It introduces the projects**: which are libraries a reader could depend on and which are
-  demonstrations, and that the two libraries are proofs of concept.
+- **It introduces the projects**: the backend crates, which any application can use, the two
+  libraries, which are proofs of concept, and the demonstrations.
 - **It carries a pattern-finding table**, the public form of
   [constructs.md](../../projects/cgp-examples/constructs.md) widened to every project, which routes
   a reader who knows an idea to the example page that shows it. A row is added with each example
@@ -39,8 +40,8 @@ be true before the pages are written, and the posts that get a pointer.
 - [hypershell.md](hypershell.md) — the type-level shell-scripting DSL, with the largest reference
   and a comparison with shell scripts.
 - [cgp-serde.md](cgp-serde.md) — Serde as components, with the comparison with Serde.
-- [error-backends.md](error-backends.md) — `cgp-error-anyhow`, `cgp-error-eyre`, and
-  `cgp-error-std`, one walkthrough per crate, from the `cgp-crates` repository.
+- [cgp-crates.md](cgp-crates.md) — the three error backends and the three logging backends, with an
+  overview, a page for each family, and a page for each crate.
 
 ## Prerequisites for a project's pages
 
@@ -59,12 +60,13 @@ Each plan says which of these gates apply to it:
 
 The pages still to write come in this order:
 
-1. **The rest of cgp-examples**: `builder`, `transfer`, and `greet`.
-2. **Hypershell's blocked pages, once its code prerequisites land.** It is the one project with
+1. **The backends of cgp-crates,** which the tutorial on errors and logging uses, `anyhow` and
+   `tracing` first. Nothing blocks them past the release.
+2. **The rest of cgp-examples**: `builder`, `transfer`, and `greet`.
+3. **Hypershell's blocked pages, once its code prerequisites land.** It is the one project with
    measured search demand, per [the search
    findings](../seo-findings.md#clusters-that-could-justify-a-page).
-3. **cgp-serde's blocked pages, once its code prerequisites land.**
-4. **The error backends**, which can move earlier, since nothing blocks them past the release.
+4. **cgp-serde's blocked pages, once its code prerequisites land.**
 
 ## Links into the section
 

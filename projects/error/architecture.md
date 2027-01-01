@@ -242,5 +242,5 @@ must keep the name `cgp`, because CGP's macros emit paths through `::cgp`.
 
 **Public material derived from this:** the crates' READMEs, and the `/cgp` skill's
 [error backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/error-backends.md)
-reference, and the `architecture` page of the planned
-[error backends project section](../../website/projects/error-backends.md).
+reference, and the page on the error backends of the planned
+[`cgp-crates` project section](../../website/projects/cgp-crates.md).

@@ -98,4 +98,5 @@ directory.
 These documents feed the crates' own READMEs, which are also their rustdoc front pages, and the
 `/cgp` skill's
 [logging backends](https://github.com/contextgeneric/cgp-skills/blob/main/cgp/references/log-backends.md)
-reference.
+reference, and the overview and the page on the logging backends of the planned
+[`cgp-crates` project section](../../website/projects/cgp-crates.md).

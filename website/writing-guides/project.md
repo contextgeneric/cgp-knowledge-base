@@ -65,8 +65,8 @@ case after the program, reference pages in snake case after the construct.
 
 An example page needs its internal record first. Where the internal section has no per-example
 document, one is written in this base before the page, because the record holds the run output and
-probe results the page quotes. The error backends are the one variation: each crate has a single
-walkthrough, which is that crate's `index.md`.
+probe results the page quotes. The backend crates of `cgp-crates` are the one variation: each has a
+single short page, in the form that [their plan](../projects/cgp-crates.md#a-crate-page) gives.
 
 `issues.md` and `testing.md` have no public page, and their contents appear on none; a sentence
 saying the project is lightly tested is as far as the test record reaches.
