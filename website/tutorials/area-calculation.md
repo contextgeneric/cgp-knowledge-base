@@ -45,7 +45,8 @@ before `delegate_components!` replaces it, presented as a lookup table with a ta
 *What the table costs* says that a table does the same as the implementations by hand: a direct
 call, without a vtable or unsafe code. It makes no claim about compile time, which nothing has
 measured. `#[use_provider]` and `ScaledAreaCalculator<Inner>` close the page, with a note that
-composed providers are generic types that can be aliased.
+composed providers are generic types that can be aliased. Once `area` includes the scale factor,
+`scaled_area` would apply it a second time, so the page lets that function go at this step.
 
 **Checking and Debugging** shows what happens when the wiring is wrong. It gives the part of the
 program that it needs, so a reader can start here and see the same line numbers. It mis-wires
