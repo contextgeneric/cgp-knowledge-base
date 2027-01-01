@@ -62,6 +62,7 @@ questions, once each page is published:
 | A constructor that gains a parameter for each subsystem | *Application builders* |
 | Structs whose fields have types that the application chooses | *CGP modules* |
 | How to use `anyhow` and `tracing` with CGP | The tutorial on errors and logging |
+| How to use `eyre`, the standard library's boxed error, `log`, or `slog` with CGP | The page of the crate in the [cgp-crates section](projects/cgp-crates.md) |
 
 ## One page per question
 

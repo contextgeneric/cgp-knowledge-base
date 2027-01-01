@@ -34,7 +34,8 @@ Sixteen pages, with cgp-examples in the section index's project list, pattern ta
   [payment-import.md](../../projects/cgp-examples/payment-import.md), and from the worked examples
   behind them. The tutorial on a configuration file builds a program like the first one step by
   step, and the page reads the finished crate, with the applications of one channel that the
-  tutorial leaves out.
+  tutorial leaves out. The concept pages on runtime choice, modules, errors, and logging link the
+  two pages, and so do the tutorials on a configuration file and on errors and logging.
 - **`expression`** — the index; `examples/index.md` and `add-mult`, `add-mult-binary-op`,
   `add-mult-code`, and `add-mult-neg`; and `architecture/index.md` and `dispatch-layers.md`.
 - **`web-app`** — the index and the four stage pages, `coarse-grained`, `fine-grained`,

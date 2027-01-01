@@ -337,10 +337,9 @@ CGP wiring can select associated types as well as operation implementations. The
 An application that wires [another backend](../projects/error/README.md) gets another return type
 from the same provider.
 
-The same table can therefore select error-construction behavior and the concrete `Error` type. This
-follows from Rust's associated types and CGP's
-[abstract-type components](../cgp/concepts/abstract-types.md). It is an additional use of the wiring
-mechanism, separate from the comparison with handlers interpreting operations.
+The choice of the type uses Rust's associated types and CGP's [abstract-type
+components](../cgp/concepts/abstract-types.md). It is an additional use of the wiring mechanism,
+separate from the comparison with handlers interpreting operations.
 
 ### Coeffects
 

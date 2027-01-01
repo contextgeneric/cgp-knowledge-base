@@ -100,7 +100,8 @@ A crate page has one form, so that a reader of one can use another:
    - `eyre`: the report handler that the crate installs, the `Location:` section, and `set_hook` at
      the start of `main`.
    - The standard error: the chain through `source()`, and when `{:#}` prints all of it.
-   - `tracing`: the filters of a subscriber, and that a rejected call evaluates no field.
+   - `tracing`: the filters of a subscriber, that a rejected call evaluates no field, and that a
+     field named `message` stands beside the message of the line.
    - `log`: the maximum level and the logger's `enabled`, and the fields as key-values, which
      `env_logger` prints with its feature `kv`.
    - `slog`: the logger in a field of the context, the getter for functions without a receiver, and
