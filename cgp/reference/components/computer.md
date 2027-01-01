@@ -213,11 +213,12 @@ check_components! {
 }
 ```
 
-A call without a code passes `PhantomData::<()>`, or the constant `NoCode` from
-`cgp::extra::handler`, which has this value.
 `App.compute_ref(PhantomData::<()>, "abc")` reads the text without taking it, and
 `App.compute(PhantomData::<()>, "abc".to_owned())` hands over a `String` that `PromoteRef`
 dereferences for `TextLength`.
+
+A call without a code passes `PhantomData::<()>`, or the constant `NoCode` from
+`cgp::extra::handler`, which has this value.
 
 An async provider declares `async fn` in its impl. Wiring `AsyncComputerComponent` to
 `PromoteAsync<Double>` instead answers the same call from the synchronous `Double`:
@@ -292,6 +293,7 @@ The futures need an executor to run, which CGP leaves to the application.
   `App::compute(&App, PhantomData::<()>, 21)` fails with
   [`E0034`](../macros/cgp_component.md#calls-by-path) in a module that imports both. The same holds
   for every member of the family. A call on a provider fails too, as `Double::compute(…)`, when the
-  provider would also serve itself as the context. One that reads a field, for example, does not,
-  and the call compiles. Write `App.compute(…)` or `<App as CanCompute<(), u64>>::compute(…)`, or
-  import only one of the traits. Another name for each provider's method would avoid it.
+  provider would also serve itself as the context. A provider that reads a field, for example, does
+  not serve itself, so the call compiles. Write `App.compute(…)` or
+  `<App as CanCompute<(), u64>>::compute(…)`, or import only one of the traits. Another name for
+  each provider's method would avoid it.

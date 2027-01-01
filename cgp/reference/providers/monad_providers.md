@@ -105,7 +105,7 @@ that is a `Result`:
 - **`AndThen<M, Cont>`** runs `Cont` on the value of an `Ok`, and returns an `Err` without running
   it.
 - **`OrElse<M, Cont>`** runs `Cont` on the error of an `Err`, and returns an `Ok` without running
-  it. The error of `Cont` can have another type than that of the input.
+  it. The error of `Cont` can have a different type from that of the input.
 
 `M` is the layer around the step's own `Result`, and `IdentMonadic` when there is none. It says how
 the half that stops becomes a whole output of `Cont`.

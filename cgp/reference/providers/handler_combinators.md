@@ -153,11 +153,11 @@ can then handle the error, as in `PipeHandlers<Product![TryPromote<Parse>, ShowR
 The owned-input direction requires `Input: Deref<Target = Target>` and calls the inner `…Ref`
 provider on `input.deref()`, so a provider that borrows a `T` serves a slot that hands it a
 `Box<T>` or another smart pointer, and one that borrows a `str` serves a slot for `String`. An array
-has no `Deref`, so it cannot serve one that borrows a slice. The
+has no `Deref`, so a provider that borrows a slice cannot serve a slot for an array. The
 by-reference direction requires `P: for<'a> Computer<Context, Code, &'a Input>` (or the matching
 trait) and passes the borrow through. A provider written for an owned `u64` does not meet that
-bound, so it cannot answer `compute_ref` through `PromoteRef`. Neither can one
-[whose output borrows from its input](../components/computer.md#known-limitations).
+bound, so it cannot answer `compute_ref` through `PromoteRef`. Neither can one [whose output borrows
+from its input](../components/computer.md#known-limitations).
 
 A lift that takes two steps chains the combinators. A plain `Computer` becomes a `Handler` as
 `PromoteAsync<Promote<P>>`: `Promote` makes the `TryComputer`, and `PromoteAsync` makes the
