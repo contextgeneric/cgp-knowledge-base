@@ -182,8 +182,8 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   only in a label below it, as `HasField<Symbol!("name")>`. A method call, a call of a function with
   the bound, and a check of the same wiring name the field. No fixture shows it.
 - **A missing field of a context whose type the tool cannot read:** for `greet_all(&server.app)`,
-  the tool cannot type the access. Its `[CGP-E002]` on the provider, or rustc's own error on the
-  bound, has the field only in a label or a `help` below the headline
+  the tool cannot type the access. The error is then a `[CGP-E002]` on the provider, or rustc's own
+  on the bound. Either one has the field only in a label or a `help` below the headline
   (`tests/ui/hidden/unsatisfied-dependency/bound_on_field_of_other_struct.rs`,
   `tests/ui/hidden/unsatisfied-dependency/bound_call_inside_other_call.rs`).
 - **A struct that holds the context in its type, blamed for its wiring:** `App` lacks a field, and
