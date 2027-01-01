@@ -120,8 +120,9 @@ claim one diagnostic. The list has a comment on each:
   write a call on the context and one on an inner provider at one place. Only the first stage reads
   which type the error is on.
 - **A wrong key in a `type` statement comes before a consumer trait as a key, and before the check
-  tables.** The one takes the same `E0782`, and its `help` names the full key. The others take
-  [the failed check of that key](wiring-names.md#a-wrong-key-in-a-type-statement) by its place.
+  tables.** The stage of a consumer trait takes the same `E0782`, and its `help` names the full
+  key. Those of the check tables take [the failed check of that
+  key](wiring-names.md#a-wrong-key-in-a-type-statement) by its place.
 
 The first stage claims nothing and has to see every diagnostic, so it stays first. No other two
 stages are known to claim one diagnostic. A new stage can therefore go anywhere after the first,

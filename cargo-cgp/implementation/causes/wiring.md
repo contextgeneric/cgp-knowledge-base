@@ -68,8 +68,8 @@ name (`tests/ui/checks/check-trait-failure/types/abstract_type_missing_in_bundle
 **The causes are named without the compiler.** `cargo-cgp-wiring` builds each cause of this
 document. It asks its context for what it needs to know of the program, as [the compiler's
 context](../architecture.md#the-compilers-context) describes. Its own questions are how a path is
-spelled, which path a component registers, and which key a bound looks up in a namespace or in a
-table.
+spelled, which path a component registers, which key a bound looks up in a namespace or in a table,
+and how the wiring of a table can write a short name.
 
 ## Leads
 
@@ -90,9 +90,9 @@ whole path rather than the flattened item name, and each `RedirectLookup` hop na
 **Several abstract types share one headline,** as
 `` the abstract types `Scalar` and `Unit` are not bound on `TwoTypes` ``. Beside another
 component, each type is stated by its key, as
-`` missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `Loading` ``. The
-two kinds have that one sentence in common, and without it the headline would only count the
-causes. The `root cause:` lines still name the type
+`` missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `Loading` ``. That
+sentence fits both kinds. Without it, the headline would only count the causes. The `root cause:`
+lines still name the type
 (`tests/ui/checks/check-trait-failure/types/abstract_type_unbound.rs`).
 
 ## Helps

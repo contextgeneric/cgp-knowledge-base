@@ -137,8 +137,8 @@ key is called. Then it decides
 - **None** leaves the name to the rules for components, so a full key reads as it does in a `:`
   entry.
 
-A type of that name elsewhere in the program does not count here, as it does for a `:` entry. The
-statement can bind a key alone, so rustc's import of such a type would lead to the next error.
+A type of that name elsewhere in the program does not count here, although it does for a `:` entry.
+The statement can bind a key alone, so rustc's import of such a type would lead to the next error.
 
 ### A wrong key in a `type` statement
 
@@ -151,11 +151,14 @@ sentence of its own (`tests/ui/wiring/unresolved-wiring-name/type_statement_othe
 **Another `E0277` on the same key is dropped,** such as that of the check in
 `delegate_and_check_components!`, since the compiler always reports the bound
 (`tests/ui/wiring/unresolved-wiring-name/type_statement_wrong_key_checked.rs`). Only the message
-tells the two apart, because both stand on the key. One macro of the program can write several
-statements at one place. The error is then dropped only when each of them has a wrong key, since a
-right key can fail for a reason of its own. The stage comes before those of the check tables,
-which would take the error by its place, and before that of `CGP-E040`, whose `help` names the
-full key.
+tells the two apart, because both stand on the key.
+
+One macro of the program can write several statements at one place. The error is then dropped only
+when each of them has a wrong key, since a right key can fail for a reason of its own.
+
+**The stage comes before two others that would take these errors.** Those of the check tables know
+an error by its place alone. That of `CGP-E040` takes an `E0782` on a consumer trait, and its
+`help` names the full key.
 
 **The `help` finds a key by the ending of its path.** It searches the program and its direct
 dependencies for the name that the statement has, in a module that `#[cgp_type]` names by default,
