@@ -18,7 +18,7 @@ holds what the next one needs:
 - **`EvaluatedCgpComponent`** holds these items. Its `to_items` adds the provider impls and what
   each companion attribute generates. `to_items_with_key` does the same with other items in place
   of the key's struct, which `#[cgp_type]` uses to put the key into [a
-  module](cgp_type.md#the-module-of-the-key).
+  module](cgp_type.md#the-modules-of-the-key).
 
 [`#[cgp_type]`](cgp_type.md) and [`#[cgp_getter]`](cgp_getter.md) run the same stages, and add
 their own impls to the evaluated component. They are also why the arguments have two types.

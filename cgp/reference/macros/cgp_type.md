@@ -83,9 +83,9 @@ delegate_components! {
 }
 ```
 
-The macro writes a public module beside the trait, and the short name stands in it alone. The full
-key, `ScalarTypeProviderComponent`, can be named from the module and from beside the trait. The
-module is called like the provider trait, in snake case:
+The macro exports a public module beside the trait, and the short name stands in it alone. The
+full key, `ScalarTypeProviderComponent`, is exported beside the trait too. The module is called
+like the provider trait, in snake case:
 
 | Provider trait | Module |
 | --- | --- |
@@ -102,26 +102,37 @@ The error then comes where a value of the type is needed, as "expected
 Fix offers to import the short name too, and rustc does for one of the same crate. The path that
 they show has the module, as `scalar_type_provider::Scalar`.
 
-A table in the trait's own module, or beside a type of the same name, needs no import. It names the
-key through the module, as `type scalar_type_provider::Scalar = f64;`.
+A table in the trait's own module, or beside a type of the same name, needs no import. It names
+the key through the module, as `type scalar_type_provider::Scalar = f64;`.
 
-These names clash with the module or the short name:
+These names clash with the module, or give it no name:
 
 | Input | Error |
 | --- | --- |
-| a module or a type beside the trait that is called like the module | `E0428`, or `E0255` for an import |
-| two provider traits whose names give one module, as `FooBar` and `Foo_Bar` | `E0428` |
-| a glob import that brings in another module of that name | `E0659`, at the type's name in the trait |
-| a key that `name:` calls like the type, as `name: Scalar` for `type Scalar` | `E0428` |
+| a module, a type, or an import beside the trait that is called like the module | `E0255`, or `E0252` for an import |
+| two provider traits whose names give one module, as `FooBar` and `Foo_Bar` | `E0252` |
+| two traits whose own names give one private module, as `HasHTTPType` and `HasHttpType` | `E0428` |
+| a glob import of an outer module that has a `#[cgp_type]` trait of the same name | `E0659`, on the attribute |
 | a provider trait whose module would be a keyword, as `Move` | `` `Move` gives no module name; give the provider trait another name `` |
 | the provider trait `Gen`, since `gen` is a keyword of the 2024 edition | an error of rustc at the name. Its help, to write `r#Gen`, does not work |
 
-**A glob import clashes where it reaches the module of another trait with the same provider
-name.** An example is `use cgp::core::error::*;` beside a `HasErrorType` of the program's own, and
-another is `use super::*;` in a module that declares such a trait again. An ordinary item would
-hide the name from the glob. Rust does not allow this for a module that a macro wrote, once an
-import goes through it, as the macro's re-export of the key does. Import the names that you need
-one by one, or name the provider trait, as `#[cgp_type(AppErrorTypeProvider)]`.
+For the first two, rustc also proposes to write `as other_scalar_type_provider` after the name of
+the type or of the provider. That is not valid there: give one of the two another name.
+
+**A glob import of an outer module clashes where that module has a trait of the same name.** An
+example is `use super::*;` in a module that declares `HasScalarType` again. The message says that
+`__has_scalar_type` is ambiguous, which is [the private module](#the-modules-of-the-key) of the
+key. An ordinary item would hide the name from the glob. Rust does not allow this for a module
+that a macro wrote, once an import goes through it, as the macro's re-exports do. Import the names
+that you need one by one, or give the trait another name. Another provider name does not help.
+
+The private module is visible in the module of its trait and in those inside it. A glob there
+brings it in also through a module that re-exports the outer one. A glob of a module elsewhere, or
+of another crate, as `use cgp::core::error::*;`, does not, and compiles.
+
+**Where a glob brings in another module of the same public name, name the key by its path.** An
+import through the trait's own module, as `use error_type_provider::Error;`, is ambiguous there
+(`E0659`). The statement `type error_type_provider::Error = AppError;` compiles.
 
 **The trait may carry generic parameters**, handled exactly as `#[cgp_component]` handles them:
 they follow the context in the provider trait, join the parameters of `IsProviderFor`, and extend
@@ -176,7 +187,7 @@ would produce for an associated-type trait:
 
 - the consumer trait and the provider trait;
 - the consumer and provider blanket impls;
-- the `ScalarTypeProviderComponent` marker, in [a module of its own](#the-module-of-the-key);
+- the `ScalarTypeProviderComponent` marker, in [modules of its own](#the-modules-of-the-key);
 - the standard `UseContext` and `RedirectLookup` provider impls;
 - one impl per [`#[derive_delegate]`](../attributes/derive_delegate.md) or
   [`#[prefix]`](../attributes/prefix.md) attribute, since the trait's companion attributes are
@@ -192,34 +203,41 @@ trait without methods:
 The difference from a behavioral component is that every blanket impl forwards the *associated type*
 rather than a method; see [`#[cgp_component]`](cgp_component.md) for that core shape.
 
-### The module of the key
+### The modules of the key
 
-The key stands in a module with its short name, and is exported beside the trait. For
-`HasScalarType`, the macro writes these items in place of the marker struct:
+The key stands in a private module. Inside it, the short name stands in a public one, and the
+macro exports the key and the public module beside the trait. For `HasScalarType`, it writes these
+items in place of the marker struct:
 
 ```rust
-/// The key of [`HasScalarType`], and its short name for a `type` statement.
-pub mod scalar_type_provider {
+mod __has_scalar_type {
     /// Component marker for [`HasScalarType`](super::HasScalarType).
     pub struct ScalarTypeProviderComponent;
 
-    /// The short name of [`ScalarTypeProviderComponent`], for a `type` statement.
-    pub type Scalar = ScalarTypeProviderComponent;
+    /// The short name of the key of [`HasScalarType`](super::HasScalarType), for a `type` statement.
+    pub mod scalar_type_provider {
+        /// The short name of [`ScalarTypeProviderComponent`](super::ScalarTypeProviderComponent), for a `type` statement.
+        pub type Scalar = super::ScalarTypeProviderComponent;
+    }
 }
-pub use scalar_type_provider::ScalarTypeProviderComponent;
+pub use __has_scalar_type::ScalarTypeProviderComponent;
+pub use __has_scalar_type::scalar_type_provider;
 
 impl IsTypeComponent for scalar_type_provider::Scalar {}
 ```
 
+The private module is called like the trait, in snake case and after two underscores. Code does
+not name it, but rustc can print it in the path of a key, such as where two keys have one name.
+
 The short name is an alias, so both names are one type and serve in every place that takes a key.
 [`IsTypeComponent`](../traits/is_type_component.md) marks the key as that of an abstract type,
 which a `type` statement requires. A key with parameters gives them to the alias and to the
-marker, as `pub type Value<Tag> = ValueTypeAtProviderComponent<Tag>;`.
+marker, as `pub type Value<Tag> = super::ValueTypeAtProviderComponent<Tag>;`.
 
-The module is public whatever the visibility of the trait, and has the lint levels that the trait
-and its type set, such as `#[allow(non_camel_case_types)]`. A module that lists its exports, as
-`pub use traits::{HasScalarType, ScalarTypeProviderComponent};`, has to list
-`scalar_type_provider` too, so that users can import the short name.
+The public module and the re-exports are public whatever the visibility of the trait. The modules
+have the lint levels that the trait and its type set, such as `#[allow(non_camel_case_types)]`. A
+module that lists its exports, as `pub use traits::{HasScalarType, ScalarTypeProviderComponent};`,
+has to list `scalar_type_provider` too, so that users can import the short name.
 
 ### The provider impls
 

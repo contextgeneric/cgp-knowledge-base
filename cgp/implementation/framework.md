@@ -201,9 +201,10 @@ macros then treat these cases alike:
 - **A raw name** loses its `r#`, so `fn r#type` gives the trait `Type`.
 - **A name without a form in PascalCase,** as `_2d`, gives an error that asks for a name in the
   attribute. A provider trait whose snake case is a keyword, as `Move`, gives [the module of a
-  key](entrypoints/cgp_type.md#the-module-of-the-key) no name, and an error too.
-- **The place** is that of the original name, for the reason that
-  [the document on spans](spans.md#a-derived-name) gives.
+  key](entrypoints/cgp_type.md#the-modules-of-the-key) no name, and an error too.
+- **The place** is that of the original name, for the reason that [the document on
+  spans](spans.md#a-derived-name) gives. The private module of a key has the macro's place
+  instead, as [its document](entrypoints/cgp_type.md#the-modules-of-the-key) explains.
 
 `cargo-cgp` recognizes some of these names, such as
 [the walks of a dispatch](asts/dispatch.md#the-names), so a change to one changes the tool too.
