@@ -50,8 +50,8 @@ example whose length carries explanation rather than repetition.
 
 Lead with what the reader can now do, shown in code, and give the most room to the features that
 remove a common complaint. State each result in the present tense, and leave out what CGP in general
-does not do. Breaking changes are directly related, so name each one with its replacement in a
-section of its own. The [release-announcement
+does not do. Breaking changes are directly related, so a section of its own explains the common ones
+and links the release notes for all of them. The [release-announcement
 guide](../website/writing-guides/release-announcement.md) owns the post's parts.
 
 ## The README and project front matter

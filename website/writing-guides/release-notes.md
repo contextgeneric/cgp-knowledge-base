@@ -33,7 +33,7 @@ page goes into the release document's section for the changes the notes leave ou
 dropped.
 
 The page is not the announcement. The release post tells the release's story in the author's voice
-and teaches its main feature; the notes give every change in the project voice and teach nothing.
+and explains its key features; the notes give every change in the project voice and teach nothing.
 Each links the other, and neither is trimmed to remove the overlap.
 
 ## Sources

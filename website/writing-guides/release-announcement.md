@@ -29,27 +29,25 @@ beside a plain description, links the Introduction, and uses or echoes the tag l
 rule](../../communication-strategy/messaging.md#the-naming-rule) asks of a post before it publishes.
 Migration detail is a clearly marked section the existing user can jump to.
 
-## Give the release a clear lead
+## Connect the features
 
-A release post needs a clear argument, with a concrete problem that makes its main feature worth
-reading about. That does not require the longest explanation first: short announcements about
-tooling and documentation can come before a technical walkthrough readers may skip, as the v0.8.0
-post does at the author's request, with namespaces still its main worked example. Connect several
-announcements through the release's purpose, focused on what readers gain and where they can try it,
-rather than giving every entry of the release notes an equal explanation.
+A release post connects its features through the release's purpose, and says what readers gain and
+where they can try it. The author chooses the form for each release:
 
-Length follows the depth the main explanation needs, not the number of release entries.
+- **A walkthrough** explains one feature at length, as the v0.8.0 post does with namespaces. Short
+  announcements about tooling and documentation can come before it.
+- **A tour** gives each key feature a short section with an example. It can announce later posts
+  that explain the features in depth.
 
 The title names the news in plain words: `CGP vX.Y.Z - <the main improvement>`, or a short set of
-independent improvements when those form the opening, matching what readers meet first. "CGP v0.8.0
-released" names no improvement. The improvement must fit in what a search result shows, per
+improvements when the post covers several, matching what readers meet first. "CGP v0.8.0 released"
+names no improvement. The improvement must fit in what a search result shows, per
 [seo.md](../seo.md#titles-and-descriptions).
 
 ## The shape
 
-The parts below build the announcement. Short tooling and documentation sections may sit before the
-main problem-and-solution walkthrough. Only the front matter and the discussion links are
-mechanical.
+The parts below build the announcement. A tour repeats the problem and the change for each feature.
+Only the front matter and the discussion links are mechanical.
 
 - **Front matter**: `tags: [release]`, with `deepdive` for a post that is also one, and a
   `description` that says what the release is for. The other fields follow the [publication
@@ -60,19 +58,17 @@ mechanical.
 - **Discussion links**: a short section linking the public threads about the post, added after
   submission, so a later reader finds the conversation and the reception stays traceable for
   [evidence.md](../../communication-strategy/evidence.md).
-- **The problem**, the heart of the post: what was painful before the release, in code, at enough
-  length that the reader feels it. Repeated declarations may be shortened without losing the
-  reasoning. The v0.8.0 post's [record](../blog/v0-8-0-release.md) holds the causal progression a
-  revision must preserve. **Problem before construct** matters most here, because a feature
-  announced without its motivation reads as churn.
-- **The change**: what the release adds, on the same example, in the modern idioms the
+- **The problem**: what was painful before the release. A walkthrough shows it in code, at enough
+  length that the reader feels it, and a tour states it briefly. Repeated declarations may be
+  shortened without losing the reasoning. The v0.8.0 post's [record](../blog/v0-8-0-release.md) holds
+  the causal progression a revision must preserve. **Problem before construct**
+  matters most here, because a feature announced without its motivation reads as churn.
+- **The change**: what the release adds, on the problem's example, in the modern idioms the
   [guides](../../cgp/guides/README.md) teach, since a release post is the site's most-copied code.
   Name the constructs and link the reference or docs.rs for their syntax, without teaching the
   paradigm around them.
-- **Breaking changes and migration**: a clearly marked section naming every removal and rename with
-  its replacement, from the release's entry in [releases/](../../releases/README.md), whose
-  **removal ledger** is the source of truth. State breakage plainly; a reader who learns of a
-  removal from a compiler error has been let down at the highest cost in trust.
+- **Breaking changes and migration**: a clearly marked section on the changes that an upgrade most
+  often meets, each with its replacement. It links the release notes, which list every change.
 - **What's next**: what is coming and what the author would like input on, written as an invitation
   into the project rather than as a list of what is missing.
 
@@ -101,7 +97,8 @@ these points matter most here:
 - **No changelog dump.** The exhaustive list belongs in the release's notes page, written to
   [release-notes.md](release-notes.md), which the post links and which links the post back; a post
   that leads with a list has no lead.
-- **No silent breakage**: every removal and rename is named with its replacement.
+- **No breaking release without the link**: a post on a release that breaks code links the release
+  notes from its breaking-changes section.
 - **No unbenchmarked performance claim.** "Faster" needs a citable number, and CGP's honest claim is
   almost always about compile-time-versus-runtime placement rather than speed.
 - **No hedged or pre-release wording.** On the release branch, write official versions as already
@@ -145,10 +142,9 @@ post may be **superseded** by a later one with a pointer added. Neither licenses
 
 - **Read the title and the excerpt alone.** For much of the aggregator audience that is the whole
   post, so they name the release's practical improvements in plain words, intelligible without CGP.
-- **Find the problem section**, and check it comes before the construct.
-- **Find the breaking-changes section** and check it against the removal ledger in
-  [releases/](../../releases/README.md); a missing removal leaves a reader to learn of it from a
-  compiler error.
+- **Find the problem of each feature**, and check it comes before the construct.
+- **Find the breaking-changes section**, and check each change it explains against the release's
+  entry in [releases/](../../releases/README.md), and its link to the release notes.
 - **Check that a newcomer is oriented in one paragraph**, not zero and not five.
 - **Check the voice is the author's**, and that the closing invites the reader to what comes next.
 - **Verify every snippet** against the source and the `/cgp` skill, in the modern idioms, since many
