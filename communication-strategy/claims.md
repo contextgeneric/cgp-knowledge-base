@@ -148,7 +148,7 @@ own work, such as reading fields or serializing values.
 
 A constructor that sets up every subsystem gains a parameter with each field, and everyone who adds
 a subsystem edits the same function. [Builder
-functions](../cgp/concepts/extensible-records.md#builder-functions) turn it into ordinary functions,
+functions](../cgp/concepts/application-builders.md) turn it into ordinary functions,
 one per field, each reading the fields built before it:
 
 ```rust
@@ -312,7 +312,7 @@ it. [evidence.md](evidence.md#cgps-reception) records which objections have come
 
 | Objection | Answer |
 | --- | --- |
-| DI is heavy and fails at runtime | CGP selects providers through the trait system, without a runtime object container, and [builder functions](../cgp/concepts/extensible-records.md#builder-functions) check the assembly order at compile time. Compare the specific DI tool the reader knows, without calling all DI libraries reflection-based. |
+| DI is heavy and fails at runtime | CGP selects providers through the trait system, without a runtime object container, and [builder functions](../cgp/concepts/application-builders.md) check the assembly order at compile time. Compare the specific DI tool the reader knows, without calling all DI libraries reflection-based. |
 | Values appear from nowhere | Show where the context holds values, how a provider requests them, and where wiring or defaults select implementations. An `#[implicit]` argument names its field, a value read by value copies, and a clone is written out. CGP does not guess the developer's intent. |
 | Coherence exists for a reason | Agree, then show that separate provider types permit alternatives while Rust checks the wiring impls for overlap, as the [RustLab explanation](../website/blog/rustlab-2025-coherence.md) does. |
 | Extensible records produce huge errors | Show `cargo cgp check` on a builder chain or a dispatch entry: it names the missing field or payload in words. A shape failure it does not recognize can still print long generated types. |

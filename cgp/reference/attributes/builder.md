@@ -27,9 +27,9 @@ itself.
 
 The function's own trait stays as it is, so the function can be called on any context.
 [`#[cgp_builder]`](../macros/cgp_builder.md) chains several steps into one with a name of its own,
-and [`#[finalize]`](finalize.md) finishes the build there.
-[Extensible records](../../concepts/extensible-records.md#builder-functions) compares builder
-functions with the other ways to build a record.
+and [`#[finalize]`](finalize.md) finishes the build there. [Application
+builders](../../concepts/application-builders.md) explains the idea, and compares builder functions
+with providers whose results are merged.
 
 ## Syntax
 

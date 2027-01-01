@@ -13,7 +13,8 @@ test, or while it runs, without a separate context type for each choice. Ordinar
 provider at compile time: [`delegate_components!`](../macros/delegate_components.md) names one
 provider per component, and the compiler turns each call into a direct, statically dispatched call.
 A service that sends notifications by email or by Slack, as its operators configure it, would then
-need one context type per choice.
+need one context type per choice. [Choosing a provider at runtime](../../concepts/runtime-choice.md)
+compares the two arrangements.
 
 With the attribute, the context stores the chosen provider as a trait object in a field, and the
 component is wired once, to `UseDyn` over that field. Each call reads the field and makes one

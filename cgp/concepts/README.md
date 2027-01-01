@@ -18,6 +18,10 @@ gets a document of its own.
   the difference and a reader who generalizes from one loses the meaning of "context".
 - [Choosing a provider at runtime](runtime-choice.md): a context that takes a component's provider
   from a field, why a provider needs a value form for it, what the checks cover, and the limits.
+- [Application builders](application-builders.md): a context built from one function per field, or
+  from providers whose results are merged, and when to use which.
+- [CGP modules](cgp-modules.md): functions that share a struct whose fields have types that the
+  context chooses, and how code outside the module uses the struct.
 - [Consumer and provider traits](consumer-and-provider-traits.md): the trait duality at the heart of
   CGP and how it sidesteps coherence.
 - [Type-level tables](type-level-tables.md): a trait with an associated type as a compile-time map,
@@ -41,8 +45,8 @@ gets a document of its own.
   a component is found through one, why its bindings are final, and presets.
 - [Handlers](handlers.md): the Computer/Producer/Handler family of computation components and their
   sync/async/fallible/by-reference variants.
-- [Extensible records](extensible-records.md): building and reading a struct by its named fields,
-  and the extensible builder pattern, through merged handler outputs or builder functions.
+- [Extensible records](extensible-records.md): a struct as a list of named fields, partial records,
+  and merging one record into another.
 - [Extensible variants](extensible-variants.md): constructing and deconstructing an enum by its
   named variants, and the extensible visitor pattern.
 - [Dispatching](dispatching.md): routing extensible-data inputs to per-field and per-variant

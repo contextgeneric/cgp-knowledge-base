@@ -98,7 +98,7 @@ better ergonomics than those languages.
 **Dependency-injection developers** may think in interfaces, bindings, construction, and object
 lifecycles. Explain wiring as selecting implementations and provider bounds as dependency
 requirements. Then show how [builder
-functions](../cgp/concepts/extensible-records.md#builder-functions) construct the application from
+functions](../cgp/concepts/application-builders.md) construct the application from
 ordinary functions, with the order checked at compile time, and how a component marked
 `#[derive_dyn]` takes its implementation from configuration. CGP does not supply a runtime container
 or lifecycle manager, so scoped or on-demand objects stay in the reader's own code. Do not imply

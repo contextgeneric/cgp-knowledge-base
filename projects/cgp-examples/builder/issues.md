@@ -13,7 +13,7 @@ functions, and each behaved as its code says; see [testing.md](testing.md#what-a
 ## Missing features
 
 - **No builder functions**: the crate shows providers that build parts, and not the [builder
-  functions](../../../cgp/concepts/extensible-records.md#builder-functions) of `cgp` 0.9.0. The
+  functions](../../../cgp/concepts/application-builders.md) of `cgp` 0.9.0. The
   agent, which is made from its client, would be a case for them.
 - **Nothing runs the crate**: it has no binary and no test, and its two `main` functions are
   `pub async fn` in the library that nothing calls. A binary per builder, or a test that builds

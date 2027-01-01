@@ -43,5 +43,5 @@ program, on `cgp` 0.8.0. It has neither a binary nor a test, and its checks run 
 
 The providers suit parts that each context chooses by its wiring. When a step needs the result of
 another one, as an agent that is made from its client,
-[builder functions](../cgp/concepts/extensible-records.md#builder-functions) fit better, and that
-section compares the two.
+[builder functions](../cgp/concepts/application-builders.md) fit better, and that
+document compares the two.

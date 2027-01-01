@@ -80,7 +80,7 @@ the module on its context builds without an error. To find the gap earlier, requ
 function, as `fn check<C: Transfers>() {}` with a call `check::<App>()`.
 
 The [payment import](../../../examples/payment-import.md) is a program with such a module, which
-also raises errors and logs.
+also raises errors and logs. [CGP modules](../../concepts/cgp-modules.md) explains when to take one.
 
 ## Syntax
 

@@ -151,5 +151,5 @@ fn shout(foo_bar: FooBar) -> FooBar {
 ```
 
 `build_from` moves every field of its source, and [needs `HasFields` on it](cast.md).
-[Extensible records](../../concepts/extensible-records.md) explains the pattern, and the
+[Application builders](../../concepts/application-builders.md) explains the pattern, and the
 [application builder](../../../examples/application-builder.md) uses it in a program.

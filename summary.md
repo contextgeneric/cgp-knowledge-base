@@ -290,6 +290,11 @@ it stale.
 - [aggregate-providers.md](cgp/concepts/aggregate-providers.md) — bundling component wirings into a
   reusable provider, why such a bundle is a provider rather than a context, and how a context
   forwards a namespace path to one.
+- [application-builders.md](cgp/concepts/application-builders.md) — a context built from one
+  function per field and checked by the compiler, one call for a chain of steps, and merging the
+  results of independent providers.
+- [cgp-modules.md](cgp/concepts/cgp-modules.md) — functions that share a struct over abstract types,
+  the struct behind the name, plain and open imports, and the limits of one implementation.
 - [check-traits.md](cgp/concepts/check-traits.md) — why wiring is lazy and how a compile-time
   assertion makes its failures readable.
 - [coherence.md](cgp/concepts/coherence.md) — what Rust's coherence rules forbid, the
@@ -300,9 +305,8 @@ it stale.
   environmental one.
 - [dispatching.md](cgp/concepts/dispatching.md) — when to use `UseDispatch`, builder functions, or a
   combinator, and how an extensible-data input reaches its per-field and per-variant handlers.
-- [extensible-records.md](cgp/concepts/extensible-records.md) — building and reading a struct by its
-  named fields, and the extensible builder pattern, through merged handler outputs or builder
-  functions.
+- [extensible-records.md](cgp/concepts/extensible-records.md) — a struct as a list of named fields,
+  the partial record that fills them one by one, and merging one record into another.
 - [extensible-variants.md](cgp/concepts/extensible-variants.md) — constructing and deconstructing an
   enum by its named variants, and the extensible visitor pattern.
 - [handlers.md](cgp/concepts/handlers.md) — the computation family and its sync/async, fallible, and

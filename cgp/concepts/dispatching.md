@@ -15,7 +15,7 @@ often meet: a context can wire an enum type to `UseDispatch` or to one of the ma
 ## Choosing how to dispatch
 
 Start with [`UseDispatch`](../reference/providers/use_dispatch.md) for an enum that a context wires,
-and with [builder functions](extensible-records.md#builder-functions) for a record. The matchers and
+and with [builder functions](application-builders.md) for a record. The matchers and
 builders of the [dispatch combinators](../reference/providers/dispatch_combinators.md) serve the
 cases that these two leave out. For an enum, choose by what the handlers need:
 

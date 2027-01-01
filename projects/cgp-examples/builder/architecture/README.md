@@ -3,10 +3,10 @@
 `builder` rests on a few decisions that every provider and context in it follows, stated together
 here. The [application builder](../../../../examples/application-builder.md) worked example
 summarizes the pattern behind them, the [extensible
-builder](../../../../cgp/concepts/extensible-records.md). Its internals (partial records,
-`BuildWithHandlers`, `BuildAndMerge`) are documented under
-[cgp/](../../../../cgp/reference/providers/dispatch_combinators.md#builders), so this page says
-only what the crate does with it.
+builder](../../../../cgp/concepts/application-builders.md#merging-independent-parts). Its internals
+(partial records, `BuildWithHandlers`, `BuildAndMerge`) are documented under
+[cgp/](../../../../cgp/reference/providers/dispatch_combinators.md#builders), so this page says only
+what the crate does with it.
 
 ## The design on one page
 

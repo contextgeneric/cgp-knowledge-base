@@ -12,7 +12,8 @@ rewrites into a [`CanFilterLog`](../components/can_log.md) check and a call of
 Without it, each call declares its [`LogSite`](../types/log_event.md) and its field keys, asks
 `log_enabled`, builds a `LogEvent`, and the function lists a filter bound and a logger bound for each
 level it uses, as the [`CanLog` example](../components/can_log.md#examples) does by hand.
-With it, the function writes one macro call per log line, and the macro supplies the rest.
+With it, the function writes one macro call per log line, and the macro supplies the rest. [Modular
+logging](../../concepts/modular-logging.md) explains the design.
 
 A *magic macro* only looks like a macro call: the enclosing macro rewrites it before the compiler
 sees it, as [`#[handle_error]`](handle_error.md) rewrites its magic methods. Each macro names its

@@ -16,14 +16,10 @@ type. This brings the row-polymorphism of languages like PureScript and the stru
 records to Rust, expressed entirely through traits and resolved at compile time. An enum gets the
 dual treatment in [extensible variants](extensible-variants.md).
 
-The payoff is the **extensible builder pattern**, where the construction of one struct is split
-across several independent providers, one per subsystem, that need not know the final type or each
-other. Each provider builds a small piece, and a dispatcher merges the pieces into the target
-struct. Because the pieces are decoupled, the same provider can feed many different target structs,
-and a target struct can be assembled from a different mix of providers per context, with the
-compiler verifying that every required field is supplied. The
-[application builder](../../examples/application-builder.md) example develops this pattern end to
-end.
+The payoff is that the construction of one struct can be split across functions or providers that
+know neither the final type nor each other, with the compiler verifying that every field is
+supplied. [Application builders](application-builders.md) develops this use, and the [application
+builder](../../examples/application-builder.md) example is a program built on it.
 
 ## A record as a product of named fields
 
@@ -103,75 +99,10 @@ larger application struct without either type knowing about the other: they shar
 names, matched at the type level. A source field that the target lacks is a compile error. The
 source needs `HasFields` as well as a builder, since the recursion walks its field list.
 
-## The extensible builder pattern
+## Building an application from parts
 
-The builder dispatcher turns a list of independent builder providers into a single provider that
-constructs a whole struct. Each subsystem is built by a
-[`Handler`](../reference/components/handler.md) (or
-[`Computer`](../reference/components/computer.md)) provider that produces a small output struct,
-and `BuildAndMergeOutputs<Target, Product![...]>`, one of the [dispatch
-combinators](../reference/providers/dispatch_combinators.md), runs every provider, merges each
-output into the target's builder via `build_from`, and finalizes the result. It serves `Computer`,
-`TryComputer`, and `Handler` of the [handler family](handlers.md), so wiring it is a single entry
-naming the target struct and the provider list:
-
-```rust
-delegate_components! {
-    FullAppBuilder {
-        HandlerComponent:
-            BuildAndMergeOutputs<App, Product![
-                BuildSqliteClient,
-                BuildHttpClient,
-                BuildOpenAiClient,
-            ]>,
-    }
-}
-```
-
-Because the dispatcher is generic over the target and the provider list, swapping a subsystem (a
-different database, a different model) means changing one entry in the list, and selecting among
-several target structs is a matter of dispatching on the builder's `Code` parameter with the `open`
-statement of [`delegate_components!`](../reference/macros/delegate_components.md). The general
-routing mechanism this rests on is described in [dispatching](dispatching.md).
-
-## Builder functions
-
-Builder functions are the second form of the extensible builder pattern, in which the steps run on
-the target's own partial record rather than in a separate builder context.
-[`#[builder]`](../reference/attributes/builder.md) turns a
-[`#[cgp_fn]`](../reference/macros/cgp_fn.md) function into a step. The step consumes a partial
-record, runs the function on it, and inserts the function's value with `BuildField`, or a whole
-record with `CanBuildFrom`. [`#[cgp_builder]`](../reference/macros/cgp_builder.md) chains steps into
-one step, which can also start and finish the build:
-
-```rust
-#[cgp_fn]
-#[builder(database => build_database)]
-pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
-    Database { url: format!("db://{}", config.name) }
-}
-
-let app = App::builder()
-    .build_config("main, 4")?
-    .build_database()
-    .finalize_build();
-```
-
-The two forms differ in where a step's inputs and wiring come from:
-
-- **Earlier fields:** a builder step reads the fields that earlier steps built as `#[implicit]`
-  arguments of its partial record, such as the database above reading the config. A
-  `BuildAndMergeOutputs` provider reads only its builder context's fields and its input.
-- **Wiring:** a partial record of a type that derives `CgpData`, `CgpRecord`, or `CgpVariant`
-  forwards every component to the type, as
-  [`#[derive(CgpData)]`](../reference/derives/derive_cgp_data.md#wiring-of-partial-types) describes,
-  so a step raises errors and logs through the target's own wiring. A handler runs with the builder
-  context's wiring, which is separate from the target's.
-- **What a step is:** a builder step comes from a function that the project can also call directly,
-  and a program calls the steps as methods in a chain. A handler step needs a provider and an entry
-  in a wired list, which a context can swap.
-
-The partial record's markers order the steps, as they order `build_field` calls. A step that reads a
-field compiles only after an earlier step builds it, and `finalize_build` compiles only with every
-field present. Builder functions suit construction whose steps depend on each other's results, and
-`BuildAndMergeOutputs` suits independent subsystems that each context chooses by wiring.
+The partial record lets the construction of one struct be spread over independent pieces of code,
+which is called the **extensible builder pattern**. It has two forms. Builder functions make one
+step of each function, and a step reads the fields that earlier steps built. `BuildAndMergeOutputs`
+runs a list of providers and merges their results. [Application builders](application-builders.md)
+explains both, and says when to use which.
