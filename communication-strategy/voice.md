@@ -54,6 +54,11 @@ The author's stated preferences govern recurring choices in public writing:
   related](messaging.md#when-a-downside-is-directly-related). "CGP is not always needed" and "CGP is
   at an early stage, with a small community" are the sentences he found repeated too often. (Author,
   2026-11-29, extended 2026-12-22.)
+- **Criticize libraries where it is accurate, and not language features.** "I think it is fine to
+  criticize things like libraries. The main thing we want to avoid criticizing are language-level
+  comparisons, like static vs dynamic dispatch".
+  [messaging.md](messaging.md#criticism-of-libraries-and-language-features) has the rule. (Author,
+  2027-01-02.)
 - **Keep the settled tag line and framing.** [messaging.md](messaging.md#the-tag-line) owns the wording, including
   ordinary direct implementations and gradual adoption.
 - **Name the project on every page, and echo the line rather than repeat it,** under

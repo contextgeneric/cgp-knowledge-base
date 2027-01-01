@@ -34,7 +34,8 @@ Choose the row for the surface before drafting:
 | Discussion replies | Friendly and direct | The answer to the objection the reader raised, from [claims.md](claims.md#the-objections-readers-bring), without volunteering others. |
 
 The honesty rules hold on every surface: never overclaim, never invent evidence, never disparage another tool, and
-keep each claim's scope.
+keep each claim's scope. [Accurate criticism](#criticism-of-libraries-and-language-features) of a library is not
+disparagement.
 
 **The evaluation pages are the front page's cost section, *Modularity Hierarchy*, and the
 comparisons.** Together they give a reader who is deciding whether to adopt CGP every cost,
@@ -62,6 +63,17 @@ the second column instead:
 | "CGP takes time to learn" | The first step: one function, one trait, or the Quickstart. |
 | "The compiler errors are verbose" | In a piece about errors, the `cargo cgp check` output for the mistake shown. Elsewhere, nothing. |
 | "CGP adds declarations and wiring" | The code, which shows the reader its size. |
+
+### Criticism of libraries and language features
+
+A piece may criticize a library, and does not criticize one side of a language-level comparison:
+
+- **Libraries:** name a real problem of a library or its design where it explains what CGP
+  offers, as in "the logger became hidden global state". Check the claim against the library's
+  documentation, and state what the library does offer where the claim would mislead without it.
+- **Language-level comparisons:** describe static and dynamic dispatch, or another pair of language
+  features, by the need that each serves. Present a choice at runtime as an option, and never as a
+  mistake that static dispatch corrects.
 
 ## The confident claims
 
