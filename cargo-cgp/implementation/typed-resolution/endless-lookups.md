@@ -190,16 +190,18 @@ of these that gives one decides:
    `GreetHello: IsProviderFor<GreeterComponent, App>`. All entries of one attribute are at one
    place, and two of them can be for one component with other parameters, so the whole bound is
    compared (`tests/ui/wiring/unresolved-wiring-name/checked_providers_beside_misspelled_key.rs`).
-3. **The bound in the message** (`named_obligation`), for a consumer trait or the trait of a
-   `#[cgp_fn]`. It has no parameters, and its type has a table of its own. This covers every use
-   that gives such a bound, as an argument
+3. **The bound in the message** (`named_obligation`), for a consumer trait, or the trait of a
+   `#[cgp_fn]` or a `#[cgp_module]`. It has no parameters, and its type has a table of its own. This
+   covers every use that gives such a bound, as an argument
    (`tests/ui/wiring/wiring-cycle/use_context_cycle_function_argument.rs`) or a `where` clause
    (`tests/ui/wiring/wiring-cycle/use_context_cycle_where_clause.rs`). The message on an abstract
    type counts as well, as `<App as HasErrorType>::Error == _`
    (`tests/ui/wiring/unresolved-wiring-name/type_statement_not_imported_called.rs`).
 4. **The method call at the caret,** for a trait with parameters or an instance of a generic table,
-   which no list of candidates holds. The call's trait has to be the one in the message. Its context
-   comes from the message where a table prints so, since the receiver can be a pointer to it
+   which no list of candidates holds. The call's trait has to be the one in the message, which can
+   also be on an associated type of it, as `<App as CanMake<u8>>::Output == _`
+   (`tests/ui/wiring/unresolved-wiring-name/generic_output_called_beside_misspelled_key.rs`). Its
+   context comes from the message where a table prints so, since the receiver can be a pointer to it
    (`tests/ui/wiring/wiring-cycle/use_context_cycle_call_through_pointer.rs`).
 
 These rules keep the start from being a guess:
@@ -243,8 +245,9 @@ A cut changes the diagnostic in these places:
 **Only a consumer trait gets the headline,** by its definition and not by its name, so a component
 that is named like one of CGP's own is explained as well
 (`tests/ui/wiring/wiring-cycle/use_context_cycle_check_of_shared_name.rs`). For a requirement on the
-trait of a `#[cgp_fn]`, on an abstract type itself, or at an entry of `#[check_providers]`, an
-endless lookup [keeps rustc's words](../../issues/usability.md#cycles-and-long-lookups).
+trait of a `#[cgp_fn]` or a `#[cgp_module]`, on an associated type, or at an entry of
+`#[check_providers]`, an endless lookup [keeps rustc's
+words](../../issues/usability.md#cycles-and-long-lookups).
 
 **rustc's words also stay in these cases:**
 

@@ -110,7 +110,8 @@ the same line, for such a repeat when all of these hold:
   repeat, and the type that lacks a trait in a help.
 - **The call of the macro:** where the carets stand in the body of a macro of the program, both come
   from one call of it. Two calls can give the same error at one place of the body, and each is a
-  mistake of its own (`tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`).
+  mistake of its own (`tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`). Of
+  nested calls, the outermost one counts, since rustc shows that one alone.
 
 The message alone does not decide, because it can leave the type out. Two `?` on one line, on errors
 that do not convert, share rustc's headline and differ in the label

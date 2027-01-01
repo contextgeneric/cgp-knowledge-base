@@ -258,8 +258,8 @@ decides whether it shows:
   for a function with a bound, or a `where` clause, the tool leaves the overflow out, so the error
   on the name stands alone. The call of a `#[cgp_fn]` counts as well.
 - **At a use of a whole type,** such as `Server<App>` for a struct with a bound, rustc's overflow
-  stays. So does one on a trait with parameters, as `App: CanShow<u8>`, unless the use is a method
-  call or a check. [The tool's
+  stays. So does one on the future of an awaited `async` method, and one on a trait with parameters,
+  as `App: CanShow<u8>`, unless the use is a method call or a check. [The tool's
   issues](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) have the cases.
 - **With a second mistake,** such as a field that a provider further down lacks, the overflow can
   stay too. That mistake shows once the name is right.

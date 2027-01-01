@@ -303,10 +303,14 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
     `Shop<T>`, and `Shop<T>` itself in a generic function
   - **a type with the lifetime `'static`,** as `where View<'static>: CanGreet`
   - **a bound on a plain trait** whose blanket impl leads to the context, as `&App: Show`
-- **An endless lookup below something that is no consumer trait:** the call of a `#[cgp_fn]` that
-  requires a looping component, an overflow on a looping abstract type itself, as
-  `<App as HasErrorType>::Error == _`, and an entry of `#[check_providers]` keep rustc's `E0275`.
-  The tool finds the reason, and has [a
+  - **the future of an `async` method,** which the message names without its trait, as
+    ``whether `impl Future<Output = ()>` is well-formed``. An awaited call beside a misspelled name
+    shows four such errors, on the future and on the types around it.
+- **An endless lookup below something that is no consumer trait:** the call of a `#[cgp_fn]` or of a
+  `#[cgp_module]` function that requires a looping component, and an entry of `#[check_providers]`,
+  keep rustc's `E0275`. So does an associated type of a looping trait, as
+  `<App as HasErrorType>::Error == _`, which at a call stands beside the explained error. The tool
+  finds the reason, and has [a
   headline](../implementation/typed-resolution/endless-lookups.md#the-message-of-an-endless-lookup)
   for a consumer trait alone. No fixture shows it.
 - **An abstract type of the context as its last field:** a struct that ends in
