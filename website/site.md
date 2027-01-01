@@ -110,27 +110,34 @@ The crate's
 holds its conventions and its targets. A missing file means that nobody has been through the page,
 and [AGENTS.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md#code) says
 when a page gets one. The crate takes `cgp` from crates.io at the release the site documents. While
-the next release is prepared, it takes `cgp` from the repository until that release is on crates.io,
-as the [re-pin step](writing-guides/release-announcement.md#publishing) says.
+the next release is prepared, it takes `cgp` and the backend crates from their repositories until
+that release is on crates.io, as the [re-pin
+step](writing-guides/release-announcement.md#publishing) says. A file whose page still describes the
+earlier release is left out by one line with the comment `waits for its page`, which the page's
+revision removes.
 
-Two sets of capture-only programs sit outside the test suite and CI, compiled by the diagnostic
-capture harness with cargo-cgp's pinned nightly:
+One program sits outside the test suite and CI.
+`example-code/diagnostics/reference/shared_missing_name.rs` is the compile-errors page's merged
+failure: three checked components need one missing field, and the output of `cargo cgp check` has to
+show all three check entries and both secondary labels.
 
-- **`example-code/diagnostics/cgp_serde/`:** the cgp-serde debugging guide's failing programs (a
-  missing byte-vector entry, an iterator-reference entry, JSON error wiring, and a fixed-size array
-  key the macro parser rejects), which need cgp-serde's dependencies.
-- **`example-code/diagnostics/reference/shared_missing_name.rs`:** the compile-errors page's merged
-  failure, three checked components needing one missing field; the harness requires all three check
-  entries and both secondary labels.
+Two smaller crates follow every convention of `example-code`, and each runs in a CI job of its own
+in `test-deploy.yaml`:
+
+- **`example-code-nightly/`** compiles the snippets that need an unstable Rust feature, on the
+  nightly its `rust-toolchain.toml` pins, with the same `cgp` as `example-code`, as its
+  [README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-nightly/README.md)
+  says. It holds the incoherent-Rust post's `Name` examples, which need `const_type_name`, and the
+  rejected struct-binding snippet as a compile-fail fixture.
+- **`example-code-v0-8/`** stays on `cgp` 0.8.0, which `cgp-serde` 0.3.0 and Hypershell 0.2.0 use,
+  as its
+  [README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-v0-8/README.md)
+  says. It holds the code of the v0.8.0 release post and of the incoherent-Rust post, and the
+  cgp-serde debugging guide's four failing programs as compile-fail fixtures: a missing byte-vector
+  entry, an iterator-reference entry, JSON error wiring, and a fixed-size array key that the macro
+  parser rejects.
 
 Other Projects examples are checked in their project checkouts.
-
-`example-code-nightly/` compiles the snippets that need an unstable Rust feature, on the nightly its
-`rust-toolchain.toml` pins, and runs in a CI job of its own in `test-deploy.yaml`. It takes the same
-`cgp` release as `example-code` and follows every convention of that crate, as its
-[README](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-nightly/README.md)
-says. So far it holds only the incoherent-Rust post's snippets: the `Name` examples, which need
-`const_type_name`, and the rejected struct-binding snippet as a compile-fail fixture.
 
 ## The newsletter
 

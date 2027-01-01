@@ -119,9 +119,9 @@ context environmental, saying so where it happens; the `Name`, `Clone`, arena, a
 ## Checks
 
 The post's CGP snippets compile in the website's
-[`example-code`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/blog/incoherent_rust_today.rs).
-The sections that use the `Name` component need nightly's `const_type_name`, as the post says, and
-compile in
+[`example-code-v0-8`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-v0-8/tests/blog/incoherent_rust_today.rs),
+on `cgp` 0.8.0, which `cgp-serde` and Hypershell use. The sections that use the `Name` component
+need nightly's `const_type_name`, as the post says, and compile in
 [`example-code-nightly`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-nightly/tests/blog/incoherent_rust_today.rs),
 with the rejected struct-binding snippet as a fixture.
 

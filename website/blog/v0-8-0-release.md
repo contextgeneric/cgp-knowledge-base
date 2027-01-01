@@ -52,6 +52,6 @@ requested revision keeps these:
 - **The slug.**
 
 **The code is compiled** in the website's
-[`v0_8_0_release.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/blog/v0_8_0_release.rs),
+[`v0_8_0_release.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code-v0-8/tests/blog/v0_8_0_release.rs),
 which supplies the types and bodies that the page leaves out. The missing-height program is a
 fixture under `tests/compile_fail/blog/`, and both quoted diagnostics come from it.

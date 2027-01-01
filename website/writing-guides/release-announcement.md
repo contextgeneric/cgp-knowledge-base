@@ -122,8 +122,8 @@ Publication has mechanical steps; check each explicitly:
 Two items belong to the release rather than the post:
 
 - **Re-pin the `cgp` version wherever the site names it**: every tutorial's `Cargo.toml` snippet,
-  and the `example-code` crate, which takes `cgp` from the repository's `main` until the release is
-  on crates.io. A pin to a version crates.io lacks is right on the branch and broken the moment a
+  and the `example-code` crate, which takes `cgp` from its repository until the release is on
+  crates.io. A pin to a version crates.io lacks is right on the branch and broken the moment a
   reader copies it, so the pin and the release ship together.
 - **Confirm the sitemap and submit it, and send the changed pages to IndexNow** with the website's
   `scripts/indexnow/submit.py`, per [seo.md](../seo.md#at-each-release), the search tasks that
