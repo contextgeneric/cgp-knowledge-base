@@ -135,7 +135,15 @@ carries, for its `help`, the statement that the context's wiring lacks. The deci
 `missing_route` reads the keys of the context's entries and the path that the component registers
 in `DefaultNamespace`. From these, `routing_hint` chooses the join
 (`tests/ui/hidden/unsatisfied-dependency/log_paths_without_default_namespace.rs`) or the `open`
-statement. It leaves out a statement that these facts show to conflict with the wiring:
+statement. An entry counts for `open` when its path starts with the component's key. The two are
+compared as types, because the compiler prints a key with its path after a glob import from another
+crate (`tests/ui/checks/check-trait-failure/missing-wiring/entries_without_open_by_glob.rs`). So an
+entry of another component of the same name does not count. Two kinds of entry that `open` would
+lead to do not count either: one for every argument of the key, as
+`@<Tag> KeyedComponent<Tag>.Text`, and one whose key has an argument with a lifetime, since the
+failed lookup has it erased.
+
+`routing_hint` leaves out a statement that these facts show to conflict with the wiring:
 
 - **Beside an entry for every key,** both are left out. The join of another namespace is such an
   entry, and a context can join only one
@@ -150,8 +158,10 @@ statement. It leaves out a statement that these facts show to conflict with the 
 The facts do not cover the default providers of `DefaultNamespace`, so [one join that
 conflicts](../../issues/usability.md#wired-providers) is still offered.
 
-The `help` that adds the statement comes before the wiring one, and stays only when every route
-names the same statement:
+The `help` that adds the statement takes the place of the one on the key, be it an entry or a `type`
+statement. Both statements redirect the key, so following both `help`s would give an `E0119`. The
+`help` stays only when every route names the same statement, and the one on the key comes back
+otherwise:
 
 - **The join:** `` add `namespace DefaultNamespace;` to the wiring of `App` ``.
 - **The `open` statement:**

@@ -133,10 +133,10 @@ A component that one of `cgp`'s adapters or filters serves reads as missing wiri
 wire it and none that names a provider. `RaiseErrorWithoutContext` and `WrapErrorWithoutContext`
 serve the error components with a context through the context's own raisers and wrappers, and so
 does each raiser and wrapper of `cgp::extra::error` and of an error backend. `LogWithoutContext`
-serves a logger with a context, and `EnableLog` or `IgnoreLog` serves a level's filter. Entries
-that the context wires where no lookup reaches them get a help first that adds the missing
-statement, `namespace DefaultNamespace;` or the component's `open` statement. The tool leaves this
-help out when it sees that the statement would conflict with the wiring.
+serves a logger with a context, and `EnableLog` or `IgnoreLog` serves a level's filter. Where the
+context wires entries that no lookup reaches, the help adds the missing statement instead,
+`namespace DefaultNamespace;` or the component's `open` statement. The tool leaves this help out
+when it sees that the statement would conflict with the wiring.
 
 These calls stay as rustc wrote them:
 

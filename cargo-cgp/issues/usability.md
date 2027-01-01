@@ -141,6 +141,12 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   `#[default_impl(GreeterComponent in DefaultNamespace)]` gives the component a provider there
   instead, and a context that wires `GreeterComponent` by its key then conflicts. No fixture shows
   it.
+- **Two missing components whose `help`s conflict:** each `help` is right for its own component, and
+  the tool does not compare them. One component needs `namespace DefaultNamespace;`, and another one
+  registers a path there as well, as the error type does. The `help` for the second one names its
+  plain key, as `type Error = ..;`, or the statement `open ErrorRaiserComponent;`. Either one beside
+  the join gives an `E0119`. With the join, the second component takes an entry by its path, as
+  `type @cgp.core.error.error_type_provider::Error = ..;`. No fixture shows it.
 - **An entry for one type at two places of a generic context:** the tool counts an entry of
   `<T> Pair<T, T>` as one of `Pair<u8, u16>`, since it compares each argument alone. The `help` for
   the second can then name a near miss that its wiring does not have
