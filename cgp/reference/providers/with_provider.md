@@ -83,7 +83,8 @@ alias reads:
 
 - **`WithType<T>`** ignores the tag and supplies `T`, as [`UseType`](use_type.md) does.
 - **`WithDelegatedType<Table>`** looks the component's marker up in `Table`, through
-  [`UseDelegatedType`](use_delegated_type.md).
+  [`UseDelegatedType`](use_delegated_type.md). The values of `Table` are the types themselves. A
+  `type` statement in it makes the abstract type the provider `UseType<T>`, and not `T`.
 - **`WithField<Tag>`** reads the context's `Tag` field and ignores the marker.
   [`UseField`](use_field.md) is also a `TypeProvider`, so wired to a type component it sets the
   abstract type to that field's type.

@@ -14,7 +14,9 @@ do not invent a one-off marker each time.
 Unlike [`UseContext`](use_context.md), [`UseFields`](use_fields.md), or [`UseField`](use_field.md),
 `UseDefault` gets no generated impls. The author writes each impl, usually as an empty
 [`#[cgp_impl]`](../macros/cgp_impl.md) block, which is the explicit opt-in: `UseDefault` serves
-exactly the components it has an impl for.
+exactly the components it has an impl for. The impl has to be in the crate of the component. In
+another crate it fails with `E0210`, since neither the provider trait nor `UseDefault` is local
+there, so declare a provider struct of your own.
 
 ## Definition
 

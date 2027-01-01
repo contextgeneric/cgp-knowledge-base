@@ -8,7 +8,8 @@ the attribute, with the `open` statement of
 [`delegate_components!`](../macros/delegate_components.md). It needs no second table, and a key
 can name each parameter. Use `open` in new code, as
 [dispatching per type](../../guides/dispatching-per-type.md) describes. The attribute stays for
-existing code, and is expected to be deprecated.
+existing code, and is expected to be deprecated. Removing it from a published component breaks each
+user who wires a `UseDelegate` table for it.
 
 ## Purpose
 

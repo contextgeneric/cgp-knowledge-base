@@ -40,12 +40,12 @@ when a page is added or split.
 | `type-level/` | 14 |
 
 - **The sidebar's order** is the order of the table.
-- **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `runtime-choice/`,
-  `enum-dispatch/`, `error-handling/`, `logging/`, and `extensible-data/builder-functions/` have
-  the form of the guide,** and are the examples for the other groups. The code of a group page is in
-  `tests/reference/`, in a file with the name of the group, such as `runtime_choice.rs`. That of
-  `components/` is in `components_and_providers.rs`, because the addresses of an earlier order have
-  a directory `components/` there.
+- **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
+  `runtime-choice/`, `enum-dispatch/`, `error-handling/`, `logging/`, and
+  `extensible-data/builder-functions/` have the form of the guide,** and are the examples for the
+  other groups. The code of a group page is in `tests/reference/`, in a file with the name of the
+  group, such as `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`,
+  because the addresses of an earlier order have a directory `components/` there.
 - **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
   `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
   one has a fixture `cgp_component_errors_*` that fails when the macro starts to accept it.
@@ -60,6 +60,12 @@ when a page is added or split.
   several contexts share under a prefix, and the error of a type that misses its bound. Tables use
   the `type` statement, and name the key through its module, as
   `type scalar_type_provider::Scalar = f64;`, since the trait stands beside the table.
+- **`Planner`, `Estimator`, and `Exporter` are the contexts of `wiring/`.** The first has its own
+  table, and the other two share `PlanComponents`. The group page owns the way a lookup ends and the
+  shared table, and the page of `delegate_components!` owns each form. That page lists the refused
+  forms with their messages, and each one has a fixture `delegate_components_errors_*`.
+- **The pages of `UseDelegate` and `#[derive_delegate]` are for existing code.** The first shows how
+  to replace a nested table with `open`, and the second the keys and the wrappers.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
   the providers show only the wiring and the changed output. `serve` does the same in `logging/`,
   where the test function `printed` reads the lines of `tracing` from a run.
