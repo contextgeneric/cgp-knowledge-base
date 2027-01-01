@@ -194,7 +194,7 @@ unknown name gets.
 | `E0369` | `==` on the result of an extraction, whose type names `__PartialShape<…>` | `^error.*__Partial` | [Extensible data](data/extensible-data.md) |
 | `E0392` | a parameter in `#[generics(...)]` "is never used" | – | [Module type parameter mismatch](lowering/module-type-parameters.md) |
 | `E0405`, `E0422` | a trait in an attribute of a `#[cgp_module]`, or an opened type, is not in scope | – | [Out-of-scope generated name](lowering/out-of-scope-generated-name.md) |
-| `E0423`, `E0532` | ``found type alias `Fee` ``, on a tuple struct of a module | `found type alias` | [Module type use](lowering/module-type-uses.md) |
+| `E0423`, `E0532` | ``a type alias named `Fee` exists in another namespace``, on a tuple struct of a module | `type alias named` | [Module type use](lowering/module-type-uses.md) |
 | `E0425` | a bare `Error` or another abstract type | ``type `Error` `` for that type | [Undeclared dependency](lowering/undeclared-dependency.md) |
 | `E0425` | the `…Component` of a consumer trait, or of a trait that is no component, beside an `E0107` or an `E0119` | – | [Wrong component half](lowering/wrong-component-half.md) |
 | `E0425` | a key, a provider, or a type of a wiring entry, the context of a table, or the `…Component` of a provider trait | – | [Unresolved wiring name](wiring/unresolved-wiring-name.md) |

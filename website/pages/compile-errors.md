@@ -1,7 +1,8 @@
 # The compile-errors page
 
-The compile-errors page consolidates the internal error catalog into one public page, organized by
-whether the compiler hides or surfaces a mistake's cause.
+The compile-errors page explains each kind of error that the compiler reports after the macros have
+run. It is the public form of the internal error catalog, for a reader with an error in front of
+them.
 
 - **URL:** <https://contextgeneric.dev/docs/reference/errors>
 - **Source:** [docs/reference/errors.md](https://github.com/contextgeneric/contextgeneric.dev/blob/main/docs/reference/errors.md)
@@ -11,17 +12,22 @@ whether the compiler hides or surfaces a mistake's cause.
 ## The page's job
 
 The page turns the class documents under [cgp/errors/](../../cgp/errors/README.md) into one page,
-because one public page per class would be a category no reader scans. It has these parts:
+because one public page per class would be a category no reader scans. It owns the question of how
+to trace an error. It has these parts:
 
 - **A lookup table** keyed on what a reader has in front of them: a `rustc` code and a message
-  shape.
-- **The catalog's hidden-versus-surfaced axis,** stated once near the top, under "Checked and hidden
-  errors". It organizes the page.
-- **One section per class:** the program, what the compiler reports, and what `cargo cgp check`
-  makes of it.
-- ***The `[CGP-Exxx]` codes*,** near the end: what a code in a headline and one in the root-cause
-  tree mark. The per-code entries are on [`cargo-cgp`'s error-codes page](tooling.md), because the
-  internal catalog that defines them cannot be linked.
+  shape, as stable Rust prints it. It is the short form of [the classes by
+  code](../../cgp/errors/README.md#the-classes-by-code).
+- **The difference between a checked and a hidden error,** stated once near the top.
+- **One section per class,** or one part of a section for a class whose mistakes other classes
+  share. It has the mistake in code or in words, the message of `cargo cgp check`, the sign in the
+  output of plain `cargo check`, and the fix.
+- ***The `[CGP-Exxx]` codes*,** at the end: what a code in a headline and one in the tree mark. The
+  entry for each code is on [`cargo-cgp`'s error-codes page](tooling.md), because the internal
+  catalog that defines them cannot be linked.
+
+A detail that concerns one construct is on that construct's page, under *Errors*. The construct
+pages link the sections here that concern several constructs.
 
 ## What to keep
 
@@ -33,22 +39,19 @@ because one public page per class would be a category no reader scans. It has th
   half](../../cgp/errors/lowering/wrong-component-half.md) classes.
 - **The page's wiring block compiles without a check,** as the page says in bold, because leaving
   the check out moves the error.
+- **The headings keep their anchors.** The pages of `cargo-cgp` and several reference and concept
+  pages link them.
 
 ## Checks
 
-- **Rerun the program to change a quote,** and never edit quoted output.
-- **Compile the page's program.** It is in
-  [`tests/reference/errors.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/reference/errors.rs),
-  whose live module omits the `check_components!` that the crate adds elsewhere. Two fixtures under
-  `tests/compile_fail/reference/`, `errors_the_fix_1.rs` and `errors_the_fix_2.rs`, pin the checked
-  failure and the hidden one. The merged failure is the [capture-only
-  program](../site.md#the-example-code-crate) `shared_missing_name.rs`.
+- **Rerun the program to change a quote,** and never edit quoted output. A shortened quote leaves
+  out whole lines, and the page says so near its top.
+- **Compile the page's programs.** Each quoted message has a complete program among the fixtures
+  `errors_*.rs` under `tests/compile_fail/reference/` of the [`example-code`
+  crate](../site.md#the-example-code-crate). To take its message again, run `cargo cgp check` on the
+  fixture as the `src/main.rs` of a package. The quoted line numbers are those of the fixture.
+  [`tests/reference/errors.rs`](https://github.com/contextgeneric/contextgeneric.dev/blob/main/example-code/tests/reference/errors.rs)
+  lists the fixtures by section, and holds the program that compiles. The merged failure is the
+  [capture-only program](../site.md#the-example-code-crate) `shared_missing_name.rs`.
 - **Change the page and [`cargo-cgp`'s pages](tooling.md) with the catalog,** when a class or a code
   is added.
-
-## What is owed
-
-- Three classes are missing: a module type's [parameter
-  mismatch](../../cgp/errors/lowering/module-type-parameters.md) and its
-  [use](../../cgp/errors/lowering/module-type-uses.md), and a [dyn-incompatible generated
-  trait](../../cgp/errors/lowering/dyn-incompatible-trait.md).

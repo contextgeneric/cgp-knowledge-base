@@ -8,7 +8,7 @@ type against each other. For the second, they ask for a parameter `Context` that
 | --- | --- | --- |
 | `E0308`, an associated type of the module's trait against an item of its `…_types` module | `[CGP-E073]` | [a type that is not open](#a-type-that-is-not-open) |
 | `E0609`, `E0599`, or `E0277` on such an associated type | – | [a type that is not open](#a-type-that-is-not-open) |
-| `E0423` or `E0532`, "found type alias", on a tuple struct | – | [either one](#a-tuple-struct) |
+| `E0423` or `E0532`, "a type alias named … exists", on a tuple struct | – | [either one](#a-tuple-struct) |
 | `E0284`, "cannot infer type for type parameter `Context` declared on the type alias" | `[CGP-E074]` | [a type without its context](#a-type-without-its-context) |
 | `E0107`, "missing generics for type alias" | – | [a type without its context](#a-type-without-its-context) |
 
@@ -120,10 +120,11 @@ lists the places that `#[cgp_module]` does not reach.
 ## A tuple struct
 
 Rust cannot call or match a tuple struct through an alias, so `Fee(quantity)` gives an `E0423`,
-"expected function, tuple struct or tuple variant, found type alias `Fee`", and an `E0532` as a
-pattern. For the call, rustc's `help:` imports the struct from the inner module, as
-`use crate::amount_types_types::Fee;`. That import takes the place of the alias, and `Fee<App>` in
-a signature then means another type, which fails with an `E0308`.
+"cannot find function, tuple struct or tuple variant `Fee` in this scope", and an `E0532` as a
+pattern. A note says that a type alias named `Fee` exists in another namespace. For the call,
+rustc's `help:` imports the struct from the inner module, as `use crate::amount_types_types::Fee;`.
+That import takes the place of the alias, and `Fee<App>` in a signature then means another type,
+which fails with an `E0308`.
 
 **In a definition, open the type,** and `#[use_type]` rewrites both. **In plain code, name the
 struct by its path,** as `amount_types_types::Fee(quantity)`, or write
