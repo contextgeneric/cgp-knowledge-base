@@ -145,12 +145,10 @@ moves.
 
 ## What is owed
 
-- **The pages have the form of v0.8.0,** apart from those in `components/`, `functions/`,
-  `dependencies/`, `fields/`, `abstract-types/`, `runtime-choice/`, `enum-dispatch/`,
-  `error-handling/`, `logging/`, and `extensible-data/builder-functions/`. Each explains its
-  construct in six sections, often with a long overview before the code, and repeats what its
-  neighbours say. The guide asks for 15 [group
-  pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
+- **The pages have the form of v0.8.0,** apart from those in the directories that [have the form of
+  the guide](#the-directories). Each of the others explains its construct in six sections, often
+  with a long overview before the code, and repeats what its neighbours say. The guide asks for 15
+  [group pages](../writing-guides/reference.md#the-group-page) and about 210 short [construct
   pages](../writing-guides/reference.md#the-construct-page). Each other group has only a first page
   that lists its constructs, apart from `handlers/monads/`, which has the earlier overview of the
   monad providers. The earlier overviews are in the website's history, below `docs/reference/` at
