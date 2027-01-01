@@ -219,6 +219,17 @@ decision guide that uses tables.
 - ***Presets and per-type dispatch*** shows a shorter path key overlapping a longer one with
   `E0119`.
 
+### Modular logging
+
+- **The page opens with one application,** `Server`, which logs to `tracing`. `Cli` with the `log`
+  crate comes after it, because the choice of the library is the page's subject. Both wire `anyhow`,
+  so that they differ in one entry.
+- **The quoted lines come from a program called `ports`,** and the test of the page compares them.
+  Those of the `log` crate come from `env_logger`.
+- **It says what a filter saves:** after a refusal, neither the fields nor the message is computed.
+- **The [group page](https://contextgeneric.dev/docs/reference/logging) owns what to wire for each
+  purpose.** This page says why the level is a type, and why the filter and the logger are separate.
+
 ### Monadic handlers
 
 - **The direct-composition mismatch is limited to `Computer`.** The fallible interfaces already
@@ -236,6 +247,19 @@ decision guide that uses tables.
 - **The signature lacks a guarantee.** CGP does not remove an auto-trait implementation.
 - **The response bound is repeated at each generic use site.**
 - **`Send` is distinct from an executor's other requirements,** on the task's lifetime and output.
+
+### Choosing a provider at runtime
+
+- **Two arrangements in order:** a context for each channel, and then one context with the notifier
+  in a field. The page calls the first a good design for programs with a fixed channel.
+- **`AsDyn` and `UseDyn` are the two halves of one step,** and the provider behind them resolves its
+  dependencies at compile time. That is the difference from a field of the type `Box<dyn Notify>`.
+- **The two checks verify different things:** the field, and the providers that the configuration
+  can choose. A compile-fail fixture holds the quoted message.
+- **The limits stay:** the program contains every provider that it can choose, and the context has
+  the settings of all of them.
+- **The [group page](https://contextgeneric.dev/docs/reference/runtime-choice) owns when to use the
+  constructs.** This page says why a provider needs a value form.
 
 ### Dispatching
 
@@ -302,16 +326,12 @@ decision guide that uses tables.
 
 ## What is owed
 
-- The sidebar is a flat list, in the order of v0.8.0, and the pages are not in the directories of
-  their groups.
-- Four pages do not exist yet: *Choosing a provider at runtime*, from
-  [runtime-choice.md](../../cgp/concepts/runtime-choice.md), *Modular logging*, from
-  [modular-logging.md](../../cgp/concepts/modular-logging.md), *CGP modules*, from
+- Two pages do not exist yet: *CGP modules*, from
   [cgp-modules.md](../../cgp/concepts/cgp-modules.md), and *Application builders*, from
   [application-builders.md](../../cgp/concepts/application-builders.md).
-- 18 of the 19 pages open on the tag line in place of their own subject, which [the
-  guide](../writing-guides/explanation.md#the-page-shape) rules out. Every page has a cost section,
-  and many state CGP's general costs again.
+- 18 of the 19 pages from v0.8.0 open on the tag line in place of their own subject, which [the
+  guide](../writing-guides/explanation.md#the-page-shape) rules out. Each of the 19 has a cost
+  section, and many state CGP's general costs again.
 - *Bypassing coherence* opens its cost section on wiring that must be read and maintained, which is
   a cost of CGP in general.
 - *Consumer and provider traits* says that every wired call is static, without the exception for a
