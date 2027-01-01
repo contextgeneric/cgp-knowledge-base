@@ -176,8 +176,10 @@ a component to import, keeps its own report, and the overflow is dropped all the
 (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`).
 
 **The pass records only the component of the key itself.** It does not record a component whose
-provider requires that one. The overflow on such a component therefore stays, and the walk reports
-[a false cycle](../../issues/usability.md#cycles-and-long-lookups).
+provider requires that one, so the overflow on such a component stays. The walk then cannot read the
+entry of the called component either, since the unresolved key answers the same lookup. It follows
+an open provider, and reports [a false
+cycle](../../issues/usability.md#cycles-and-long-lookups).
 
 **A name is found only where it is the whole key or value, or a type in an `@`-path.** The
 overflow after `parts::GreetHallo` or `GreetTwice<GreetHallo>` therefore stays

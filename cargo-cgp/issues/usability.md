@@ -294,17 +294,21 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   and the type of the field depend on each other. [The guide on abstract types in
   fields](../../cgp/guides/abstract-types-in-fields.md) has the rule and the ways around. No fixture
   shows it.
-- **A false cycle beside a key that does not resolve:** a call of a component gets a false
-  `[CGP-E020]` when its provider requires the component of that key. An example is a context with
+- **A false cycle beside a key that does not resolve:** a call or a check gets a false
+  `[CGP-E020]` beside the right error on the name. It says that the wiring leads back to itself, and
+  its `help` asks for another provider, although the present one is right. The unresolved key can
+  stand for any key, so the compiler finds two entries for the component that is called and chooses
+  neither. The walk follows the open provider until it meets it again. An example is a context with
   `type Error = String;`, without the import of the short name, and a provider that uses the error
-  type. The name gets its `[CGP-E041]`. The false error says that the wiring leads back to itself,
-  and its `help` asks for another provider, although the present one is right. A key that is not
-  imported and a misspelled one both show it, in a `type` statement and in an entry with `:`. The
-  tool [drops the overflow](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open) of
-  the component that the key means, but not that of a component that requires it. With a check in
-  place of the call, only the error on the name appears. A provider that requires `CanShow<u8>` and
-  `CanShow<u16>`, in a table without an entry for `u16`, shows the same beside an undeclared key.
-  The false error goes once the name resolves. No fixture shows it.
+  type. A key that is not imported, a misspelled one, and a misspelled `use` of one all show it. So
+  does a provider that requires `CanShow<u8>` and `CanShow<u16>` beside `@ShowerComponent.Missing`,
+  in a table without an entry for `u16`, also at a check. A call of a component that does not need
+  the missing entry compiles apart from the name. The false error goes once the name resolves. No
+  fixture shows it.
+- **A real cycle beside a key that does not resolve:** it gets the same words as the false one, so
+  its `help` does not name the provider that closes it
+  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). A lookup that
+  grows gets a `[CGP-E020]` there in place of its `[CGP-E021]`. No fixture shows the second one.
 
 ## Wiring conflicts
 

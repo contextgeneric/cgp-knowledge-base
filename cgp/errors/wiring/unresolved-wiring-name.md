@@ -17,7 +17,7 @@ suggestions of rustc often do not fit wiring.
 | `E0107` or `E0726` at the trait in a provider's header, or `E0277` on `UnitArea: IsProviderFor<AreaKey, __Context__>` | [a provider header with another key](#a-provider-header-with-another-key) |
 
 **Fix the name before you read another error of the same context.** An unresolved key or provider
-can give [an overflow or a false cycle](#errors-that-follow) at a call.
+can give [an overflow or a false cycle](#errors-that-follow) at a call or a check.
 
 ## A key that is not in scope
 
@@ -254,10 +254,11 @@ Under the nightly of `cargo-cgp`, an unresolved name can also make a call or a c
 - **The component of the entry itself:** the tool drops the overflow. It keeps one that can be a
   cycle of its own, where another entry or a joined namespace can wire the component. It also keeps
   one after a name [that it does not read](#names-that-keep-the-error-of-rustc).
-- **A component whose provider requires that one:** the tool prints a false `[CGP-E020]` at a call.
-  It says that the wiring leads back to itself, and asks for another provider. An example is a
-  missing import for `type Error = String;`, which gives it at each call of a component that uses
-  the error type. After a provider that is not declared, the plain `E0275` stays. [The tool's
+- **A component whose provider requires that one:** the tool prints a false `[CGP-E020]` at a call,
+  and sometimes at a check. It says that the wiring leads back to itself, and asks for another
+  provider. An example is a missing import for `type Error = String;`, which gives it at each call
+  of a component that uses the error type. After a provider that is not declared, the plain `E0275`
+  stays. [The tool's
   issues](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) have the case.
 
 ## Names that keep the error of rustc
