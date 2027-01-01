@@ -93,17 +93,18 @@ project, and a *Projects page* is under `docs/projects/`.
 
 The sidebar groups the 23 concept pages by what a reader wants to understand:
 
-| Group | Pages |
+| Group and directory | Pages |
 | --- | --- |
-| Core ideas | *Bypassing coherence*, *Consumer and provider traits*, *Impl-side dependencies*, *Implicit arguments*, *Abstract types*, *Checking your wiring* |
-| Choosing implementations | *Modularity Hierarchy*, *Higher-order providers*, *Choosing a provider at runtime*, *Dispatching on enum variants* |
-| Sharing wiring | *Aggregate providers*, *Namespaces*, *Type-level tables* |
-| Application code | *Modular error handling*, *Modular logging*, *CGP modules*, *Application builders*, *Recovering `Send` bounds* |
-| Generic data and computation | *Extensible records*, *Extensible variants*, *Handlers*, *Monadic handlers*, *Type-level DSLs* |
+| Core ideas, `core-ideas/` | *Bypassing coherence*, *Consumer and provider traits*, *Impl-side dependencies*, *Implicit arguments*, *Abstract types*, *Checking your wiring* |
+| Choosing implementations, `choosing-implementations/` | *Modularity Hierarchy*, *Higher-order providers*, *Choosing a provider at runtime*, *Dispatching on enum variants* |
+| Sharing wiring, `sharing-wiring/` | *Aggregate providers*, *Namespaces*, *Type-level tables* |
+| Application code, `application-code/` | *Modular error handling*, *Modular logging*, *CGP modules*, *Application builders*, *Recovering `Send` bounds* |
+| Generic data and computation, `generic-data/` | *Extensible records*, *Extensible variants*, *Handlers*, *Monadic handlers*, *Type-level DSLs* |
 
 The reference has [groups of its own](writing-guides/reference.md#the-groups). In both sections,
 each group is a directory, and a page that moves into one [keeps its
-address](site.md#addresses-and-redirects).
+address](site.md#addresses-and-redirects). A group of the concepts has no page of its own, because
+the index of the section introduces all five.
 
 ## Navigation and sidebar order
 

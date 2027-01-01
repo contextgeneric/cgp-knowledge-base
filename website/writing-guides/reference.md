@@ -111,12 +111,13 @@ The directory for errors is not called `errors/`, because the compile-errors pag
 `reference/errors`. Every construct page has exactly one group.
 
 **Two groups have subgroups,** since their constructs are too many for one table. Each subgroup is a
-directory in the group's, with a page in the form of a group page:
+directory in the group's, with a page in the form of a group page. The table gives each one's name
+and directory:
 
 | Group | Subgroups |
 | --- | --- |
-| Handlers | Components and macros; combinators; dispatch combinators; monads |
-| Extensible data | Derives and shapes; builder functions; builder traits; optional fields; extraction; casts; maps over fields |
+| Handlers | Components and macros, `components/`; combinators, `combinators/`; dispatch combinators, `dispatch/`; monads, `monads/` |
+| Extensible data | Derives and shapes, `shapes/`; builder functions, `builder-functions/`; builder traits, `builder-traits/`; optional fields, `optional-fields/`; extraction, `extraction/`; casts, `casts/`; maps over fields, `maps/` |
 
 The page of such a group still names and links every construct, in one row for each subgroup, and
 the page of the subgroup has the line on each. *Extensible data* says that most readers need only

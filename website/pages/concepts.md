@@ -6,7 +6,9 @@ CGP work this way* rather than *how do I write it*.
 - **URL:** <https://contextgeneric.dev/docs/concepts/>
 - **Source:** [docs/concepts/](https://github.com/contextgeneric/contextgeneric.dev/tree/main/docs/concepts)
 - **Written from:** [cgp/concepts/](../../cgp/concepts/README.md), one page per document under the
-  same file name, which stays the source of truth
+  same file name, which stays the source of truth. The pages stand in the directories of [their
+  groups](../information-architecture.md#the-groups-of-the-concepts), and a `slug` keeps each
+  address directly below `/docs/concepts/`
 - **Status:** Current
 - **How it was made:** written by an agent, level one of the four in
   [ai-disclosure.md](../../communication-strategy/ai-disclosure.md)
