@@ -112,8 +112,10 @@ delegate_components! {
 DEBUG. The decision belongs to one context, while the Cargo features of `log` and `tracing` that
 remove a level act on a whole build.
 
-`log_any_level!` takes a level that is a value, such as one read from a file. The wiring cannot tell
-these calls apart by their level, so the backend filters them while the program runs.
+`log_any_level!` takes a level that is a value, such as one read from a file, and its level type is
+`AnyLogLevel`. A context whose functions use it wires that type beside the five, which `QuietServer`
+leaves out. The wiring cannot tell these calls apart by their level, so the backend filters them
+while the program runs.
 
 ## The filter and the logger
 
@@ -223,9 +225,9 @@ them.
 - **It covers events, and not spans.** The components record a message with its fields. An
   application that uses `tracing` can open a span itself around a call, and the events inside belong
   to that span.
-- **The level types are a fixed set.** The backends map the five levels and `AnyLogLevel` to those
-  of their library. A level type outside these reaches only a backend that maps it, and none of the
-  macros names it.
+- **The macros name six levels,** the five level types and `AnyLogLevel`. A program can map a level
+  type of its own to one backend, by implementing that backend's level trait, such as
+  `AsTracingLevel`. Code then logs at it by calling the components, and not through a macro.
 - **A level that is off keeps its bound.** A function that logs at DEBUG asks for a logger at that
   level, also in a context whose filter drops every DEBUG call. Wire the logger for every level, and
   only the filter for each.

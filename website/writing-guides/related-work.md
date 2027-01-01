@@ -70,8 +70,8 @@ the one page that compares several systems, adjusts them as [its entry in the
 record](../pages/comparisons.md#traits-without-coherence) specifies.
 
 - **Orientation**, two or three sentences: CGP in one sentence, naming Context-Generic Programming
-  in full beside a short form of the tag line and linking the Introduction, related to the compared
-  idea where it meets it, per the [naming
+  in full and linking the Introduction, with a short form of the tag line only where the compared
+  idea is the choice of an implementation, per the [naming
   rule](../../communication-strategy/messaging.md#the-naming-rule); who the page is for, what it
   covers, and how far it goes, because the pages are long.
 - **In your terms**, a short table mapping the reader's interface, implementation, resolution step,

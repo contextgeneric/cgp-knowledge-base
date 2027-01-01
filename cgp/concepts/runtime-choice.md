@@ -212,11 +212,11 @@ The program does not compile without the second condition either, since
 
 ## Choosing between the two
 
-Name the provider in the wiring when each program has one, which a test build with a context of its
-own still is. Use `#[derive_dyn]` when the same program has to run with either. The attribute adds
-to a component and changes none of its providers, so a component can start with the first form and
-take the second later. One context can also fix a component to a provider while another wires it to
-`UseDyn`.
+Name the provider in the wiring when each program has one provider. A test with a context of its own
+is such a program. Use `#[derive_dyn]` when the same program has to run with either. The attribute
+adds to a component and changes none of its providers, so a component can start with the first form
+and take the second later. One context can also fix a component to a provider while another wires it
+to `UseDyn`.
 
 A choice by a value's type is another question, which the [`open`
 statement](../reference/macros/delegate_components.md) answers at compile time. A choice by an

@@ -201,9 +201,9 @@ The two forms differ in these points:
 | A part is | a function, which a program can also call directly | a provider, which a context names in its wiring |
 | Another part is chosen by | another step in the chain | another entry in the list |
 
-Use builder functions when a part needs the result of another, as most applications do that start
-from a configuration. Use the combinator when the parts are independent, and each application picks
-them by wiring.
+Use builder functions when a part needs the result of another, such as a database that is opened
+from the configuration. Use the combinator when the parts are independent, and each application
+picks them by wiring.
 
 ## The limits of a builder
 
