@@ -77,6 +77,11 @@ is therefore `UpdateField<Tag, IsPresent, Mapper = IsNothing>`, and `TakeField` 
 `UpdateField<Tag, IsNothing, Mapper = IsPresent>`. A bound with the wrong marker for `Mapper`
 never holds.
 
+**A bound fixes the tag and the state.** In a function with
+`Partial: BuildField<Symbol!("name"), Value = String>`, a bare `PhantomData` is enough as the
+argument. With a bound on `UpdateField`, its method call compiles too, which rustc otherwise cannot
+resolve.
+
 ## Calls that are rejected
 
 Each wrong call fails to compile.

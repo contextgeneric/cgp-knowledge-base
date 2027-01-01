@@ -42,11 +42,13 @@ when a page is added or split.
 - **The sidebar's order** is the order of the table.
 - **`components/`, `functions/`, `dependencies/`, `fields/`, `abstract-types/`, `wiring/`,
   `checking/`, `runtime-choice/`, `enum-dispatch/`, `namespaces/`, `error-handling/`, `logging/`,
-  `extensible-data/shapes/`, `extensible-data/builder-functions/`, and `type-level/` have the form
-  of the guide,** and so has the page of `extensible-data/` itself. They are the examples for the
-  other groups. The code of a group page is in `tests/reference/`, in a file with the name of the
-  group, such as `runtime_choice.rs`. That of `components/` is in `components_and_providers.rs`,
-  because the addresses of an earlier order have a directory `components/` there.
+  `extensible-data/shapes/`, `extensible-data/builder-functions/`,
+  `extensible-data/builder-traits/`, `extensible-data/optional-fields/`, and `type-level/` have
+  the form of the guide,** and so has the page of `extensible-data/` itself. They are the examples
+  for the other groups. The code of a group page is in `tests/reference/`, in a file with the name
+  of the group, such as `runtime_choice.rs`. That of `components/` is in
+  `components_and_providers.rs`, because the addresses of an earlier order have a directory
+  `components/` there.
 - **`Window` and `Plate` are the contexts of `components/`,** with the providers `RectangleArea` and
   `CircleArea`. The page of `#[cgp_component]` lists the forms of a trait that do not work, and each
   one has a fixture `cgp_component_errors_*` that fails when the macro starts to accept it.
@@ -84,6 +86,12 @@ when a page is added or split.
   variants, the types that the derives refuse, and the wiring of an unfinished struct, which
   `builder-functions/` links. The page of `#[derive(HasFields)]` owns the shape of each struct and
   variant.
+- **`stamp` is the example of `extensible-data/builder-traits/`,** which sets one field of any
+  unfinished struct, and `parse_login` that of `extensible-data/optional-fields/`. The first page
+  owns the states of a field and the choice between the traits, and the second the difference
+  between the two kinds of builder. The page of `UpdateField` has the table of the three states.
+  The page of `FinalizeBuild` has the choice between the three ends of a build, and that of
+  `FinalizeOptional` the type `MissingField`.
 - **The pages of `UseDelegate` and `#[derive_delegate]` are for existing code.** The first shows how
   to replace a nested table with `open`, and the second the keys and the wrappers.
 - **`parse_port` is the example of `error-handling/`.** The group page defines it, and the pages of
