@@ -29,11 +29,11 @@ projected `Delegate` is bounded. The resolver does not use this map, since it re
 
 These points are easy to break:
 
-- **Entries are keyed by the marker's full path,** because rustc prints a marker bare when its
-  name is unique and qualified when two share it. When the keys a printed name matches stand for
+- **Entries are keyed by the marker's full path,** because rustc prints a marker bare when its name
+  is unique and qualified when two share it. When the keys a printed name matches stand for
   different traits, the lookup declines, so a note never names the other component's trait. rustc
   also prints a marker bare that shares its name with one of CGP's own, such as `RunnerComponent`,
-  and [the message then stays](../../issues/usability.md#cycles-and-long-lookups).
+  and [the message then stays](../../issues/usability.md#checks).
 - **A trait is named with its module where another item has its name,** as [the resolver names
   it](../typed-resolution/output.md#the-names-in-a-message)
   (`tests/ui/checks/check-trait-failure/generic/same_named_component_generic_provider_check.rs`).

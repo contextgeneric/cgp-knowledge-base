@@ -254,13 +254,15 @@ Under the nightly of `cargo-cgp`, an unresolved name can also make a use of the 
 overflow can be on the component of the entry, or on another one whose provider requires it. The use
 decides whether it shows:
 
-- **At a method call on the context and at a check,** the tool leaves the overflow out, so the error
-  on the name stands alone. It stays at a method call when the wiring has a second mistake, such as
-  a missing field. That mistake shows once the name is right.
-- **At another use,** such as `run(&App)` for a function with a bound, rustc's overflow on the
-  component whose provider requires that of the entry stays. So does one on the abstract type
-  itself, as `<App as HasErrorType>::Error == _` after a missing import for `type Error = String;`.
-  [The tool's issues](../../../cargo-cgp/issues/usability.md#names-in-the-wiring) have the cases.
+- **At most uses of a consumer trait on the context,** such as a method call, a check, `run(&App)`
+  for a function with a bound, or a `where` clause, the tool leaves the overflow out, so the error
+  on the name stands alone. The call of a `#[cgp_fn]` counts as well.
+- **At a use of a whole type,** such as `Server<App>` for a struct with a bound, rustc's overflow
+  stays. So does one on a trait with parameters, as `App: CanShow<u8>`, unless the use is a method
+  call or a check. [The tool's
+  issues](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) have the cases.
+- **With a second mistake,** such as a field that a provider further down lacks, the overflow can
+  stay too. That mistake shows once the name is right.
 
 A `[CGP-E020]` or a `[CGP-E021]` beside the error on a name is [a mistake of its
 own](wiring-cycle.md), since the lookup of that component loops or grows whatever the name is.

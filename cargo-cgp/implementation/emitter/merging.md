@@ -102,12 +102,15 @@ checks one requirement per generated item, or a call's bound for the call and an
 (`tests/ui/uncataloged/implicit-arguments/implicit_conflicting_types.rs`,
 `tests/ui/data/extensible-data/transform_map_fields_missing_marker.rs`). In a crate that uses CGP,
 `merge_repeats` takes two diagnostics with the same level, code, and message, and a primary caret on
-the same line, for such a repeat when both of these hold:
+the same line, for such a repeat when all of these hold:
 
 - **The label:** the labels at their primary carets agree.
 - **The notes and helps:** one error has none that the other lacks. Where both carets are at the
   same place, only the helps count. rustc names a generated item in a note, which differs in each
   repeat, and the type that lacks a trait in a help.
+- **The call of the macro:** where the carets stand in the body of a macro of the program, both come
+  from one call of it. Two calls can give the same error at one place of the body, and each is a
+  mistake of its own (`tests/ui/wiring/unresolved-wiring-name/values_wired_by_one_macro.rs`).
 
 The message alone does not decide, because it can leave the type out. Two `?` on one line, on errors
 that do not convert, share rustc's headline and differ in the label
@@ -139,7 +142,4 @@ headline can leave out what differs. Two calls of an inner provider on one line 
 arguments, so both are kept
 (`tests/ui/lowering/undeclared-dependency/missing_use_provider_with_other_arguments_on_one_line.rs`).
 A mistake that stands in two check tables on one line gives one block, which marks the place in the
-second table
-(`tests/ui/checks/check-tables/same_mistake_in_two_tables_on_one_line.rs`). Where a
-macro of the program writes both tables, and the wrong name with them, the two places are the same,
-so the block shows the first call of the macro alone.
+second table (`tests/ui/checks/check-tables/same_mistake_in_two_tables_on_one_line.rs`).

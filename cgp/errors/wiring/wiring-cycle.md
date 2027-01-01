@@ -81,16 +81,16 @@ which does end.
 ## How cargo-cgp presents it
 
 `cargo-cgp` recognizes the overflow and rewrites it by how the lookup never resolves, which it
-learns by walking the consumer obligation of the check entry, or of the method call, at the caret.
-A walk that meets an obligation among its own ancestors is a cycle. The headline keeps the `E0275`
-code but reads
+learns by walking the requirement of the check entry at the caret, or the one that rustc's message
+names. A walk that meets an obligation among its own ancestors is a cycle. The headline keeps the
+`E0275` code but reads
 ``[CGP-E020] the wiring for the consumer trait `CanGreet` on context `Person` never resolves, because the lookup leads back to itself``.
 The tool drops the `__CheckPerson` note, and any advice of rustc to raise the recursion limit, and
-keeps the caret on the `GreeterComponent` entry inside the check block. A `help:` names the
-provider whose requirement closes the loop:
+keeps the caret on the `GreeterComponent` entry inside the check block. A `help:` names the provider
+whose requirement closes the loop:
 ``wire a provider in place of `UseContext`, which provides `Greeter` for `Person` by requiring `CanGreet` on `Person` again``.
-Where raw `rustc` hands you an overflow depth and a chain to decode, the tool states that the
-lookup loops and which provider closes it.
+Where raw `rustc` hands you an overflow depth and a chain to decode, the tool states that the lookup
+loops and which provider closes it.
 
 A check that carries a generic parameter keeps rustc's `E0275`, because the walk cannot read its
 wiring under an empty parameter environment.
@@ -155,9 +155,9 @@ tool does not follow, as in
 [`cross_context_cycle_reuse_distinct`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs).
 An overflow can also [follow from an unresolved name](unresolved-wiring-name.md#errors-that-follow)
 in the context's wiring, and the earlier error on the name is then the one to fix. It is an `E0425`,
-or an `E0432` or `E0433` for an import, a module, or a crate. At a call and at a check, the tool
-leaves such an overflow out. A real cycle beside the name still gets its `[CGP-E020]`, with the
-provider that closes it
+or an `E0432` or `E0433` for an import, a module, or a crate. The tool leaves such an overflow out
+at most uses. A real cycle beside the name still gets its `[CGP-E020]`, with the provider that
+closes it
 ([`cycle_beside_unresolved_key`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_unresolved_key.rs)).
 
 A cycle beside another mistake gives way to that mistake. In
@@ -173,12 +173,18 @@ the cycle
 ([`cycle_beside_mistyped_field`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/cycle_beside_mistyped_field.rs)).
 
 Reached by a method call instead of a check, the cycle reads the same. On the nightly `cargo-cgp`
-pins, the call overflows on the consumer trait itself (`Person: CanGreet`), where stable prints
-the hidden `E0599`. The tool walks the call's consumer obligation as it walks a check entry's, so
-the block is the same `[CGP-E020]`, with the caret on the method name and the same `help:`. A
-check and a call of the same loop print one block, at the check, since the call's states the same
-cause. A growing lookup reached by a call is `[CGP-E021]` the same way. The codes are defined in
-the [cargo-cgp error-code catalog](../../../cargo-cgp/error-code.md). [Lookups that never
+pins, the call overflows on the consumer trait itself (`Person: CanGreet`), where stable prints the
+hidden `E0599`. The tool walks the call's consumer obligation as it walks a check entry's, so the
+block is the same `[CGP-E020]`, with the caret on the method name and the same `help:`. A check and
+a call of the same loop print one block, at the check, since the call's states the same cause. A
+growing lookup reached by a call is `[CGP-E021]` the same way. So is either one at another use of
+the consumer trait, such as the argument of a function with the bound
+([`use_context_cycle_function_argument`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_function_argument.rs))
+or a `where` clause
+([`use_context_cycle_where_clause`](https://github.com/contextgeneric/cargo-cgp/blob/main/tests/ui/wiring/wiring-cycle/use_context_cycle_where_clause.rs)).
+[Some uses](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) keep rustc's overflow,
+such as the type `Server<App>` of a struct with the bound. The codes are defined in the [cargo-cgp
+error-code catalog](../../../cargo-cgp/error-code.md). [Lookups that never
 end](../../../cargo-cgp/implementation/typed-resolution/endless-lookups.md) has how the tool
 decides, and its [open cases](../../../cargo-cgp/issues/usability.md#cycles-and-long-lookups) are
 listed with the other issues of the tool.

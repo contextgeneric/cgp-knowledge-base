@@ -175,53 +175,43 @@ name of a provider trait with a name of its own is therefore not found
 
 ## What an entry leaves open
 
-**An entry without its key or its value leaves a requirement unprovable,** which later overflows.
-The pass records it beside the buffer, and the emitter drops that `E0275` as the entry's
-consequence, in the consumer form for a call and the `CanUseComponent` form for a check. The
-requirement is recorded before the name is judged. A value that is declared elsewhere, or that is
-a component to import, keeps its own report, and the overflow is dropped all the same
-(`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`).
+**An entry whose key or value does not resolve makes later uses overflow,** and most of these
+`E0275`s are dropped by [the walk behind an
+overflow](../typed-resolution/endless-lookups.md#an-overflow-at-a-caret). The walk ends at the
+unresolved type, which shows that the overflow follows from the name. That covers the component of
+the entry, a component whose provider requires it
+(`tests/ui/wiring/unresolved-wiring-name/required_component_key_misspelled.rs`), and every form of
+an entry, as a name inside a larger type
+(`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`) or a key that is a path
+(`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`).
 
-**The walk drops the overflows that the pass does not record.** At a method call and at a check,
-[the walk behind an overflow](../typed-resolution/endless-lookups.md#an-overflow-at-a-caret) ends at
-the unresolved type, which shows that the overflow follows from the name. These are the cases:
+**The pass also records what an entry leaves unprovable, for what the walk cannot read.** An example
+is a call on `App<U>` in a generic function
+(`tests/ui/wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs`). The record holds
+the requirements as texts, in the consumer form for a call and the `CanUseComponent` form for a
+check. The resolver compares an overflow with it only where the walk gives no reason.
 
-- **A component whose provider requires that of the key**
-  (`tests/ui/wiring/unresolved-wiring-name/required_component_key_misspelled.rs`).
-- **A name that is not the whole key or value, nor a type in an `@`-path,** as `parts::GreetHallo`
-  or `GreetTwice<GreetHallo>`
-  (`tests/ui/wiring/unresolved-wiring-name/names_out_of_reach_called.rs`).
-- **An entry keyed by a type or by an `@`-path**
-  (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_key_shapes.rs`).
+**The order lets a real cycle stay.** Another entry can wire the same component and lead back to
+itself, and the record does not know the other entries. The walk finds such a cycle first
+(`tests/ui/wiring/unresolved-wiring-name/undeclared_provider_beside_cycle_of_component.rs`,
+`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). Where the walk
+cannot read the requirement, its overflow is dropped also beside such an entry, and shows once the
+name is right.
 
-At any other use, [such an overflow stays](../../issues/usability.md#names-in-the-wiring).
+These rules decide what is recorded:
 
-**A key records the component that it means:** the one of its own name, or of the consumer trait
-that it was guessed from, or with the closest name
-(`tests/ui/wiring/unresolved-wiring-name/component_not_imported_called.rs`,
-`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled.rs`). Every component that shares
-the key's name counts (`tests/ui/wiring/unresolved-wiring-name/component_keys_unclear_called.rs`).
+- **The requirement is recorded before the name is judged.** A value that is declared elsewhere, or
+  that is a component to import, keeps its own report
+  (`tests/ui/wiring/unresolved-wiring-name/names_not_imported_used.rs`).
+- **A key records the component that it means:** the one of its own name, or of the consumer trait
+  that it was guessed from, or with the closest name. Every component that shares the key's name
+  counts (`tests/ui/wiring/unresolved-wiring-name/component_keys_unclear_called.rs`).
+- **A context with parameters stands for each of its instances,** so an entry of `App<T>` covers an
+  overflow on `App<u32>`. Only the text of the overflow names the context, so its type is compared
+  with the entry's as a text, by the comparison that a bound with parameters has ([trait
+  misuse](trait-misuse.md)). An entry of `App<Vec<T>>` therefore does not cover one on `App<u32>`.
 
-**A context with parameters stands for each of its instances,** so an entry of `App<T>` explains
-an overflow on `App<u32>`. Only the text of the overflow names the context, so its type is
-compared with the entry's as a text, by the comparison that a bound with parameters has
-([trait misuse](trait-misuse.md)). An entry of `App<Vec<T>>` therefore does not explain one
-on `App<u32>` (`tests/ui/wiring/unresolved-wiring-name/value_not_declared_context_shapes.rs`).
-
-**Another entry of the context can wire the same component,** and an overflow can then be a cycle
-of that entry. The stage that drops an overflow runs before the walk that finds a cycle, so the
-plan has to leave it out:
-
-- **For the same type,** a wrong key records nothing
-  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_wired.rs`). An entry
-  that names the key by a type alias counts too
-  (`tests/ui/wiring/unresolved-wiring-name/component_key_misspelled_beside_alias.rs`).
-- **For some instances,** the context stands for itself alone, as the entry writes it. The walk
-  drops the overflow on another instance, as `Shop<u8>` beside an entry of `Shop<u32>`
-  (`tests/ui/wiring/unresolved-wiring-name/name_on_generic_context_beside_entry.rs`). Two
-  contexts count as sharing an instance when the compiler's quick comparison cannot rule it out. A
-  joined namespace counts for every key, since the reader does not ask whether it holds this one
-  (`tests/ui/wiring/unresolved-wiring-name/names_on_generic_contexts_beside_cycles.rs`).
+[Some overflows stay](../../issues/usability.md#names-in-the-wiring) beside an unresolved name.
 
 ## Provider headers
 

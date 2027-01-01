@@ -70,8 +70,12 @@ The resolver keeps itself safe by the kind of diagnostic it accepts, in the gate
   the data-call and the dispatch-call anchors take. `report_no_match_method_error` in
   [`rustc_hir_typeck/src/method/suggest.rs`](../../../external/rust/compiler/rustc_hir_typeck/src/method/suggest.rs)
   builds both, after collection.
-- **Accepted, from trait solving:** `E0271` and `E0277`, which are reported after collection, so the
-  queries that their resolution forces are cached.
+- **Accepted, from trait solving:** `E0271`, `E0275`, and `E0277`, which are reported after
+  collection, so the queries that their resolution forces are cached. An `E0275` comes from the
+  check of a body and also from that of an item, such as a signature or a `where` clause. [The walk
+  behind it](typed-resolution/endless-lookups.md#the-requirement-behind-an-overflow) can therefore
+  start at any use of a trait. Programs with such uses, abstract types in signatures among them,
+  gave no panic on one thread or on several.
 
 The same reasoning forbids forcing `tcx.typeck` from the emitter at all. For that reason, a receiver
 that only `typeck` could type is out of the resolver's reach
@@ -84,12 +88,14 @@ A call can also take the lock without reporting an error:
 - **Trimming paths.** `trimmed_def_paths`, the query for the map by which rustc shortens paths, sets
   a flag through the diagnostic context (`Session::record_trimmed_def_paths` in
   [`rustc_session/src/session.rs`](../../../external/rust/compiler/rustc_session/src/session.rs)).
-  Forcing it panics when nothing computed it before. Printing a type with trimmed paths forces it. A
+  Forcing it panics when nothing computed it before. Printing a type with trimmed paths forces it.
+  The readers of an overflow print types and traits in this way, to compare them with rustc's
+  message. They run only for an `E0275`, and rustc forces the map itself to write that message. A
   transform that prints a type for an early error, such as the structural `E0207` reshapes,
   therefore prints it under `with_forced_trimmed_paths!`, which needs no map and writes each type by
-  its name alone. Printing untrimmed paths would avoid the map too, but the
-  [path strip](path-strips.md) would take each qualified name as one that rustc kept on purpose. The
-  strip itself reads the resolver's `glob_map` and prints the items of each glob untrimmed.
+  its name alone. Printing untrimmed paths would avoid the map too, but the [path
+  strip](path-strips.md) would take each qualified name as one that rustc kept on purpose. The strip
+  itself reads the resolver's `glob_map` and prints the items of each glob untrimmed.
 - **Building an error value.** `Ty::new_error_with_message` and its `Const` counterpart register a
   delayed bug (`span_delayed_bug`) before they return the `{type error}`. Code in the emitter must
   not construct one, even as a value it discards. The lowering of a call's written types puts

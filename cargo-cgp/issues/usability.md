@@ -21,15 +21,18 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
 ## Checks
 
 - **A check that carries a generic parameter:** `check_components! { <T> App<T> { … } }` gets a
-  `[CGP-E002]`, which says that the provider trait is not implemented. The missing field stands
-  only in a `help` below it. The resolver solves under an empty parameter environment, where the
-  solver does not prove a wiring lookup that names the check's own `T`, so a walk would report a
-  wired component as missing. It declines any seed that holds a type parameter
-  (`tests/ui/checks/check-trait-failure/generic/generic_check_context.rs`). The same seed comes
-  from a generic wrapper impl
-  (`tests/ui/checks/check-trait-failure/generic/generic_wrapper_impl.rs`) and from an overflow
-  (`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`). A check or a call of one instantiation
-  resolves as usual.
+  `[CGP-E002]`, which says that the provider trait is not implemented. The missing field stands only
+  in a `help` below it. The resolver solves under an empty parameter environment, where the solver
+  does not prove a wiring lookup that names the check's own `T`, so a walk would report a wired
+  component as missing. It declines any seed that holds a type parameter
+  (`tests/ui/checks/check-trait-failure/generic/generic_check_context.rs`). The same seed comes from
+  a generic wrapper impl (`tests/ui/checks/check-trait-failure/generic/generic_wrapper_impl.rs`) and
+  from an overflow (`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`). A check or a call of one
+  instantiation resolves as usual. For a component that is named like one of CGP's own, such as
+  `Runner`, `Handler`, or `Logger`, not even the `[CGP-E002]` comes, and rustc's `E0277` with the
+  `IsProviderFor` bound stays, since [the name
+  map](../implementation/reshapes/text-rewrite.md#component-markers) then knows two components. No
+  fixture shows that one.
 - **A lifetime requirement on a check entry:** an error detail borrowed through a wrapper that
   needs `'static` details, or a provider bounded on `FieldsRef<'b>` for every lifetime and checked
   for an enum with a lifetime, fails with a bare `E0477` on the check entry. The resolver walks
@@ -173,6 +176,11 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   anchor starts from it. rustc's `E0271` names the getter `CopyField` and the two types. A method
   call and a check of the same wiring get the `[CGP-E112]`
   (`tests/ui/hidden/unsatisfied-dependency/path_call_mistyped_field.rs`).
+- **A missing field behind a bound on a concrete context:** for `where App: CanGreet` on a function
+  or a struct, for the type `Holder<App>` of a `struct Holder<C: CanGreet>`, and for
+  `<App as CanGreet>::greet(&app)`, the tool gives a `[CGP-E002]` on the provider. The field stands
+  only in a label below it, as `HasField<Symbol!("name")>`. A method call, a call of a function with
+  the bound, and a check of the same wiring name the field. No fixture shows it.
 - **The result of a failing provider's method that lacks a trait:** for
   `show(GreetName::greet(&app))`, rustc reports the call's failure and the result's unmet bound. The
   tool reads both as the first, so the second shows once the call is fixed
@@ -280,11 +288,26 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   not help. The tool compares a trait object as a whole, so it does not [see the
   growth](../implementation/typed-resolution/endless-lookups.md#the-signs-of-growth). The same
   lookup over `fn(T)` gets the `[CGP-E021]`. No fixture shows it.
-- **An overflow at a check of a component that is named like one of CGP's own,** such as `Runner`,
-  `Handler`, or `Logger`: rustc's `E0275` stays, since its text has the marker's bare name, and
-  [the name map](../implementation/reshapes/text-rewrite.md#component-markers) then knows two
-  components. At a method call the same cycle gets its `[CGP-E020]`, since the message names the
-  trait there. No fixture shows it.
+- **An overflow at a use whose requirement the tool does not read:** a cycle and a growing lookup
+  [are
+  explained](../implementation/typed-resolution/endless-lookups.md#the-requirement-behind-an-overflow)
+  where rustc's message names a consumer trait without parameters on a type with a table, at a
+  method call, and at a check. At any other use, rustc's `E0275` stays. No fixture shows these:
+  - **a bound on a whole type:** for `struct Server<C: CanGreet>(C)`, the type `Server<App>` in a
+    field, a signature, or a `let`, as ``whether `Server<App>` is well-formed``. The value
+    `Server(App)` gives this error beside the explained one.
+  - **a conversion or a hidden type:** a cast to `dyn CanGreet`, as
+    `Box<App>: CoerceUnsized<Box<dyn CanGreet>>`, and a function that returns `impl CanGreet`
+  - **a trait with parameters away from a method call,** as `App: CanShow<u8>` for `run(&App)`
+  - **an instance of a generic table away from a method call,** as `Shop<u8>` with a table for every
+    `Shop<T>`, and `Shop<T>` itself in a generic function
+  - **a type with the lifetime `'static`,** as `where View<'static>: CanGreet`
+  - **a bound on a plain trait** whose blanket impl leads to the context, as `&App: Show`
+- **An endless lookup below something that is no consumer trait:** the call of a `#[cgp_fn]` that
+  requires a looping component, an abstract type that loops, and an entry of `#[check_providers]`
+  keep rustc's `E0275`. The tool finds the reason, and has [a
+  headline](../implementation/typed-resolution/endless-lookups.md#the-message-of-an-endless-lookup)
+  for a consumer trait alone. No fixture shows it.
 - **An abstract type of the context as its last field:** a struct that ends in
   `<App as HasDatabaseType>::Database` gives several `E0275`s, and none says that the size of `App`
   and the type of the field depend on each other. [The guide on abstract types in
@@ -413,21 +436,13 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   names the provider of the unresolved entry and a type error
   (`tests/ui/wiring/unresolved-wiring-name/unwired_component_beside_unresolved_key.rs`).
 - **An overflow beside a name that does not resolve:** the tool drops the `E0275` that follows from
-  the name at a method call and at an entry of `check_components!`. At a method call, it stays when
-  a provider behind the call has a mistake of its own, such as a missing field. The error then does
-  not name that mistake. At another use, it stays for a component whose provider requires that of
-  the entry. It also stays where the entry has the name in a form that [the tool does not
-  record](../implementation/reshapes/wiring-names.md#what-an-entry-leaves-open). Such uses are
-  `run(&App)` for a function with a bound, a method call on a field, a call of a `#[cgp_fn]`, a
-  `where` clause, a call by path, and an entry of `#[check_providers]`. No fixture shows these
-  cases. A call whose signature has an abstract type with an unresolved key, as
-  `type Error = String;` without the import, leaves an overflow on
-  `<App as HasErrorType>::Error == _`
-  (`tests/ui/wiring/unresolved-wiring-name/type_statement_not_imported_called.rs`).
-- **A cycle hidden by an undeclared provider:** a context wires one component twice, once with a
-  provider that is not declared, and the other entry leads back to itself. The tool drops the
-  overflow as the consequence of the first entry, so the cycle shows only once the entries no longer
-  conflict. No fixture shows this.
+  the name, and it stays in two cases. One is [a use whose requirement the tool does not
+  read](#cycles-and-long-lookups), such as the type `Server<App>`, or an abstract type with an
+  unresolved key in a field or a signature. The call of a provider's function, as
+  `GreetHello::greet(&app)`, and the definition of a provider with a bound on another context are
+  such uses as well. The other case is a second mistake: a provider below that of the use lacks
+  something, such as a field. The overflow then does not name that mistake. At a check, the error on
+  the name stands alone. No fixture shows these.
 
 ## Types in a message
 
@@ -610,9 +625,7 @@ simplest repair is often to leave the error to rustc.
   twice when it is nested in a wiring value, as `UseDelegate<Missing>`. The tool [merges the
   two](../implementation/emitter/merging.md#errors-that-rustc-repeats) only when the program also
   has an error after name resolution that no stage takes. Without one, both show
-  (`tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`). For a wrong name
-  that two calls of one macro write, the merge names the first call alone. No fixture shows the
-  second one.
+  (`tests/ui/wiring/unresolved-wiring-name/value_nested_type_not_declared.rs`).
 - **Two definitions that one macro writes:** they share a place in the source, so the report on one
   speaks of the other. A `[CGP-E036]` for two providers names the first alone
   (`tests/ui/lowering/undeclared-dependency/supertrait_missing_uses_by_two_macro_calls.rs`). A

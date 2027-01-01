@@ -177,14 +177,42 @@ These points belong to the second rule:
 
 **The reason of an `E0275` decides what the tool does with it, and its text does not say it.** With
 the next-generation solver, rustc writes the same message for a lookup that loops and for one that
-has two possible answers, as beside a key that does not resolve. `explain_overflow` finds a
-requirement at the caret and walks it for the reason alone:
+has two possible answers, as beside a key that does not resolve. `explain_overflow` therefore finds
+the requirement that the overflow is about, and walks it for the reason alone.
 
-- **At a check**, it is the requirement of the entry.
-- **At a method call**, it is that of the consumer trait that the overflow's requirement names,
-  among the traits that have the called method. The two are compared by the path of the trait as
-  rustc prints it, which has the module where two traits share a name
-  (`tests/ui/wiring/wiring-cycle/cycle_of_one_of_two_same_named_traits.rs`).
+### The requirement behind an overflow
+
+**The walk starts at the requirement that rustc's message is about, whatever the use is.** The first
+of these that gives one decides:
+
+1. **The `check_components!` entry at the caret.** The message names its component by the key alone.
+2. **The `#[check_providers]` entry at the caret whose bound the message has,** as
+   `GreetHello: IsProviderFor<GreeterComponent, App>`. All entries of one attribute are at one
+   place, and two of them can be for one component with other parameters, so the whole bound is
+   compared (`tests/ui/wiring/unresolved-wiring-name/checked_providers_beside_misspelled_key.rs`).
+3. **The bound in the message** (`named_obligation`), for a consumer trait or the trait of a
+   `#[cgp_fn]`. It has no parameters, and its type has a table of its own. This covers every use
+   that gives such a bound, as an argument
+   (`tests/ui/wiring/wiring-cycle/use_context_cycle_function_argument.rs`) or a `where` clause
+   (`tests/ui/wiring/wiring-cycle/use_context_cycle_where_clause.rs`). The message on an abstract
+   type counts as well, as `<App as HasErrorType>::Error == _`
+   (`tests/ui/wiring/unresolved-wiring-name/type_statement_not_imported_called.rs`).
+4. **The method call at the caret,** for a trait with parameters or an instance of a generic table,
+   which no list of candidates holds. The call's trait has to be the one in the message. Its context
+   comes from the message where a table prints so, since the receiver can be a pointer to it
+   (`tests/ui/wiring/wiring-cycle/use_context_cycle_call_through_pointer.rs`).
+
+These rules keep the start from being a guess:
+
+- **Texts are compared as rustc prints them.** rustc writes the module where two items share a name,
+  so the text tells them apart
+  (`tests/ui/wiring/wiring-cycle/cycle_of_one_of_two_same_named_traits.rs`). When several candidates
+  print alike, none counts.
+- **Lifetimes are erased first,** since they do not choose the wiring
+  (`tests/ui/wiring/wiring-cycle/use_context_cycle_check_with_lifetime.rs`). A type with `'static`
+  in the message prints in another way than the erased type, and is not found.
+
+### The reason of an overflow
 
 `SubResult::overflow_reason` gives the reason, and the first that applies decides:
 
@@ -197,33 +225,37 @@ requirement at the caret and walks it for the reason alone:
    only once it has an error to report
    (`tests/ui/wiring/unresolved-wiring-name/required_component_key_misspelled.rs`). A mistake behind
    that type shows once the name is right.
-3. **Anything else gives no reason,** and rustc's words stay.
+3. **Anything else gives no reason.** The resolver then asks [the record of
+   names](../reshapes/wiring-names.md#what-an-entry-leaves-open), which can still drop the overflow.
+   Otherwise, rustc's words stay.
 
-For the component of the unresolved entry itself, [a stage drops the
-overflow](../reshapes/wiring-names.md#what-an-entry-leaves-open) before this walk runs.
+### The message of an endless lookup
 
 A cut changes the diagnostic in these places:
 
-- **The headline** keeps the trait of a call as rustc wrote it, and takes that of a check from
-  [the name map](../reshapes/text-rewrite.md#component-markers). Where the map cannot tell two
-  components of one name apart, [rustc's error stays
-  whole](../../issues/usability.md#cycles-and-long-lookups). The `help` names each trait of the
-  loop with its own module where another item has its name
-  (`tests/ui/wiring/wiring-cycle/same_named_component_cycle.rs`).
+- **The headline** names the consumer trait. At a check, this is the trait of the entry. At any
+  other use, it is the trait as rustc wrote it, which can know more of the arguments, as
+  `CanShow<i32>` for `app.show(5)`. The `help` names each trait of the loop with its own module
+  where another item has its name (`tests/ui/wiring/wiring-cycle/same_named_component_cycle.rs`).
 - **The note on the generated `__Check…` trait goes,** and so does rustc's advice to raise the
   recursion limit, which no limit satisfies.
 
-**rustc's words stay in these cases:**
+**Only a consumer trait gets the headline,** by its definition and not by its name, so a component
+that is named like one of CGP's own is explained as well
+(`tests/ui/wiring/wiring-cycle/use_context_cycle_check_of_shared_name.rs`). Below the trait of a
+`#[cgp_fn]`, an abstract type, or an entry of `#[check_providers]`, an endless lookup [keeps rustc's
+words](../../issues/usability.md#cycles-and-long-lookups).
 
-- The walk was given up, or ran to its end at a cause. Where it ended at a bound, the evaluation
-  of the bound overflowed itself, and a root cause cannot state that truly
+**rustc's words also stay in these cases:**
+
+- The walk was given up, or ran to its end at a cause. Where it ended at a bound, the evaluation of
+  the bound overflowed itself, and a root cause cannot state that truly
   (`tests/ui/wiring/wiring-cycle/cross_context_cycle_reuse_distinct.rs`). For that reason the
   resolver takes no `E0275`.
-- The check carries a generic parameter, whose wiring the walk cannot read
+- The requirement holds a type parameter, whose wiring the walk cannot read
   (`tests/ui/wiring/wiring-cycle/generic_check_cycle.rs`).
-- The caret is at another use of the trait, or at a method call whose receiver the tool cannot
-  type. [Beside an unresolved name](../../issues/usability.md#names-in-the-wiring), rustc's words
-  then stay as well.
+- [The message names no requirement that the tool
+  reads](../../issues/usability.md#cycles-and-long-lookups), such as one on a whole type.
 
 ## Known issues
 
