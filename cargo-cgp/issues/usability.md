@@ -181,6 +181,15 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   `<App as CanGreet>::greet(&app)`, the tool gives a `[CGP-E002]` on the provider. The field stands
   only in a label below it, as `HasField<Symbol!("name")>`. A method call, a call of a function with
   the bound, and a check of the same wiring name the field. No fixture shows it.
+- **A missing field of a context whose type the tool cannot read:** for `greet_all(&server.app)`,
+  the tool cannot type the access, so it gives a `[CGP-E002]` on the provider. The field stands only
+  in a label below it (`tests/ui/hidden/unsatisfied-dependency/bound_on_field_of_other_struct.rs`,
+  `tests/ui/hidden/unsatisfied-dependency/bound_call_inside_other_call.rs`).
+- **A struct that holds the context in its type, blamed for its wiring:** `App` lacks a field, and
+  `impl<T: CanGreet> Show for Held<T>` passes the bound on. For a variable `held` of the type
+  `Held<App>`, `show(held)` gives a `[CGP-E001]` on missing wiring of `GreeterComponent` on
+  `Held<App>`, with a `help` to wire it there. Both are false, since only `App` needs the trait.
+  With `show(Held(app))`, the tool names the field. No fixture shows it.
 - **The result of a failing provider's method that lacks a trait:** for
   `show(GreetName::greet(&app))`, rustc reports the call's failure and the result's unmet bound. The
   tool reads both as the first, so the second shows once the call is fixed
@@ -210,6 +219,10 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
 - **A step that the context cannot run:** where a field is not set, the `[CGP-E051]` advises each
   step of the program that sets it, also one that reads a field which this context lacks. The call
   of that step then names the missing field. No fixture shows it.
+- **A builder step called by path on a builder in a field:** for
+  `BuildSize::build_size(setup.builder)`, the tool cannot type the access, and rustc's two errors
+  stay. Both name the unset field, in a bound on the generated type
+  (`tests/ui/data/extensible-data/builder_step_of_builder_in_field.rs`).
 - **An ordinary trait bound on a builder:** a builder step runs its function on the partial record,
   so a trait that only the struct implements does not serve it. The headline states the bound on the
   generated type, as `` `__PartialApp<IsPresent, IsNothing>: Local<Http>` ``. Nothing says that an
