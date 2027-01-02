@@ -19,6 +19,7 @@ leaves out:
 
 | Page | Source document |
 |---|---|
+| `cgp/` v0.9.0 | [releases/v0-9-0.md](../../releases/v0-9-0.md) |
 | `cgp/` v0.8.0 | [releases/v0-8-0.md](../../releases/v0-8-0.md) |
 | `cgp/` v0.7.0 | [releases/v0-7-0.md](../../releases/v0-7-0.md) |
 | `cgp/` v0.6.1 | [releases/v0-6-1.md](../../releases/v0-6-1.md) |
@@ -42,15 +43,17 @@ leaves out:
 
 - **Correct a page only where it misstates its own release.** A later change goes on the later
   release's page.
+- **The v0.9.0 page lists the changes that give no compile error** in one place under *Upgrading*.
+  Each was run on both versions.
 - **The dates are crates.io's publish dates.** They differ from the tag's by a day for `cgp` v0.1.0
   and v0.4.1.
 - **Some links are missing on purpose.** The v0.1.0 page links its tag, since no earlier tag exists.
   The `cgp` v0.2.0 and v0.3.1 and `cgp-serde` v0.2.0 pages link no post, since none exists, and the
   v0.4.2 page links the first post of its series.
 - **The index's versioning statement rests on checked diffs:** the patch releases v0.3.1, v0.4.1,
-  v0.4.2, and v0.6.1, and every minor release from v0.2.0. Its paragraph on `cgp-serde` and
-  Hypershell rests on each release's `cgp` requirement, and on a probe in which `cgp-serde` 0.2.0
-  fails to compile when wired through `cgp` 0.6.
+  v0.4.2, and v0.6.1, and every minor release from v0.2.0 to v0.9.0. Its paragraph on `cgp-serde`
+  and Hypershell rests on each release's `cgp` requirement, and on a probe in which `cgp-serde`
+  0.2.0 fails to compile when wired through `cgp` 0.6.
 
 ## Checks
 
@@ -60,4 +63,8 @@ leaves out:
 
 ## What is owed
 
-- **The `cgp` v0.9.0 page,** from [releases/v0-9-0.md](../../releases/v0-9-0.md).
+- **The `cgp` v0.9.0 page on release day:** the line with the release date, a link to the release
+  post, which has the slug `v0.9.0-release`, and a check of three statements under *Compatibility*:
+  that `cgp-serde` and Hypershell still use `cgp` 0.8.0, the version of `cargo-cgp`, and that 0.8.0
+  is the last version of each error backend before the one for `cgp` 0.9.0.
+- **The `cargo-cgp` page of the release beside `cgp` v0.9.0,** with its entry on the index.

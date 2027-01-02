@@ -84,6 +84,12 @@ the [`cgp`](https://github.com/contextgeneric/cgp) source at the relevant tag.
 | `ErrMonadic`, `ErrMonadicTrans`, `BindErr` | [v0.5.0](v0-5-0.md) | Renamed `AndThenMonadic`, `AndThenMonadicTrans`, `AndThen` in [v0.9.0](v0-9-0.md), in the module `monadic::and_then` |
 | `OkMonadic`, `OkMonadicTrans`, `BindOk` | [v0.5.0](v0-5-0.md) | Renamed `OrElseMonadic`, `OrElseMonadicTrans`, `OrElse` in [v0.9.0](v0-9-0.md), in the module `monadic::or_else` |
 | The `Compute{Method}` providers that `#[cgp_auto_dispatch]` generated per method | [v0.5.0](v0-5-0.md) | Removed in [v0.9.0](v0-9-0.md); the macro generates hidden walk traits instead |
+| `AppendProduct`, `ConcatProduct` | [v0.8.0](v0-8-0.md) | Removed in [v0.9.0](v0-9-0.md); a trait of the program's own replaces them |
+| `MapField` | [v0.4.0](v0-4-0.md) | Removed in [v0.9.0](v0-9-0.md); `FieldMapper` on `UseField<Tag>` stays |
+| `IsOwned` | [v0.5.0](v0-5-0.md) | Removed in [v0.9.0](v0-9-0.md) |
+| `FieldsExtractor` | [v0.4.2](v0-4-2.md) | Private since [v0.9.0](v0-9-0.md); a bound names the cast, such as `CanUpcast` |
+| The feature `full` of `cgp-extra` | [v0.3.0](v0-3-0.md) | Removed in [v0.9.0](v0-9-0.md); `alloc` replaces it |
+| `ContainsValue`, `LiftValue` | [v0.5.0](v0-5-0.md) | Replaced by `MonadLayer` in [v0.9.0](v0-9-0.md) |
 | `#[cgp_auto_dispatch]` in `cgp-extra`'s prelude | [v0.5.0](v0-5-0.md) | Moved to `cgp-core`'s prelude in [v0.9.0](v0-9-0.md), without a re-export from `cgp-extra`; `cgp::prelude` keeps it |
 
 Three constructs are still present but demoted rather than removed, which is a distinction worth
