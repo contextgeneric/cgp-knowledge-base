@@ -31,10 +31,10 @@ message reaches the bar, the header changes to `acceptable`, and the entry goes.
   instantiation resolves as usual. For a component that is named like one of CGP's own, such as
   `Runner`, `Handler`, or `Logger`, not even the `[CGP-E002]` comes, and rustc's `E0277` with the
   `IsProviderFor` bound stays, since [the name
-  map](../implementation/reshapes/text-rewrite.md#component-markers) then knows two components. The
-  bound stays as well for a provider that reads the field by value, through `CopyField`: the
+  map](../implementation/reshapes/text-rewrite.md#component-markers) then knows two components. A
+  provider that reads the field by value, through `CopyField`, gets no `[CGP-E002]` either. Its
   headline is rustc's `E0277` on the `CanUseComponent` bound, above the same `help`. No fixture
-  shows these two.
+  shows these two cases.
 - **A lifetime requirement on a check entry:** an error detail borrowed through a wrapper that
   needs `'static` details, or a provider bounded on `FieldsRef<'b>` for every lifetime and checked
   for an enum with a lifetime, fails with a bare `E0477` on the check entry. The resolver walks

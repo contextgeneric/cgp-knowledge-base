@@ -184,8 +184,8 @@ source build's `target/debug`, and for one from Nix, it stops with an error and 
 the Nix path, you change the version in the flake reference instead. For an installed profile,
 remove the package and install it again under the new tag. For the tool as an input of another
 flake, change the tag in the input's URL. `nix profile upgrade` and `nix flake update` fetch the
-same reference again, so they bring a newer release only when it names no tag. Each nightly bump
-ships as a new release of the flake, so nothing else is needed.
+same reference again, so they bring a newer release only when the reference lacks a tag. A release
+of the flake includes its nightly, so the new tag updates both.
 
 ## Further reading
 
