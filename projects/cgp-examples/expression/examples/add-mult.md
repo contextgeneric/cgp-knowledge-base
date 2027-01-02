@@ -67,15 +67,16 @@ code and compares the trees, so `2 * (3 + 4)` must become `(* 2 (+ 3 4))`. The m
 Removing the evaluation entry for `Times` is the change the public page shows. A probe copied the
 module into a crate with a path dependency on this one, dropped the line
 `@ComputerComponent.<Code> Code.Times<MathExpr>: EvalMultiply`, and kept the full check block, then
-ran `cargo cgp check` built from the `cargo-cgp` source at commit `b6a6323`:
+ran `cargo cgp check` built from the `cargo-cgp` source at commit `fc5c0278`. With names shortened,
+it reports:
 
 ```text
 error[E0277]: [CGP-E001] missing wiring for `@ComputerComponent.Eval.Times<MathExpr>` on `Interpreter`
    = note: root cause: [CGP-E113] missing wiring for `@ComputerComponent.Eval.Times<MathExpr>` on `Interpreter`
 ```
 
-A second error, `[CGP-E002]`, lands at the wrapper's `<MatchWithValueHandlers>::compute` call,
-naming the dispatcher's step for `Times`; this is the check-and-wrapper pair
+Two errors `[CGP-E002]` land at the wrapper's `<MatchWithValueHandlers>::compute` call, naming the
+dispatcher's step for `Times`; this is the check-and-wrapper pair
 [testing.md](../testing.md#what-the-checks-pin) records on a reduced context.
 
 ## Public material derived from this

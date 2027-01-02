@@ -70,15 +70,16 @@ List(List([Ident(Ident("*")), Literal(Literal(2)), List(List([Ident(Ident("+")),
 ```
 
 With the line `@ComputerRefComponent.ToLisp.Plus<MathExpr>: BinaryOpToLisp<Symbol!("+")>` removed
-from a copy of the module, `cargo cgp check` built from the `cargo-cgp` source at commit `b6a6323`
-reported the change the public page shows:
+from a copy of the module, `cargo cgp check` built from the `cargo-cgp` source at commit `fc5c0278`
+reported the change the public page shows, with names shortened here:
 
 ```text
-error[E0277]: [CGP-E001] missing wiring for `@ComputerRefComponent.ToLisp.Plus<MathExpr>` on `Interpreter`
+error[E0271]: [CGP-E002] missing wiring for `@ComputerRefComponent.ToLisp.Plus<MathExpr>` on `Interpreter`
    = note: root cause: [CGP-E113] missing wiring for `@ComputerRefComponent.ToLisp.Plus<MathExpr>` on `Interpreter`
 ```
 
-Two `E0271` errors followed at the `ToLisp` wrapper's call to `MatchWithValueHandlersRef`.
+This is the one error. It stands at the `ToLisp` wrapper's call to `MatchWithValueHandlersRef`, and
+marks the check line for `Plus` as well.
 
 ## Public material derived from this
 
