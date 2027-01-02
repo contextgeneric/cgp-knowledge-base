@@ -108,8 +108,8 @@ A tool's category has these pages, in the reader's order:
   override as its initialization options, saved the check page's program, and printed what the
   server published. With the override, a wrong `check.extraArgs` had no effect, which shows that the
   override drops rust-analyzer's own check options. Its quick-fix menu had the import of a
-  `CGP-E041`, and nothing for a `CGP-E070`. The names of settings and commands come from VS Code's
-  and the extension's documentation.
+  `CGP-E041` and the name of a `CGP-E042`, and nothing for a `CGP-E070`. The names of settings and
+  commands come from VS Code's and the extension's documentation.
 
 ## What is owed
 
