@@ -46,10 +46,10 @@ A tool's category has these pages, in the reader's order:
   untried editor is untried.
 - **Troubleshooting:** an index from the distinctive fragment of a message to its section, then one
   section per failure, quoting the exact text, ordered by how often a reader meets it.
-- **Error codes:** every code under a heading of its own, with the message, the meaning, the fix,
-  and a link to the page that explains its class, usually a section of the [compile-errors
-  page](compile-errors.md). That page starts from the mistake, and this one from what the tool
-  printed, so each links the other.
+- **Error codes:** every code under a heading of its own, in the order of the numbers. An entry has
+  the message, the meaning, the fix, and a link to the page that explains its class, usually a
+  section of the [compile-errors page](compile-errors.md). That page starts from the mistake, and
+  this one from what the tool printed, so each links the other.
 - **Command reference:** every command, option, environment variable, file, and exit status.
 
 ## What to keep
@@ -74,7 +74,8 @@ A tool's category has these pages, in the reader's order:
   driver is looked up.
 - **Keep tables and short entries for lookup,** and connected prose for what introduces them. An
   error-code entry keeps its heading, anchor, and message form apart from its explanation, which
-  says why the requirement fails before it gives the remedy.
+  says why the requirement fails before it gives the remedy. The anchor is the code in lowercase, as
+  `#cgp-e041`, which the v0.8.0 release post links.
 - **Keep the URLs.** `cargo-cgp`'s manifest and READMEs, `cgp`'s README, and the agent skill link
   them, so a move updates those in the same change.
 - **Keep "no `[CGP-Exxx]` code anywhere" as the test for a passed-through error.** An unmet ordinary
@@ -94,6 +95,8 @@ A tool's category has these pages, in the reader's order:
 - **Read the installation page** as someone with only Nix, then only rustup, then neither.
 - **Check that the symptom index covers every quoted error,** and that every code the site quotes
   has an entry.
+- **Compare the codes** with [error-code.md](../../cargo-cgp/error-code.md), and each message form
+  with the snapshots of `cargo-cgp`'s UI tests. `CGP-E061` is reserved, so it has no entry.
 - **Search what is said about errors** for "solved", "fixed", and "no longer".
 - **Change the tool's [reference](../../cargo-cgp/reference/README.md), these pages, and the [error
   catalog](../../cgp/errors/README.md) together.** A new code gets its heading in the same change.
@@ -106,6 +109,5 @@ A tool's category has these pages, in the reader's order:
 ## What is owed
 
 - How VS Code shows the error in its window is unverified, which the editor page says.
-- The pages describe v0.1.0. The error-codes page lacks the codes that
-  [error-code.md](../../cargo-cgp/error-code.md) has gained since, and still has `CGP-E061`, which
-  that catalog reserves. The quoted output names the earlier pinned nightly.
+- The pages other than *Error codes* describe v0.1.0, and the quoted output names the earlier pinned
+  nightly.
