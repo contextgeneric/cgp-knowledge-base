@@ -72,8 +72,10 @@ block takes no new code.
   `` the provider trait `<ProviderTrait>` with context `<Context>` is not implemented for provider `<Provider>` ``.
 - **Means:** the provider that a `#[check_providers(...)]` entry or a direct call such as
   `Add::try_compute(&App, …)` names does not serve the context, because one of its own requirements
-  is unmet. The context's wiring has no part in it.
-- **Fix:** follow the `root cause:` note to what the provider lacks.
+  is unmet. The context's wiring has no part in it. A check that carries a type parameter, as
+  `<T> App<T>`, gives it too, [without a root cause](issues/usability.md#checks).
+- **Fix:** follow the `root cause:` note to what the provider lacks. Without one, read the notes
+  below the headline, or check a concrete type.
 - **More:** [check-trait failure](../cgp/errors/checks/check-trait-failure.md), and
   [unsatisfied dependency](../cgp/errors/hidden/unsatisfied-dependency.md) for a direct call.
   [typed resolution](implementation/typed-resolution/overview.md) says how the tool finds the cause.
