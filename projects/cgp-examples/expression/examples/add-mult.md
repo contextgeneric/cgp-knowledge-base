@@ -75,9 +75,9 @@ error[E0277]: [CGP-E001] missing wiring for `@ComputerComponent.Eval.Times<MathE
    = note: root cause: [CGP-E113] missing wiring for `@ComputerComponent.Eval.Times<MathExpr>` on `Interpreter`
 ```
 
-Two errors `[CGP-E002]` land at the wrapper's `<MatchWithValueHandlers>::compute` call, naming the
-dispatcher's step for `Times`; this is the check-and-wrapper pair
-[testing.md](../testing.md#what-the-checks-pin) records on a reduced context.
+Two more errors, both `[CGP-E002]`, point at the wrapper's `<MatchWithValueHandlers>::compute` call
+and name the dispatcher's step for `Times`. [testing.md](../testing.md#what-the-checks-pin) records
+this pair, at the check and at the wrapper, on a reduced context.
 
 ## Public material derived from this
 

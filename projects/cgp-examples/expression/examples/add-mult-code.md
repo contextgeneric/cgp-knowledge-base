@@ -78,8 +78,8 @@ error[E0271]: [CGP-E002] missing wiring for `@ComputerRefComponent.ToLisp.Plus<M
    = note: root cause: [CGP-E113] missing wiring for `@ComputerRefComponent.ToLisp.Plus<MathExpr>` on `Interpreter`
 ```
 
-This is the one error. It stands at the `ToLisp` wrapper's call to `MatchWithValueHandlersRef`, and
-marks the check line for `Plus` as well.
+The tool prints this error alone. It points at the `ToLisp` wrapper's call to
+`MatchWithValueHandlersRef`, and also marks the check line for `Plus`.
 
 ## Public material derived from this
 

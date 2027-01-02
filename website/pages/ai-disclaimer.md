@@ -36,7 +36,8 @@ The page helps a reader assess each part of the project. It has these parts, in 
   rule](../../communication-strategy/ai-disclosure.md#authorship-and-review-claims) without
   paraphrasing it, the clause on the comparison pages included.
 - **The section on posts and tutorials names both arrangements.** The author drafted some of the
-  tutorials, and agents wrote the others. The provenance line of each tutorial says which it is.
+  tutorials, and agents wrote the others. The provenance line of each tutorial says which
+  arrangement applies.
 - **The library section separates the design from the implementation,** because the `cgp`
   repository's commit records would disprove a blunter claim.
 - **The section headings stay as worded.** Every provenance note links one, such as

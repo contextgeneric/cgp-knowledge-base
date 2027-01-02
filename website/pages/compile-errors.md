@@ -16,9 +16,9 @@ because one public page per class would be a category no reader scans. It owns t
 to trace an error. It has these parts:
 
 - **A lookup table** keyed on what a reader has in front of them: a `rustc` code and a message
-  shape, as stable Rust prints it. It stands before the first code, which therefore starts after
-  about 1,100 words, because a reader comes with an error and looks for its row. It is the short
-  form of [the classes by code](../../cgp/errors/README.md#the-classes-by-code).
+  shape, as stable Rust prints it. The first code comes after the table, at about 1,100 words,
+  because a reader arrives with an error and looks for its row. The table is the short form of [the
+  classes by code](../../cgp/errors/README.md#the-classes-by-code).
 - **The difference between a checked and a hidden error,** stated once near the top.
 - **One section per class,** or one part of a section for a class whose mistakes other classes
   share. It has the mistake in code or in words, the message of `cargo cgp check`, the sign in the
