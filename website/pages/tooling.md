@@ -9,7 +9,7 @@ category per tool, today the nine pages of `cargo-cgp`.
 - **Written from:** [cargo-cgp/reference/](../../cargo-cgp/reference/README.md),
   [cargo-cgp/error-code.md](../../cargo-cgp/error-code.md), and, for the errors that pass through,
   [cargo-cgp/issues/usability.md](../../cargo-cgp/issues/usability.md)
-- **Status:** Current, written against `cargo-cgp` v0.1.0
+- **Status:** Current, written against `cargo-cgp` v0.2.0
 - **How it was made:** written by an agent, level one of the four in
   [ai-disclosure.md](../../communication-strategy/ai-disclosure.md), with every quoted output
   produced by running the tool
@@ -67,7 +67,8 @@ A tool's category has these pages, in the reader's order:
 - **Say what each command does not do.** The tool is optional, it is not a build tool, and CGP
   compiles on stable Rust without it.
 - **Separate the tool's errors from cargo's,** so a reader debugs the right program.
-- **Say that only Linux is tested,** wherever an instruction depends on the platform.
+- **Say that only Linux is tested as a whole,** wherever an instruction depends on the platform. CI
+  tests the front end on macOS and Windows too, and the driver on Linux alone.
 - **Show where to read a fact that depends on the release,** such as the pinned nightly's date,
   rather than its value. The date appears only inside real output.
 - **Give an implementation detail only where a reader needs it to fix something,** such as where the
@@ -90,6 +91,9 @@ A tool's category has these pages, in the reader's order:
 - **Run every command** on the program the page shows, and paste what came back. The programs are in
   the [`example-code` crate](../site.md#the-example-code-crate): the deliberate mistakes as fixtures
   under `tests/compile_fail/cargo_cgp/`, and the programs that compile under `tests/cargo_cgp/`.
+- **Produce each failure of the troubleshooting page,** with an empty `RUSTUP_HOME` for the missing
+  nightly, a script in place of the driver for a wrong version, and a driver of another release for
+  the library that is not found. The name of that library has the hash of the other nightly.
 - **Re-run every quoted command at each release,** against the tagged build, together with every
   `cargo cgp check` output the site quotes on other pages.
 - **Read the installation page** as someone with only Nix, then only rustup, then neither.
@@ -103,11 +107,13 @@ A tool's category has these pages, in the reader's order:
 - **Verify the editor page against the rust-analyzer server.** An LSP client started it with the
   override as its initialization options, saved the check page's program, and printed what the
   server published. With the override, a wrong `check.extraArgs` had no effect, which shows that the
-  override drops rust-analyzer's own check options. The names of settings and commands come from VS
-  Code's and the extension's documentation.
+  override drops rust-analyzer's own check options. Its quick-fix menu had the import of a
+  `CGP-E041`, and nothing for a `CGP-E070`. The names of settings and commands come from VS Code's
+  and the extension's documentation.
 
 ## What is owed
 
 - How VS Code shows the error in its window is unverified, which the editor page says.
-- The pages other than *Error codes* describe v0.1.0, and the quoted output names the earlier pinned
-  nightly.
+- The quotes come from a build of the source at v0.2.0. Once that version is published, compare them
+  and the pinned nightly with it, and run the commands that install it: `cargo install` with its
+  version, `cargo cgp setup`, and the tagged Nix references.

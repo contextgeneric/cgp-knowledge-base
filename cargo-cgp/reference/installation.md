@@ -181,10 +181,11 @@ by hand from a shell where the tool is not running.
 
 `update` serves only an install by cargo. For a front-end in a directory not named `bin`, such as a
 source build's `target/debug`, and for one from Nix, it stops with an error and installs nothing. On
-the Nix path, you upgrade by refreshing the flake instead. For an installed profile, upgrade it
-(`nix profile upgrade`); for the tool pinned as an input in another flake, run
-`nix flake update cargo-cgp` there to pull the newer release. Each nightly bump ships as a new
-release of the flake, so updating the input is all that is needed.
+the Nix path, you change the version in the flake reference instead. For an installed profile,
+remove the package and install it again under the new tag. For the tool as an input of another
+flake, change the tag in the input's URL. `nix profile upgrade` and `nix flake update` fetch the
+same reference again, so they bring a newer release only when it names no tag. Each nightly bump
+ships as a new release of the flake, so nothing else is needed.
 
 ## Further reading
 
