@@ -96,8 +96,4 @@ knows the goal and needs the steps:
 
 ## What is owed
 
-- The process page says that agents read `summary.md` before a task, which a website task no longer
-  does.
-- The process page and the index say that every kind of website page has a writing guide. A page
-  that is the only one of its kind has a specification in its record instead.
-- The contributing page's list of `AGENTS.md` files leaves out `cgp-crates`.
+Nothing.

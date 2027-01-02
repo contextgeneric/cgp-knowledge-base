@@ -62,9 +62,11 @@ ported reference page. Disclosures must preserve that limit; see
 
 ### Revision of human-written drafts
 
-The author writes blog and tutorial drafts, and agents revise them against the knowledge base. He
-supplies the argument, priorities, concessions, and voice. Agents improve the prose and check code
-and claims.
+The author writes the drafts of blog posts and of some tutorials, and agents revise them against the
+knowledge base. He supplies the argument, priorities, concessions, and voice. Agents improve the
+prose and check code and claims. The other tutorials are agent-written, as [the first
+level](#agent-written-documentation-and-articles) describes. The provenance line of each tutorial
+says which arrangement applies.
 
 State this order explicitly. "AI-assisted" alone does not distinguish an author's draft revised by
 an agent from an agent-written reference page. The provenance note must describe the arrangement
