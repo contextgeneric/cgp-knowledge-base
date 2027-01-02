@@ -174,4 +174,5 @@ shape](../writing-guides/related-work.md#the-page-shape):
 ## What is owed
 
 - The author has not read the changed parts of the two judging sections on *Dependency injection*,
-  *Dynamic dispatch*, *ML modules*, and *Policy-based design*.
+  *Dynamic dispatch*, *ML modules*, and *Policy-based design*, and of the section on where
+  *Reflection* is the better choice.
